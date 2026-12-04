@@ -4,6 +4,7 @@ import '../models/expense.dart';
 import '../providers/expense_provider.dart';
 import '../widgets/offline_scope_boundary.dart';
 import 'expense_form_screen.dart';
+import '../utils/error_text.dart';
 
 class ExpenseListScreen extends ConsumerWidget {
   const ExpenseListScreen({super.key});
@@ -40,7 +41,7 @@ class ExpenseListScreen extends ConsumerWidget {
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
-                Text(error.toString().replaceAll('Exception: ', ''),
+                Text(errorText(error),
                     textAlign: TextAlign.center),
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
@@ -84,10 +85,9 @@ class ExpenseListScreen extends ConsumerWidget {
           }
 
           // Separate recurring and one-off
-          final recurring =
-              expenses.where((e) => e.isRecurring).toList();
-          final oneOff =
-              expenses.where((e) => !e.isRecurring).toList();
+          final groups = ExpenseGroups(expenses);
+          final recurring = groups.recurring;
+          final oneOff = groups.oneOff;
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -101,8 +101,7 @@ class ExpenseListScreen extends ConsumerWidget {
                   _SectionHeader(
                     title: 'Recurring Monthly',
                     count: recurring.length,
-                    total: recurring.fold(
-                        0.0, (sum, e) => sum + e.amountUsd),
+                    total: groups.recurringTotal,
                     theme: theme,
                   ),
                   ...recurring.map((e) => _ExpenseTile(
@@ -114,8 +113,7 @@ class ExpenseListScreen extends ConsumerWidget {
                   _SectionHeader(
                     title: 'One-Off',
                     count: oneOff.length,
-                    total:
-                        oneOff.fold(0.0, (sum, e) => sum + e.amountUsd),
+                    total: groups.oneOffTotal,
                     theme: theme,
                   ),
                   ...oneOff.map((e) => _ExpenseTile(

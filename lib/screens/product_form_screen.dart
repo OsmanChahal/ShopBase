@@ -6,6 +6,9 @@ import '../providers/auth_provider.dart';
 import '../providers/product_provider.dart';
 import '../widgets/loading_overlay.dart';
 import 'stock_adjust_dialog.dart';
+import '../widgets/transfer_stock_sheet.dart';
+import '../utils/error_text.dart';
+import '../utils/product_rules.dart';
 
 class ProductFormScreen extends ConsumerStatefulWidget {
   /// If null, we're adding a new product. If non-null, we're editing.
@@ -78,23 +81,23 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     return null;
   }
 
-  String? _validatePositiveNumber(String? value) {
+  String? _validateNonNegativeNumber(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'This field is required';
     }
-    final num = double.tryParse(value.trim());
-    if (num == null || num < 0) {
+    final parsed = double.tryParse(value.trim());
+    if (parsed == null || parsed < 0) {
       return 'Enter a valid non-negative number';
     }
     return null;
   }
 
-  String? _validatePositiveInteger(String? value) {
+  String? _validateNonNegativeInteger(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'This field is required';
     }
-    final num = int.tryParse(value.trim());
-    if (num == null || num < 0) {
+    final parsed = int.tryParse(value.trim());
+    if (parsed == null || parsed < 0) {
       return 'Enter a valid non-negative whole number';
     }
     return null;
@@ -106,35 +109,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   /// existing casing instead of creating a near-duplicate.
   String? _resolveCategoryToSave() {
     final categories = ref.read(productCategoryProvider).valueOrNull ?? [];
-
-    // No categories exist yet, or none have loaded — whatever's typed in
-    // the plain text field is the answer.
-    if (categories.isEmpty) {
-      final typed = _categoryController.text.trim();
-      return typed.isEmpty ? null : typed;
-    }
-
-    // An existing category was picked directly from the dropdown.
-    if (_selectedCategory != null &&
-        _selectedCategory != _createNewCategorySentinel) {
-      return _selectedCategory;
-    }
-
-    // "+ Create new category" was chosen — check for a case-insensitive
-    // match before treating it as genuinely new.
-    if (_selectedCategory == _createNewCategorySentinel) {
-      final typed = _categoryController.text.trim();
-      if (typed.isEmpty) return null;
-
-      for (final existing in categories) {
-        if (existing.toLowerCase() == typed.toLowerCase()) {
-          return existing; // reuse existing casing
-        }
-      }
-      return typed; // genuinely new
-    }
-
-    return null; // nothing selected — category is optional
+    return resolveCategoryToSave(
+      existingCategories: categories,
+      selected: _selectedCategory,
+      typed: _categoryController.text,
+      createNewSentinel: _createNewCategorySentinel,
+    );
   }
 
   Future<void> _handleSave() async {
@@ -157,6 +137,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         // stock changes go through the stock adjust dialog.
         final product = Product(
           id: widget.product!.id,
+          inventoryId: widget.product!.inventoryId,
           businessId: business.id,
           name: _nameController.text.trim(),
           sku: _skuController.text.trim().isEmpty
@@ -196,7 +177,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         Navigator.of(context).pop();
       }
     } catch (e) {
-      _showError(e.toString().replaceAll('Exception: ', ''));
+      _showError(errorText(e));
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -240,7 +221,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         Navigator.of(context).pop();
       }
     } catch (e) {
-      _showError(e.toString().replaceAll('Exception: ', ''));
+      _showError(errorText(e));
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -261,17 +242,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   void _showStockAdjustDialog() {
     if (widget.product == null) return;
-    showModalBottomSheet(
+    showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => StockAdjustDialog(product: widget.product!),
-    ).then((_) {
-      // After stock adjust, pop back to list since the product data
-      // in this form is now stale
-      if (mounted) Navigator.of(context).pop();
+    ).then((adjusted) {
+      // Only after a successful adjustment: the product data in this form is
+      // now stale (saving it could write the old stock back), so return to
+      // the list. Cancel / no change keeps the form and any unsaved edits.
+      if (adjusted == true && mounted) Navigator.of(context).pop();
     });
   }
 
@@ -340,6 +322,19 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
               icon: const Icon(Icons.tune_rounded),
               tooltip: 'Adjust stock',
               onPressed: _showStockAdjustDialog,
+            ),
+            IconButton(
+              icon: const Icon(Icons.swap_horiz_rounded),
+              tooltip: 'Move to another location',
+              onPressed: () async {
+                final ok = await showTransferStockSheet(
+                  context,
+                  fromInventoryId: widget.product!.inventoryId,
+                  productIds: [widget.product!.id!],
+                );
+                // the form's numbers are stale after a transfer, so go back
+                if (ok == true && mounted) Navigator.of(context).pop();
+              },
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline),
@@ -431,7 +426,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           labelText: 'Cost Price *',
                           prefixText: '\$ ',
                         ),
-                        validator: _validatePositiveNumber,
+                        validator: _validateNonNegativeNumber,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -449,7 +444,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           labelText: 'Sell Price *',
                           prefixText: '\$ ',
                         ),
-                        validator: _validatePositiveNumber,
+                        validator: _validateNonNegativeNumber,
                       ),
                     ),
                   ],
@@ -469,18 +464,24 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 Row(
                   children: [
                     Expanded(
+                      // When editing, stock only changes through "Adjust
+                      // stock" (a synced delta), so this field is read-only.
                       child: TextFormField(
                         controller: _quantityController,
+                        readOnly: _isEditing,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Quantity *',
-                          prefixIcon: Icon(Icons.inventory_outlined),
+                          prefixIcon: const Icon(Icons.inventory_outlined),
+                          helperText: _isEditing
+                              ? 'Use Adjust stock (top bar) to change'
+                              : null,
                         ),
-                        validator: _validatePositiveInteger,
+                        validator: _validateNonNegativeInteger,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -496,7 +497,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           labelText: 'Low Stock Threshold',
                           prefixIcon: Icon(Icons.warning_amber_outlined),
                         ),
-                        validator: _validatePositiveInteger,
+                        validator: _validateNonNegativeInteger,
                       ),
                     ),
                   ],

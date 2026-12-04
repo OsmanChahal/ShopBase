@@ -1,5 +1,6 @@
 class Product {
   final String? id;
+  final String? inventoryId;
   final String businessId;
   final String name;
   final String? sku;
@@ -13,6 +14,7 @@ class Product {
 
   const Product({
     this.id,
+    this.inventoryId,
     required this.businessId,
     required this.name,
     this.sku,
@@ -27,6 +29,9 @@ class Product {
 
   /// Whether the product is at or below its low stock threshold.
   bool get isLowStock => quantity <= lowStockThreshold;
+
+  /// Whether the product has no stock left (zero or negative).
+  bool get isOutOfStock => quantity <= 0;
 
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
@@ -65,6 +70,7 @@ class Product {
 
   Product copyWith({
     String? id,
+    String? inventoryId,
     String? businessId,
     String? name,
     String? sku,
@@ -78,6 +84,7 @@ class Product {
   }) {
     return Product(
       id: id ?? this.id,
+      inventoryId: inventoryId ?? this.inventoryId,
       businessId: businessId ?? this.businessId,
       name: name ?? this.name,
       sku: sku ?? this.sku,

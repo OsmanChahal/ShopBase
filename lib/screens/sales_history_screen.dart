@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/sale.dart';
 import '../providers/sale_provider.dart';
 import 'receipt_screen.dart';
+import '../utils/formatters.dart';
+import '../utils/error_text.dart';
 
 class SalesHistoryScreen extends ConsumerWidget {
   const SalesHistoryScreen({super.key});
@@ -42,7 +44,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  error.toString().replaceAll('Exception: ', ''),
+                  errorText(error),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color:
                         theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -126,20 +128,8 @@ class SalesHistoryScreen extends ConsumerWidget {
 
     try {
       // Fetch sale items from local database
-      final localItems =
-          await ref.read(localSaleRepositoryProvider).getSaleItems(sale.id);
-
-      final items = localItems
-          .map((li) => SaleItem(
-                id: li.id,
-                saleId: li.saleId,
-                productId: li.productId,
-                productNameSnapshot: li.productNameSnapshot,
-                quantity: li.quantity,
-                unitPriceUsd: li.unitPriceUsd,
-                subtotalUsd: li.subtotalUsd,
-              ))
-          .toList();
+      final items =
+          await ref.read(saleActionsProvider).getLocalSaleItems(sale.id);
 
       final saleWithItems = sale.copyWith(items: items);
 
@@ -159,7 +149,7 @@ class SalesHistoryScreen extends ConsumerWidget {
         Navigator.of(context).pop(); // Close loading
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
+            content: Text(errorText(e)),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -211,7 +201,7 @@ class _SaleHistoryTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      _monthAbbr(localTime.month),
+                      monthAbbr(localTime.month),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.primary,
                         fontSize: 10,
@@ -236,18 +226,22 @@ class _SaleHistoryTile extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'LBP ${_formatLbpShort(sale.totalLbp)}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.5),
+                        // Full LBP amounts can be long (e.g. 110,493,120);
+                        // Flexible lets them wrap instead of overflowing.
+                        Flexible(
+                          child: Text(
+                            'LBP ${formatLbpFull(sale.totalLbp)}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.5),
+                            ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _formatTime(localTime),
+                      formatTime12h(localTime),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurface
                             .withValues(alpha: 0.4),
@@ -281,12 +275,12 @@ class _SaleHistoryTile extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      sale.paymentType == 'cash' ? 'Cash' : 'Card',
+                      paymentTypeLabel(sale.paymentType),
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: sale.paymentType == 'cash'
                             ? const Color(0xFF16A34A)
-                            : const Color(0xFF2563EB),
+                            : const Color(0xFFD97706),
                       ),
                     ),
                   ],
@@ -304,29 +298,5 @@ class _SaleHistoryTile extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _monthAbbr(int month) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return months[month - 1];
-  }
-
-  String _formatTime(DateTime dt) {
-    final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-    final amPm = dt.hour >= 12 ? 'PM' : 'AM';
-    final min = dt.minute.toString().padLeft(2, '0');
-    return '$hour:$min $amPm';
-  }
-
-  String _formatLbpShort(double amount) {
-    if (amount >= 1000000) {
-      return '${(amount / 1000000).toStringAsFixed(1)}M';
-    } else if (amount >= 1000) {
-      return '${(amount / 1000).toStringAsFixed(0)}K';
-    }
-    return amount.toStringAsFixed(0);
   }
 }

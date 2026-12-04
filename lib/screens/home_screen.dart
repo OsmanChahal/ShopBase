@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../database/initial_pull_service.dart';
 import '../providers/auth_provider.dart';
-import '../providers/customer_provider.dart';
 import '../providers/product_provider.dart';
-import '../providers/sale_provider.dart';
+import '../providers/session_provider.dart';
 import '../sync/sync_provider.dart';
 import 'customer_list_screen.dart';
 import 'dashboard_screen.dart';
 import 'pos_screen.dart';
 import 'product_list_screen.dart';
 import 'settings_sheet.dart';
-
-/// Notifier that increments each time the Customers tab is tapped.
-/// [CustomerListScreen] listens to this and resets to Overview on change.
-final customerTabTapNotifier = ValueNotifier<int>(0);
+import '../utils/error_text.dart';
+import '../constants/permissions.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -43,21 +40,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     try {
-      final pullService = InitialPullService(
-        supabase: ref.read(supabaseClientProvider),
-        productRepo: ref.read(localProductRepositoryProvider),
-        customerRepo: ref.read(localCustomerRepositoryProvider),
-        saleRepo: ref.read(localSaleRepositoryProvider),
-      );
-
-      final didPull = await pullService.pullIfNeeded(business.id);
-
-      if (didPull) {
-        // Refresh providers so UI picks up the pulled data
-        ref.invalidate(productListProvider);
-        ref.invalidate(customerListProvider);
-        ref.invalidate(salesListProvider);
-      }
+      await ref
+          .read(sessionActionsProvider)
+          .pullInitialDataIfNeeded(business.id);
 
       if (mounted) {
         setState(() {
@@ -72,7 +57,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (mounted) {
         setState(() {
           _isPulling = false;
-          _pullError = e.toString().replaceAll('Exception: ', '');
+          _pullError = errorText(e);
         });
       }
     }
@@ -87,57 +72,67 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _onTabTapped(int index, List<Widget> screens) {
+  void _onTabTapped(int index) {
     setState(() => _currentIndex = index);
   }
 
   @override
   Widget build(BuildContext context) {
-    final canViewDashboard = ref.watch(hasPermissionProvider('view_dashboard'));
-    final canUsePos = ref.watch(hasPermissionProvider('use_pos'));
-    final canViewInventory = ref.watch(hasPermissionProvider('view_inventory'));
-    final canManageCustomers = ref.watch(hasPermissionProvider('manage_customers'));
+    final canViewDashboard = ref.watch(
+      hasPermissionProvider(Permissions.viewDashboard),
+    );
+    final canUsePos = ref.watch(hasPermissionProvider(Permissions.usePos));
+    final canViewInventory = ref.watch(
+      hasPermissionProvider(Permissions.viewInventory),
+    );
+    final canManageCustomers = ref.watch(
+      hasPermissionProvider(Permissions.manageCustomers),
+    );
 
-    final List<Widget> availableScreens = [];
-    final List<BottomNavigationBarItem> availableItems = [];
-
-    if (canViewDashboard) {
-      availableScreens.add(const DashboardScreen());
-      availableItems.add(const BottomNavigationBarItem(
-        icon: Icon(Icons.dashboard_outlined),
-        activeIcon: Icon(Icons.dashboard),
-        label: 'Dashboard',
-      ));
-    }
-    if (canUsePos) {
-      availableScreens.add(const PosScreen());
-      availableItems.add(const BottomNavigationBarItem(
-        icon: Icon(Icons.point_of_sale_outlined),
-        activeIcon: Icon(Icons.point_of_sale),
-        label: 'POS',
-      ));
-    }
-    if (canViewInventory) {
-      availableScreens.add(const ProductListScreen());
-      availableItems.add(const BottomNavigationBarItem(
-        icon: Icon(Icons.inventory_2_outlined),
-        activeIcon: Icon(Icons.inventory_2),
-        label: 'Inventory',
-      ));
-    }
-    if (canManageCustomers) {
-      availableScreens.add(const CustomerListScreen());
-      availableItems.add(const BottomNavigationBarItem(
-        icon: Icon(Icons.people_outline),
-        activeIcon: Icon(Icons.people),
-        label: 'Customers',
-      ));
-    }
+    final tabs = <NavTab>[
+      if (canViewDashboard)
+        const NavTab(
+          screen: DashboardScreen(),
+          icon: Icons.dashboard_outlined,
+          activeIcon: Icons.dashboard,
+          label: 'Dashboard',
+        ),
+      if (canUsePos)
+        const NavTab(
+          screen: PosScreen(),
+          icon: Icons.point_of_sale_outlined,
+          activeIcon: Icons.point_of_sale,
+          label: 'POS',
+        ),
+      if (canViewInventory)
+        const NavTab(
+          screen: ProductListScreen(),
+          icon: Icons.inventory_2_outlined,
+          activeIcon: Icons.inventory_2,
+          label: 'Inventory',
+        ),
+      if (canManageCustomers)
+        const NavTab(
+          screen: CustomerListScreen(),
+          icon: Icons.people_outline,
+          activeIcon: Icons.people,
+          label: 'Customers',
+        ),
+    ];
 
     int activeIndex = _currentIndex;
-    if (activeIndex >= availableScreens.length) {
+    if (activeIndex >= tabs.length) {
       activeIndex = 0;
     }
+
+    // Inventory multi-select shows its own action bar at the bottom; hide the
+    // nav bar meanwhile. Checked against the active tab so a stale flag can
+    // never hide the bar on another screen.
+    final inventorySelecting =
+        ref.watch(inventorySelectionActiveProvider) &&
+        tabs.isNotEmpty &&
+        tabs[activeIndex].screen is ProductListScreen;
+    final showNavBar = tabs.length > 1 && !inventorySelecting;
 
     // Show loading overlay during initial pull
     if (_isPulling) {
@@ -151,11 +146,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Text(
                 'Setting up local database...',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.6),
-                    ),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
               ),
             ],
           ),
@@ -172,9 +166,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.cloud_off,
-                    size: 64,
-                    color: Theme.of(context).colorScheme.error),
+                Icon(
+                  Icons.cloud_off,
+                  size: 64,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 const SizedBox(height: 16),
                 const Text(
                   'Failed to set up local database',
@@ -186,10 +182,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   _pullError!,
                   style: TextStyle(
                     fontSize: 14,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.6),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -212,7 +207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     }
 
-    if (availableScreens.isEmpty) {
+    if (tabs.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('No Permissions')),
         body: const Center(
@@ -234,15 +229,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     return Scaffold(
+      // Content scrolls behind the floating, blurred nav bar; tab screens
+      // pad their bottom with navBarBottomInset() so nothing stays hidden.
+      extendBody: true,
       body: IndexedStack(
         index: activeIndex,
-        children: availableScreens,
+        children: [for (final tab in tabs) tab.screen],
       ),
-      bottomNavigationBar: availableItems.length > 1
-          ? BottomNavigationBar(
+      bottomNavigationBar: showNavBar
+          ? AppBottomNav(
+              tabs: tabs,
               currentIndex: activeIndex,
-              onTap: (idx) => _onTabTapped(idx, availableScreens),
-              items: availableItems,
+              onTap: _onTabTapped,
             )
           : null,
       floatingActionButton: FloatingActionButton.small(

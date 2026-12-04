@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/staff_provider.dart';
 import '../theme/app_colors.dart';
 import 'staff_password_setup_screen.dart';
+import '../utils/error_text.dart';
 
 class StaffWaitingScreen extends ConsumerStatefulWidget {
   final String invitationId;
@@ -40,7 +41,10 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
     try {
       final staffService = ref.read(staffServiceProvider);
       final result = await staffService.checkInvitationStatus(widget.invitationId);
-      
+      // The screen may have closed while waiting; don't navigate, setState or
+      // open a realtime channel that dispose() can no longer clean up.
+      if (!mounted) return;
+
       _handleStatus(result.status);
 
       if (result.status == 'awaiting_approval') {
@@ -56,7 +60,7 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString().replaceAll('Exception: ', '');
+          _error = errorText(e);
         });
       }
     }
@@ -72,10 +76,6 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
           ),
         ),
       );
-    } else if (status == 'declined') {
-      setState(() {
-        _status = 'declined';
-      });
     } else {
       setState(() {
         _status = status;

@@ -5,6 +5,10 @@ import '../models/customer.dart';
 import '../providers/auth_provider.dart';
 import '../providers/customer_provider.dart';
 import '../widgets/loading_overlay.dart';
+import '../utils/error_text.dart';
+
+/// What [CustomerFormScreen] did before closing; null if the user backed out.
+enum CustomerFormResult { saved, deleted }
 
 class CustomerFormScreen extends ConsumerStatefulWidget {
   final Customer? customer;
@@ -18,7 +22,9 @@ class CustomerFormScreen extends ConsumerStatefulWidget {
 class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
-  late final TextEditingController _phoneController;
+
+  /// Full international number to save (e.g. "+96170123456"), or null when
+  /// the field has no digits.
   String? _completePhoneNumber;
 
   bool _isLoading = false;
@@ -28,14 +34,12 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.customer?.name ?? '');
-    _phoneController = TextEditingController();
     _completePhoneNumber = widget.customer?.phone;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _phoneController.dispose();
     super.dispose();
   }
 
@@ -91,10 +95,10 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
             content: Text(_isEditing ? 'Customer updated' : 'Customer added'),
           ),
         );
-        Navigator.of(context).pop(true); // true = changed
+        Navigator.of(context).pop(CustomerFormResult.saved);
       }
     } catch (e) {
-      _showError(e.toString().replaceAll('Exception: ', ''));
+      _showError(errorText(e));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -137,10 +141,10 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Customer deleted')));
-        Navigator.of(context).pop(true);
+        Navigator.of(context).pop(CustomerFormResult.deleted);
       }
     } catch (e) {
-      _showError(e.toString().replaceAll('Exception: ', ''));
+      _showError(errorText(e));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -190,9 +194,14 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                   validator: _validateRequired,
                 ),
                 const SizedBox(height: 16),
+                // No controller: IntlPhoneField only shows initialValue when
+                // it owns the text. A stored number that starts with '+'
+                // picks its own country; otherwise default to Lebanon.
                 IntlPhoneField(
-                  controller: _phoneController,
-                  initialCountryCode: 'LB',
+                  initialCountryCode:
+                      (widget.customer?.phone?.startsWith('+') ?? false)
+                          ? null
+                          : 'LB',
                   initialValue: widget.customer?.phone,
                   decoration: const InputDecoration(
                     labelText: 'Phone (Optional)',
@@ -200,7 +209,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                   ),
                   invalidNumberMessage: 'Enter a valid phone number',
                   onChanged: (phone) {
-                    _completePhoneNumber = phone.completeNumber;
+                    // completeNumber is just the dial code ("+961") when the
+                    // field is empty, so treat no digits as no phone.
+                    _completePhoneNumber = phone.number.trim().isEmpty
+                        ? null
+                        : phone.completeNumber;
                   },
                 ),
                 const SizedBox(height: 32),

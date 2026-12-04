@@ -179,20 +179,6 @@ class _CrmPosAppState extends ConsumerState<CrmPosApp>
         backgroundColor: AppColors.primaryPurple,
         foregroundColor: Colors.white,
       ),
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: AppColors.cardSurface,
-        selectedItemColor: AppColors.primaryPurple,
-        unselectedItemColor: AppColors.inactiveGray,
-        type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: GoogleFonts.inter(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
-        unselectedLabelStyle: GoogleFonts.inter(
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
-        ),
-      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
