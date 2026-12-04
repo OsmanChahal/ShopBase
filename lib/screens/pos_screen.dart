@@ -8,6 +8,7 @@ import '../providers/inventory_provider.dart';
 import '../providers/product_provider.dart';
 import '../sync/sync_provider.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_bottom_nav.dart';
 import '../widgets/connectivity_banner.dart';
 import '../widgets/inventory_ui_helpers.dart';
 import 'cart_panel.dart';
@@ -195,6 +196,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final all = ref.watch(productListProvider).valueOrNull ?? [];
     final cart = ref.watch(cartProvider);
     final cartItemCount = ref.watch(cartItemCountProvider);
+    // Room for the floating bottom navigation bar drawn over this screen.
+    final navInset = navBarBottomInset(context);
     final cartTotalUsd = ref.watch(cartTotalUsdProvider);
     final rate = ref.watch(currentBusinessProvider)?.currencyRate ?? 0;
     final isSyncing = ref.watch(isSyncingProvider);
@@ -245,7 +248,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     data: (items) {
                       if (items.isEmpty) return _emptyView(currentName);
                       return GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
+                        padding: EdgeInsets.fromLTRB(20, 4, 20, 110 + navInset),
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
@@ -279,7 +282,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               Positioned(
                 left: 16,
                 right: 64, // clears the Settings button owned by HomeScreen
-                bottom: 12,
+                bottom: 12 + navInset,
                 child: _cartBar(cartItemCount, cartTotalUsd),
               ),
           ],

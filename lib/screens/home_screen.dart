@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
+import '../providers/product_provider.dart';
 import '../providers/session_provider.dart';
 import '../sync/sync_provider.dart';
 import 'customer_list_screen.dart';
@@ -10,6 +11,7 @@ import 'product_list_screen.dart';
 import 'settings_sheet.dart';
 import '../utils/error_text.dart';
 import '../constants/permissions.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -76,61 +78,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final canViewDashboard = ref.watch(hasPermissionProvider(Permissions.viewDashboard));
+    final canViewDashboard = ref.watch(
+      hasPermissionProvider(Permissions.viewDashboard),
+    );
     final canUsePos = ref.watch(hasPermissionProvider(Permissions.usePos));
-    final canViewInventory = ref.watch(hasPermissionProvider(Permissions.viewInventory));
+    final canViewInventory = ref.watch(
+      hasPermissionProvider(Permissions.viewInventory),
+    );
     final canManageCustomers = ref.watch(
       hasPermissionProvider(Permissions.manageCustomers),
     );
 
-    final List<Widget> availableScreens = [];
-    final List<BottomNavigationBarItem> availableItems = [];
-
-    if (canViewDashboard) {
-      availableScreens.add(const DashboardScreen());
-      availableItems.add(
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.dashboard_outlined),
-          activeIcon: Icon(Icons.dashboard),
+    final tabs = <NavTab>[
+      if (canViewDashboard)
+        const NavTab(
+          screen: DashboardScreen(),
+          icon: Icons.dashboard_outlined,
+          activeIcon: Icons.dashboard,
           label: 'Dashboard',
         ),
-      );
-    }
-    if (canUsePos) {
-      availableScreens.add(const PosScreen());
-      availableItems.add(
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.point_of_sale_outlined),
-          activeIcon: Icon(Icons.point_of_sale),
+      if (canUsePos)
+        const NavTab(
+          screen: PosScreen(),
+          icon: Icons.point_of_sale_outlined,
+          activeIcon: Icons.point_of_sale,
           label: 'POS',
         ),
-      );
-    }
-    if (canViewInventory) {
-      availableScreens.add(const ProductListScreen());
-      availableItems.add(
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.inventory_2_outlined),
-          activeIcon: Icon(Icons.inventory_2),
+      if (canViewInventory)
+        const NavTab(
+          screen: ProductListScreen(),
+          icon: Icons.inventory_2_outlined,
+          activeIcon: Icons.inventory_2,
           label: 'Inventory',
         ),
-      );
-    }
-    if (canManageCustomers) {
-      availableScreens.add(const CustomerListScreen());
-      availableItems.add(
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.people_outline),
-          activeIcon: Icon(Icons.people),
+      if (canManageCustomers)
+        const NavTab(
+          screen: CustomerListScreen(),
+          icon: Icons.people_outline,
+          activeIcon: Icons.people,
           label: 'Customers',
         ),
-      );
-    }
+    ];
 
     int activeIndex = _currentIndex;
-    if (activeIndex >= availableScreens.length) {
+    if (activeIndex >= tabs.length) {
       activeIndex = 0;
     }
+
+    // Inventory multi-select shows its own action bar at the bottom; hide the
+    // nav bar meanwhile. Checked against the active tab so a stale flag can
+    // never hide the bar on another screen.
+    final inventorySelecting =
+        ref.watch(inventorySelectionActiveProvider) &&
+        tabs.isNotEmpty &&
+        tabs[activeIndex].screen is ProductListScreen;
+    final showNavBar = tabs.length > 1 && !inventorySelecting;
 
     // Show loading overlay during initial pull
     if (_isPulling) {
@@ -205,7 +207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     }
 
-    if (availableScreens.isEmpty) {
+    if (tabs.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('No Permissions')),
         body: const Center(
@@ -227,12 +229,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     return Scaffold(
-      body: IndexedStack(index: activeIndex, children: availableScreens),
-      bottomNavigationBar: availableItems.length > 1
-          ? BottomNavigationBar(
+      // Content scrolls behind the floating, blurred nav bar; tab screens
+      // pad their bottom with navBarBottomInset() so nothing stays hidden.
+      extendBody: true,
+      body: IndexedStack(
+        index: activeIndex,
+        children: [for (final tab in tabs) tab.screen],
+      ),
+      bottomNavigationBar: showNavBar
+          ? AppBottomNav(
+              tabs: tabs,
               currentIndex: activeIndex,
               onTap: _onTabTapped,
-              items: availableItems,
             )
           : null,
       floatingActionButton: FloatingActionButton.small(

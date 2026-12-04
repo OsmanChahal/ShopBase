@@ -4,6 +4,7 @@ import '../providers/auth_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/product_provider.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_bottom_nav.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/offline_scope_boundary.dart';
 import '../widgets/pill_button.dart';
@@ -54,7 +55,12 @@ class DashboardScreen extends ConsumerWidget {
             await ref.read(todaySnapshotProvider.future);
           },
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              80 + navBarBottomInset(context),
+            ),
             children: [
               // 1. Today's Revenue Hero Card (Gradient Variant)
               _TodayCard(rate: rate),

@@ -155,7 +155,9 @@ class _CustomerListSection extends ConsumerWidget {
                   await ref.read(customerListProvider.future);
                 },
                 child: ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 90),
+                  padding: EdgeInsets.only(
+                    bottom: 90 + navBarBottomInset(context),
+                  ),
                   itemCount: customers.length,
                   itemBuilder: (context, index) {
                     final customer = customers[index];

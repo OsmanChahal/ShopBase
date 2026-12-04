@@ -51,6 +51,11 @@ final productCategoryProvider = FutureProvider<List<String>>((ref) async {
 /// Shared search query state for product search across POS & Inventory screens.
 final productSearchQueryProvider = StateProvider<String>((ref) => '');
 
+/// True while the Inventory screen is in multi-select mode. HomeScreen hides
+/// the bottom navigation bar then, so the selection action bar has the
+/// bottom of the screen to itself.
+final inventorySelectionActiveProvider = StateProvider<bool>((ref) => false);
+
 /// Filtered product list provider sharing search-as-you-type logic.
 final filteredProductListProvider = Provider<AsyncValue<List<Product>>>((ref) {
   final productsAsync = ref.watch(productListProvider);

@@ -9,6 +9,7 @@ import '../providers/crm_overview_provider.dart';
 import '../providers/customer_provider.dart';
 import '../services/crm_analytics_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_bottom_nav.dart';
 import '../widgets/app_search_bar.dart';
 import '../widgets/connectivity_banner.dart';
 import '../widgets/customer_list_tile.dart';
@@ -129,9 +130,13 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
       // Only show the FAB on the Customers list section
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: !showOverview
-          ? FloatingActionPill(
-              icon: Icons.person_add_rounded,
-              onPressed: _navigateToAdd,
+          // Lifted clear of the floating bottom navigation bar.
+          ? Padding(
+              padding: EdgeInsets.only(bottom: navBarBottomInset(context)),
+              child: FloatingActionPill(
+                icon: Icons.person_add_rounded,
+                onPressed: _navigateToAdd,
+              ),
             )
           : null,
     );

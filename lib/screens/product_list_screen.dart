@@ -7,6 +7,7 @@ import '../providers/inventory_provider.dart';
 import '../providers/product_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/inventory_design.dart';
+import '../widgets/app_bottom_nav.dart';
 import '../widgets/connectivity_banner.dart';
 import '../widgets/inventory_switcher_sheet.dart';
 import '../widgets/inventory_ui_helpers.dart';
@@ -38,6 +39,8 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     _searchController = TextEditingController(
       text: ref.read(productSearchQueryProvider),
     );
+    // Clear a flag left over from an earlier instance of this screen.
+    _publishSelectionMode();
   }
 
   @override
@@ -49,6 +52,23 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
   void _toggle(String id) {
     setState(() {
       if (!_selected.add(id)) _selected.remove(id);
+    });
+    _publishSelectionMode();
+  }
+
+  void _clearSelection() {
+    setState(_selected.clear);
+    _publishSelectionMode();
+  }
+
+  /// Tells HomeScreen whether multi-select is on, so it can hide the bottom
+  /// navigation bar. Deferred because selection can be cleared from a
+  /// provider listener while the widget tree is building.
+  void _publishSelectionMode() {
+    Future.microtask(() {
+      if (!mounted) return;
+      final flag = ref.read(inventorySelectionActiveProvider.notifier);
+      if (flag.state != _selecting) flag.state = _selecting;
     });
   }
 
@@ -81,7 +101,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
       fromInventoryId: ref.read(currentInventoryIdProvider).valueOrNull,
       productIds: productIds,
     );
-    if (ok == true && mounted) setState(_selected.clear);
+    if (ok == true && mounted) _clearSelection();
   }
 
   Future<void> _openSwitcher() async {
@@ -105,7 +125,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     // Leaving a location clears any selection (it belonged to that location)
     ref.listen<AsyncValue<String?>>(currentInventoryIdProvider, (prev, next) {
       if (prev?.valueOrNull != next.valueOrNull && _selected.isNotEmpty) {
-        setState(_selected.clear);
+        _clearSelection();
       }
     });
 
@@ -119,6 +139,8 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     final totalCount = all.valueOrNull?.length ?? 0;
     final lowCount = all.valueOrNull?.where((p) => p.isLowStock).length ?? 0;
     final query = ref.watch(productSearchQueryProvider);
+    // Room for the floating bottom navigation bar drawn over this screen.
+    final navInset = navBarBottomInset(context);
 
     return Scaffold(
       backgroundColor: InvDesign.bg,
@@ -257,7 +279,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                       await ref.read(productListProvider.future);
                     },
                     child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 110),
+                      padding: EdgeInsets.fromLTRB(20, 0, 20, 110 + navInset),
                       itemCount: products.length,
                       itemBuilder: (context, i) {
                         final p = products[i];
@@ -301,7 +323,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
       floatingActionButton: (canEdit && !_selecting)
           // lifted so it clears the Settings button owned by HomeScreen
           ? Padding(
-              padding: const EdgeInsets.only(bottom: 64),
+              padding: EdgeInsets.only(bottom: 64 + navInset),
               child: _GradientFab(onTap: _navigateToAddProduct),
             )
           : null,
@@ -600,7 +622,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
             IconButton(
               icon: const Icon(Icons.close_rounded),
               tooltip: 'Cancel selection',
-              onPressed: () => setState(_selected.clear),
+              onPressed: _clearSelection,
             ),
             Expanded(
               child: Text(

@@ -31,7 +31,7 @@ class _OverviewSection extends ConsumerWidget {
         newCustomersAsync.hasError;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, 80 + navBarBottomInset(context)),
       children: [
         // ─── Period selector ───
         const _PeriodSelector(),

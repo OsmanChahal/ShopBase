@@ -80,6 +80,9 @@ ShopBase (Dart package `crm_pos`) is a Flutter point-of-sale, inventory and ligh
   - Inventory needs `view_inventory`
   - Customers needs `manage_customers`
 - The bottom navigation bar only appears when there is more than one tab. Settings opens as a bottom sheet (`SettingsSheet`).
+- The bar is `AppBottomNav` (`lib/widgets/app_bottom_nav.dart`), a floating, white frosted-glass `crystal_navigation_bar` (grey icons, selected one in brand purple), with icons only. `HomeScreen` sets `extendBody: true`, so tab content scrolls behind it. Each tab screen therefore adds `navBarBottomInset(context)` to its list bottom padding and to anything pinned at its bottom (FABs, the POS cart bar); new tab screens must do the same.
+- The bar hides while Inventory is in multi-select mode (`inventorySelectionActiveProvider`), so the selection action bar takes the bottom of the screen.
+- Postponed ideas, such as nav bar badges, are listed in `docs/future-enhancements.md`.
 - Every other screen is opened with `Navigator.of(context).push(MaterialPageRoute(...))`. There are **no named routes**.
 
 ### 3.3 Worked example: completing a sale (offline-first path)
