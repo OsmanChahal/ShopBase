@@ -159,10 +159,6 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
         title: 'Add Warehouse / Branch',
         subtitle: 'LOCATION SETUP',
         subtitleColor: LocDesign.purple,
-        // TODO(backend/UI): help & documentation. Disabled for now.
-        trailing: const ComingSoon(
-          child: Icon(Icons.help_outline_rounded, color: LocDesign.muted),
-        ),
       ),
       body: !isAdmin
           ? const Center(

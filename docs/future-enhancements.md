@@ -35,3 +35,25 @@ Material's `Badge`. `NavTab` in `app_bottom_nav.dart` would need a badge field
 - Use at most one or two badges; more becomes noise.
 - Badges must update reactively (watch providers) and hide at zero.
 - Check that a "9+" badge doesn't overflow the narrowest tab on small phones.
+
+## Placeholders removed from app bars
+
+**Status:** removed from the UI, not built. Recorded on 2026-12-06, during the
+app bar restyle (`feature/app-bar-restyle`).
+
+**Why removed.** These were dimmed "coming soon" controls that did nothing.
+Dead controls in an app bar confuse or overwhelm users, so they were taken
+out rather than left disabled. Each should come back as a normal app bar
+action (`IconButton` with a tooltip) only once it really works.
+
+| Feature | Was on | What it needs before building |
+|---|---|---|
+| Barcode scanner | Inventory app bar (`product_list_screen.dart`, removed in `f5da078`) | A scanner package (new dependency, needs approval); a `barcode` column on products (Supabase plus a Drift schema bump and migration); scan-to-search and scan-to-add flows |
+| Help & documentation | Add Location app bar (`add_location_screen.dart`) | The help content itself, and a decision between an in-app page and a link |
+| More menu (duplicate, export…) | Edit Location app bar (`edit_location_screen.dart`) | The menu actions themselves, e.g. duplicate a location or export its stock list |
+
+**Notes.**
+- `locAppBar` (`lib/widgets/location_form_widgets.dart`) no longer takes a
+  `trailing` widget. Re-add that parameter when Help or the More menu is built.
+- Other "coming soon" placeholders inside forms are still marked with the
+  `ComingSoon` widget; search the code for `ComingSoon` to find them.

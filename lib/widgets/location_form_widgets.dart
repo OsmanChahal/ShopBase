@@ -279,7 +279,6 @@ AppBar locAppBar(
   required String title,
   required String subtitle,
   required Color subtitleColor,
-  Widget? trailing,
 }) {
   return AppBar(
     backgroundColor: Colors.white,
@@ -314,6 +313,6 @@ AppBar locAppBar(
         ),
       ],
     ),
-    actions: [if (trailing != null) trailing, const SizedBox(width: 8)],
+    actions: const [SizedBox(width: 8)],
   );
 }
