@@ -10,7 +10,9 @@ import '../sync/supabase_paging.dart';
 ///
 /// On first run for an existing business, fetches all products, customers,
 /// sales, and sale_items from Supabase and populates the local tables.
-/// Only runs once — checks if local data already exists before pulling.
+/// Only runs once: skipped when the device already has products, customers
+/// or sales for the business. Inserts skip rows that already exist, so a
+/// repeated pull can't fail on duplicates.
 class InitialPullService {
   final SupabaseClient _supabase;
   final LocalProductRepository _productRepo;
@@ -30,8 +32,13 @@ class InitialPullService {
   /// Check if the initial pull is needed and perform it if so.
   /// Returns true if a pull was performed, false if it was skipped.
   Future<bool> pullIfNeeded(String businessId) async {
-    // If local products already exist for this business, skip
-    final hasData = await _productRepo.hasProducts(businessId);
+    // Any local data means this device was set up before; the regular sync
+    // keeps it current from here. (Checking products alone re-ran the pull
+    // for businesses without products and crashed on existing customers.)
+    final hasData =
+        await _productRepo.hasProducts(businessId) ||
+        await _customerRepo.hasCustomers(businessId) ||
+        await _saleRepo.hasSales(businessId);
     if (hasData) return false;
 
     await _pullAll(businessId);

@@ -14,6 +14,16 @@ class LocalSaleRepository {
 
   LocalSaleRepository(this._db, this._syncQueue);
 
+  /// Check if any sales exist for a business (initial pull guard).
+  Future<bool> hasSales(String businessId) async {
+    final count = countAll();
+    final query = _db.selectOnly(_db.localSales)
+      ..addColumns([count])
+      ..where(_db.localSales.businessId.equals(businessId));
+    final result = await query.getSingle();
+    return (result.read(count) ?? 0) > 0;
+  }
+
   /// Fetch all sales for a business, most recent first.
   Future<List<LocalSale>> getSales(String businessId) async {
     return (_db.select(_db.localSales)
@@ -203,15 +213,22 @@ class LocalSaleRepository {
 
   /// Batch insert sales from the initial pull (no sync queue entries needed).
   Future<void> bulkInsertSales(List<LocalSalesCompanion> sales) async {
+    // Skip rows already on this device (e.g. a repeated pull): keeps local,
+    // possibly unsynced, edits. The regular sync merges server changes.
     await _db.batch((batch) {
-      batch.insertAll(_db.localSales, sales);
+      batch.insertAll(_db.localSales, sales, mode: InsertMode.insertOrIgnore);
     });
   }
 
   /// Batch insert sale items from the initial pull.
   Future<void> bulkInsertSaleItems(List<LocalSaleItemsCompanion> items) async {
+    // Skip rows already on this device (see bulkInsertSales).
     await _db.batch((batch) {
-      batch.insertAll(_db.localSaleItems, items);
+      batch.insertAll(
+        _db.localSaleItems,
+        items,
+        mode: InsertMode.insertOrIgnore,
+      );
     });
   }
 }
