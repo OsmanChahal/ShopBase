@@ -315,7 +315,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Product' : 'Add Product'),
+        title: Text(_isEditing ? 'Product' : 'Add Product'),
         actions: [
           if (_isEditing) ...[
             IconButton(

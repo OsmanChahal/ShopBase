@@ -60,7 +60,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Customer Profile'),
+        title: const Text('Customer'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),

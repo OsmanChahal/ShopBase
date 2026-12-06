@@ -94,7 +94,7 @@ class _StaffRegisterScreenState extends ConsumerState<StaffRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Register as Staff')),
+      appBar: AppBar(title: const Text('Join as Staff')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),

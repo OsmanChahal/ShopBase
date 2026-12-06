@@ -98,7 +98,7 @@ class WelcomeScreen extends StatelessWidget {
                         builder: (_) => const StaffRegisterScreen()),
                   );
                 },
-                child: const Text('Register as Staff'),
+                child: const Text('Join as Staff'),
               ),
 
               const Spacer(flex: 1),
