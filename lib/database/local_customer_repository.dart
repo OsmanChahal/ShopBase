@@ -126,8 +126,14 @@ class LocalCustomerRepository {
   Future<void> bulkInsertCustomers(
     List<LocalCustomersCompanion> customers,
   ) async {
+    // Skip rows already on this device (e.g. a repeated pull): keeps local,
+    // possibly unsynced, edits. The regular sync merges server changes.
     await _db.batch((batch) {
-      batch.insertAll(_db.localCustomers, customers);
+      batch.insertAll(
+        _db.localCustomers,
+        customers,
+        mode: InsertMode.insertOrIgnore,
+      );
     });
   }
 }

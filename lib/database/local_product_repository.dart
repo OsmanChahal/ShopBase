@@ -394,8 +394,14 @@ class LocalProductRepository {
 
   /// Batch insert products from the initial pull (no sync queue entries needed).
   Future<void> bulkInsertProducts(List<LocalProductsCompanion> products) async {
+    // Skip rows already on this device (e.g. a repeated pull): keeps local,
+    // possibly unsynced, edits. The regular sync merges server changes.
     await _db.batch((batch) {
-      batch.insertAll(_db.localProducts, products);
+      batch.insertAll(
+        _db.localProducts,
+        products,
+        mode: InsertMode.insertOrIgnore,
+      );
     });
   }
 }
