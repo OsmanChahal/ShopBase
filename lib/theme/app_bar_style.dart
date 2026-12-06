@@ -5,11 +5,12 @@ import 'app_colors.dart';
 
 /// Text styles shared across screens.
 class AppTextStyles {
-  /// Large screen title used by every app bar and in-page header (taken
-  /// from the Inventory header). Has no font family on purpose: it inherits
-  /// the app font (Inter) from the theme.
+  /// Screen title used by every app bar and in-page header: fixed 28px,
+  /// extra-bold, plum. Titles too long for the space end with "…" (AppBar
+  /// does this). Has no font family on purpose: it inherits the app font
+  /// (Inter) from the theme.
   static const TextStyle screenTitle = TextStyle(
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: FontWeight.w800,
     letterSpacing: -0.5,
     color: AppColors.titleInk,

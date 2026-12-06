@@ -52,7 +52,7 @@ void main() {
     );
 
     final style = _styleOf(tester, 'Customers');
-    expect(style.fontSize, 30);
+    expect(style.fontSize, 28);
     expect(style.fontWeight, FontWeight.w800);
     expect(style.letterSpacing, -0.5);
     expect(style.color, AppColors.titleInk);
