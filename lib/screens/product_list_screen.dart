@@ -144,13 +144,21 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
 
     return Scaffold(
       backgroundColor: InvDesign.bg,
+      appBar: AppBar(
+        title: const Text('Inventory'),
+        actions: [
+          _activeBadge(inventories.length),
+          // Lines the badge up with the 20px content edge.
+          const SizedBox(width: 20),
+        ],
+      ),
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const ConnectivityBanner(),
-            _header(current?.name, inventories.length),
+            _warehouseRow(current?.name),
             _pillRow(inventories, current?.id, isAdmin),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
@@ -330,138 +338,85 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     );
   }
 
-  // ── header ─────────────────────────────────────────────────────────────────
-  Widget _header(String? locationName, int activeCount) {
+  // ── app bar badge ────────────────────────────────────────────────────────
+  Widget _activeBadge(int activeCount) {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xCCF3E8FF),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: const Color(0x80E9D5FF)),
+        ),
+        child: Text(
+          '$activeCount Active',
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF7E22CE),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── warehouse row (below the app bar) ───────────────────────────────────────
+  Widget _warehouseRow(String? locationName) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Inventory',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                    color: InvDesign.title,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                InkWell(
-                  onTap: _openSwitcher,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xCCFFFFFF),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: InvDesign.slate200),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF10B981),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text.rich(
-                            TextSpan(
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: InvDesign.slate700,
-                              ),
-                              children: [
-                                const TextSpan(text: 'Warehouse: '),
-                                TextSpan(
-                                  text: locationName ?? '—',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: InvDesign.plum,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 16,
-                          color: InvDesign.slate400,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 8),
+      child: InkWell(
+        onTap: _openSwitcher,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xCCFFFFFF),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: InvDesign.slate200),
           ),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xCCF3E8FF),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: const Color(0x80E9D5FF)),
-                  ),
-                  child: Text(
-                    '$activeCount Active',
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF10B981),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text.rich(
+                  TextSpan(
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF7E22CE),
+                      color: InvDesign.slate700,
                     ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // TODO(backend/UI): barcode scanner. Needs a scanner package
-                // and a barcode column on products. Disabled for now.
-                Opacity(
-                  opacity: 0.45,
-                  child: Tooltip(
-                    message: 'Barcode scan — coming soon',
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: InvDesign.slate200),
+                    children: [
+                      const TextSpan(text: 'Warehouse: '),
+                      TextSpan(
+                        text: locationName ?? '—',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: InvDesign.plum,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.qr_code_scanner_rounded,
-                        size: 17,
-                        color: InvDesign.slate600,
-                      ),
-                    ),
+                    ],
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 16,
+                color: InvDesign.slate400,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
