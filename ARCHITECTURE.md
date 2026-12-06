@@ -207,7 +207,7 @@ The app does not subscribe to database change events (Postgres Changes).
 - Payment types: the UI offers only `cash` and `card`. `cart_panel.dart` checks for `'credit'`, but it can't be selected, and `Customer` has no balance field.
 
 ### Code hygiene
-- About 40 `// NEW` and 5 `// CHANGED` markers are left over from the multi-location work. `TODO(backend)` / `TODO(UI)` comments mark unbuilt features (barcode scanner, product photos, batches, in-transit transfers, push notifications, and so on).
+- About 40 `// NEW` and 5 `// CHANGED` markers are left over from the multi-location work. `TODO(backend)` / `TODO(UI)` comments mark unbuilt features (product photos, batches, in-transit transfers, push notifications, and so on). Placeholders removed from the UI, such as the barcode scanner, are listed in `docs/future-enhancements.md`.
 - Unused code: `services/product_service.dart`, `models/payment.dart`, `screens/debug_inventory_screen.dart`, `screens/placeholder_screen.dart`.
 - Raw `print(...)` debugging calls remain in `staff_service.dart` and `manage_staff_screen.dart`.
 

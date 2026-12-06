@@ -171,10 +171,6 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
         title: 'Edit Location',
         subtitle: 'WAREHOUSE SETTINGS',
         subtitleColor: LocDesign.muted,
-        // TODO(UI): overflow menu (duplicate, export...). Disabled for now.
-        trailing: const ComingSoon(
-          child: Icon(Icons.more_horiz_rounded, color: LocDesign.muted),
-        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),

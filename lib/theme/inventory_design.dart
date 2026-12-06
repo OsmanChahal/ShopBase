@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 /// Colors and shadows taken from the inventory / transfer HTML designs.
 class InvDesign {
   static const bg = Color(0xFFF8F9FC);
-  static const title = Color(0xFF2F104F);
   static const plum = Color(0xFF4A1D7A);
   static const accent = Color(0xFF8A3FFC);
   static const green = Color(0xFF05C168);

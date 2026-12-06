@@ -158,9 +158,8 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                 onPressed: () {
                   ref.read(cartProvider.notifier).clear();
                 },
-                icon: const Icon(Icons.delete_outline, color: Colors.white70),
-                label: const Text('Clear',
-                    style: TextStyle(color: Colors.white70)),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Clear'),
               ),
           ],
         ),

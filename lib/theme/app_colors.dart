@@ -29,6 +29,10 @@ class AppColors {
 
   // === Neutrals & Text ===
   static const Color textPrimary = Color(0xFF1A1A2E);
+
+  /// Screen titles (app bars and in-page headers). From the Inventory header.
+  static const Color titleInk = Color(0xFF2F104F);
+
   static const Color accentDark = Color(0xFF1A1A2E);
   static const Color textSecondary = Color(0xFF6B7280);
   static const Color textGray = Color(0xFF6B7280);

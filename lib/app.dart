@@ -6,6 +6,7 @@ import '/sync/sync_provider.dart'; // adjust path if different
 import 'screens/welcome_screen.dart';
 import 'screens/no_business_screen.dart';
 import 'screens/home_screen.dart';
+import 'theme/app_bar_style.dart';
 import 'theme/app_colors.dart';
 
 final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
@@ -102,17 +103,8 @@ class _CrmPosAppState extends ConsumerState<CrmPosApp>
       colorScheme: colorScheme,
       textTheme: textTheme,
       scaffoldBackgroundColor: AppColors.screenBackground,
-      appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.primaryPurple,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: GoogleFonts.inter(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: Colors.white,
-        ),
-      ),
+      appBarTheme: buildAppBarTheme(textTheme.bodyMedium!),
+      tabBarTheme: buildTabBarTheme(),
       cardTheme: CardThemeData(
         color: AppColors.cardSurface,
         elevation: 0,
