@@ -223,6 +223,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
     return Scaffold(
       backgroundColor: _bg,
+      appBar: AppBar(
+        title: const Text('Point of Sale'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history_rounded),
+            tooltip: 'Sales history',
+            onPressed: _openHistory,
+          ),
+          _syncButton(isSyncing),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: SafeArea(
         bottom: false,
         child: Stack(
@@ -231,7 +243,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const ConnectivityBanner(),
-                _header(isSyncing, posList ?? const [], currentId, currentName),
+                _locationRow(posList ?? const [], currentId, currentName),
                 if (!canSell || noPosAtAll)
                   _noAccessBanner(posList, currentId, currentName, noPosAtAll),
                 Padding(
@@ -291,183 +303,119 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
   }
 
-  // ── header ─────────────────────────────────────────────────────────────────
-  Widget _header(
-    bool isSyncing,
+  // ── app bar sync action ───────────────────────────────────────────────────
+  // Spinner while syncing (and disabled), sync icon otherwise.
+  Widget _syncButton(bool isSyncing) {
+    return IconButton(
+      tooltip: isSyncing ? 'Syncing…' : 'Sync now',
+      onPressed: isSyncing ? null : _sync,
+      icon: isSyncing
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.titleInk,
+              ),
+            )
+          : const Icon(Icons.sync_rounded),
+    );
+  }
+
+  // ── location row (below the app bar) ──────────────────────────────────────
+  Widget _locationRow(
     List<LocalInventory> posList,
     String? currentId,
     String? currentName,
   ) {
     final canSwitch = posList.length > 1;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 4),
+      child: Row(
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Flexible(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: canSwitch ? () => _pickLocation(posList, currentId) : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xE6F1F5F9),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: _slate200),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'CASHIER MODE',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
-                        color: _purple600,
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: _emerald,
+                        shape: BoxShape.circle,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        currentName ?? '—',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _slate700,
+                        ),
+                      ),
+                    ),
+                    if (canSwitch) ...[
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 16,
+                        color: _slate400,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // TODO(backend/UI): terminals ("Terminal #01 Active") need a
+          // terminals/registers concept. Disabled placeholder.
+          Opacity(
+            opacity: 0.45,
+            child: Tooltip(
+              message: 'Terminals — coming soon',
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0x99A7F3D0)),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.circle, size: 6, color: Color(0xFF059669)),
+                    SizedBox(width: 4),
                     Text(
-                      'Point of Sale',
+                      'Terminal #— Active',
                       style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                        color: _brand,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF047857),
                       ),
                     ),
                   ],
                 ),
               ),
-              _roundIcon(Icons.history_rounded, 'Sales history', _openHistory),
-              const SizedBox(width: 8),
-              _roundIcon(
-                Icons.sync_rounded,
-                'Sync now',
-                isSyncing ? null : _sync,
-                spinning: isSyncing,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Flexible(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: canSwitch
-                      ? () => _pickLocation(posList, currentId)
-                      : null,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xE6F1F5F9),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: _slate200),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: _emerald,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            currentName ?? '—',
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: _slate700,
-                            ),
-                          ),
-                        ),
-                        if (canSwitch) ...[
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            size: 16,
-                            color: _slate400,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              // TODO(backend/UI): terminals ("Terminal #01 Active") need a
-              // terminals/registers concept. Disabled placeholder.
-              Opacity(
-                opacity: 0.45,
-                child: Tooltip(
-                  message: 'Terminals — coming soon',
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0x99A7F3D0)),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.circle, size: 6, color: Color(0xFF059669)),
-                        SizedBox(width: 4),
-                        Text(
-                          'Terminal #— Active',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF047857),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _roundIcon(
-    IconData icon,
-    String tip,
-    VoidCallback? onTap, {
-    bool spinning = false,
-  }) {
-    return Tooltip(
-      message: tip,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFAF5FF),
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFFF3E8FF)),
-          ),
-          child: spinning
-              ? const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: _brand,
-                  ),
-                )
-              : Icon(icon, size: 20, color: _brand),
-        ),
       ),
     );
   }
