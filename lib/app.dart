@@ -8,6 +8,7 @@ import 'screens/no_business_screen.dart';
 import 'screens/home_screen.dart';
 import 'theme/app_bar_style.dart';
 import 'theme/app_colors.dart';
+import 'widgets/startup_loader.dart';
 
 final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -191,7 +192,7 @@ class _CrmPosAppState extends ConsumerState<CrmPosApp>
 
     switch (authState.status) {
       case AppAuthState.loading:
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        return const StartupLoader();
       case AppAuthState.unauthenticated:
         return const WelcomeScreen();
       case AppAuthState.authenticated:
