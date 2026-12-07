@@ -53,6 +53,7 @@ class _OverviewSection extends ConsumerWidget {
                   const SizedBox(height: 12),
                   const Text(
                     'Failed to load overview data',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,

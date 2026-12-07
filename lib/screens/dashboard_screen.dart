@@ -74,34 +74,29 @@ class DashboardScreen extends ConsumerWidget {
 
               // 3. Quick Actions Row (PillButtons)
               if (canUsePos || canManageExpenses) ...[
-                Row(
-                  children: [
+                // Side by side when both labels fit, stacked when they don't.
+                PillButtonRow(
+                  buttons: [
                     if (canUsePos)
-                      Expanded(
-                        child: PillButton(
-                          label: 'Add Sale',
-                          icon: Icons.add_shopping_cart_rounded,
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const PosScreen()),
-                            );
-                          },
-                        ),
+                      PillButton(
+                        label: 'Add Sale',
+                        icon: Icons.add_shopping_cart_rounded,
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const PosScreen()),
+                          );
+                        },
                       ),
-                    if (canUsePos && canManageExpenses)
-                      const SizedBox(width: 12),
                     if (canManageExpenses)
-                      Expanded(
-                        child: PillButton(
-                          label: 'Manage Expenses',
-                          icon: Icons.receipt_long_rounded,
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => const ExpenseListScreen()),
-                            );
-                          },
-                        ),
+                      PillButton(
+                        label: 'Manage Expenses',
+                        icon: Icons.receipt_long_rounded,
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const ExpenseListScreen()),
+                          );
+                        },
                       ),
                   ],
                 ),
@@ -242,29 +237,38 @@ class _FinancialCard extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Estimated Net Profit',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Estimated Net Profit',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          formatSignedUsd(netProfit),
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: netProfit >= 0
-                                ? AppColors.emeraldGreen
-                                : AppColors.statusError,
+                          const SizedBox(height: 2),
+                          // Shrinks to fit rather than breaking mid-number.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              formatSignedUsd(netProfit),
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: netProfit >= 0
+                                    ? AppColors.emeraldGreen
+                                    : AppColors.statusError,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     StatBadge(
                       label: netProfit >= 0 ? '+Profit' : '-Loss',
                       backgroundColor: netProfit >= 0
@@ -314,18 +318,28 @@ class _StatLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: valueColor,
+        const SizedBox(width: 8),
+        // Shrinks to fit rather than breaking mid-number.
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: valueColor,
+              ),
+            ),
           ),
         ),
       ],
@@ -373,12 +387,17 @@ class _InventoryCard extends ConsumerWidget {
                       style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '\$${snapshot.totalValue.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        '\$${snapshot.totalValue.toStringAsFixed(2)}',
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -408,14 +427,19 @@ class _InventoryCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '${snapshot.lowStockCount}',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: snapshot.lowStockCount > 0
-                            ? AppColors.warningOrange
-                            : AppColors.emeraldGreen,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        '${snapshot.lowStockCount}',
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: snapshot.lowStockCount > 0
+                              ? AppColors.warningOrange
+                              : AppColors.emeraldGreen,
+                        ),
                       ),
                     ),
                   ],
@@ -454,9 +478,11 @@ class _BestSellerCard extends ConsumerWidget {
               children: [
                 Icon(Icons.shopping_bag_outlined, size: 24, color: AppColors.textSecondary),
                 SizedBox(width: 12),
-                Text(
-                  'No sales recorded yet this month',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                Expanded(
+                  child: Text(
+                    'No sales recorded yet this month',
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  ),
                 ),
               ],
             );

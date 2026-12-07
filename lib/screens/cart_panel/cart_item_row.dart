@@ -2,6 +2,13 @@ part of '../cart_panel.dart';
 
 /// A single cart item row.
 class _CartItemRow extends StatelessWidget {
+  /// Width the name, stepper and subtotal need side by side at normal text
+  /// size; narrower rows put the stepper and subtotal under the name.
+  static const _inlineMinWidth = 300.0;
+
+  /// Width of the subtotal column at normal text size.
+  static const _subtotalWidth = 70.0;
+
   final CartItem item;
   final double currencyRate;
   final VoidCallback onIncrement;
@@ -22,6 +29,114 @@ class _CartItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isBelowCost = item.isBelowCost;
+    final scaler = MediaQuery.textScalerOf(context);
+
+    Widget name({required int maxLines}) => Text(
+          item.productName,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+        );
+
+    // Tap to edit the price. Shrinks instead of overflowing.
+    final priceLine = GestureDetector(
+      onTap: onEditPrice,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (item.hasDiscount) ...[
+              Text(
+                '\$${item.unitPriceUsd.toStringAsFixed(2)}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  decoration: TextDecoration.lineThrough,
+                  color: theme.colorScheme.onSurface
+                      .withValues(alpha: 0.4),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              '\$${item.effectivePrice.toStringAsFixed(2)}',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: isBelowCost
+                    ? theme.colorScheme.error
+                    : item.hasDiscount
+                        ? const Color(0xFF16A34A)
+                        : null,
+                fontWeight: item.hasDiscount
+                    ? FontWeight.w600
+                    : FontWeight.w400,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              Icons.edit,
+              size: 14,
+              color: theme.colorScheme.primary
+                  .withValues(alpha: 0.5),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // Quantity controls
+    final stepper = Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant
+              .withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _QtyButton(
+            icon: item.quantity == 1
+                ? Icons.delete_outline
+                : Icons.remove,
+            onTap: onDecrement,
+            color: item.quantity == 1
+                ? theme.colorScheme.error
+                : null,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              '${item.quantity}',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          _QtyButton(
+            icon: Icons.add,
+            onTap: onIncrement,
+          ),
+        ],
+      ),
+    );
+
+    // Subtotal: shrinks instead of wrapping mid-number.
+    final subtotal = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerEnd,
+      child: Text(
+        '\$${item.subtotalUsd.toStringAsFixed(2)}',
+        maxLines: 1,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        textAlign: TextAlign.right,
+      ),
+    );
 
     return Dismissible(
       key: ValueKey(item.productId),
@@ -57,127 +172,63 @@ class _CartItemRow extends StatelessWidget {
                     Icon(Icons.warning_amber_rounded,
                         size: 16, color: theme.colorScheme.error),
                     const SizedBox(width: 4),
-                    Text(
-                      'Price below cost (\$${item.costPriceUsd.toStringAsFixed(2)})',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.error,
-                        fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Text(
+                        'Price below cost (\$${item.costPriceUsd.toStringAsFixed(2)})',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.error,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
 
-            Row(
-              children: [
-                // Product name + price
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            // Name, price, stepper and subtotal on one line when they fit;
+            // otherwise the stepper and subtotal go under the name.
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= scaler.scale(_inlineMinWidth)) {
+                  return Row(
                     children: [
-                      Text(
-                        item.productName,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      GestureDetector(
-                        onTap: onEditPrice,
-                        child: Row(
+                      // Product name + price
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (item.hasDiscount) ...[
-                              Text(
-                                '\$${item.unitPriceUsd.toStringAsFixed(2)}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  decoration: TextDecoration.lineThrough,
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.4),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                            ],
-                            Text(
-                              '\$${item.effectivePrice.toStringAsFixed(2)}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: isBelowCost
-                                    ? theme.colorScheme.error
-                                    : item.hasDiscount
-                                        ? const Color(0xFF16A34A)
-                                        : null,
-                                fontWeight: item.hasDiscount
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.edit,
-                              size: 14,
-                              color: theme.colorScheme.primary
-                                  .withValues(alpha: 0.5),
-                            ),
+                            name(maxLines: 1),
+                            const SizedBox(height: 2),
+                            priceLine,
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-
-                // Quantity controls
-                Container(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: theme.colorScheme.outlineVariant
-                          .withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _QtyButton(
-                        icon: item.quantity == 1
-                            ? Icons.delete_outline
-                            : Icons.remove,
-                        onTap: onDecrement,
-                        color: item.quantity == 1
-                            ? theme.colorScheme.error
-                            : null,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          '${item.quantity}',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      _QtyButton(
-                        icon: Icons.add,
-                        onTap: onIncrement,
+                      stepper,
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: scaler.scale(_subtotalWidth),
+                        child: subtotal,
                       ),
                     ],
-                  ),
-                ),
-
-                // Subtotal
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 70,
-                  child: Text(
-                    '\$${item.subtotalUsd.toStringAsFixed(2)}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    name(maxLines: 2),
+                    const SizedBox(height: 2),
+                    priceLine,
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        stepper,
+                        const SizedBox(width: 12),
+                        Expanded(child: subtotal),
+                      ],
                     ),
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -227,31 +278,47 @@ class _TotalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: isPrimary
-              ? theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                )
-              : theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-        ),
-        Text(
-          value,
-          style: isPrimary
-              ? theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: theme.colorScheme.primary,
-                )
-              : theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          // The label keeps its natural width (wrapping past 45%); the
+          // amount gets the rest.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.45),
+            child: Text(
+              label,
+              style: isPrimary
+                  ? theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    )
+                  : theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Big amounts shrink instead of overflowing.
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: isPrimary
+                    ? theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: theme.colorScheme.primary,
+                      )
+                    : theme.textTheme.titleSmall?.copyWith(
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

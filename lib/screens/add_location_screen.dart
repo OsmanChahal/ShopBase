@@ -190,6 +190,12 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                         controller: _name,
                         autofocus: true,
                         textCapitalization: TextCapitalization.words,
+                        // The Save bar sits behind the keyboard: Done saves
+                        // a valid name, otherwise it just closes the keyboard.
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) {
+                          if (canSave) _save();
+                        },
                         maxLength: 40,
                         buildCounter:
                             (
@@ -219,13 +225,16 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Auto-generated System ID',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: LocDesign.muted,
+                            Flexible(
+                              child: Text(
+                                'Auto-generated System ID',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: LocDesign.muted,
+                                ),
                               ),
                             ),
+                            SizedBox(width: 8),
                             LocBadge(
                               'WH-—',
                               bg: Color(0xFFF1F5F9),

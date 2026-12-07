@@ -175,6 +175,7 @@ class _ProductRow extends StatelessWidget {
                         Flexible(
                           child: Text(
                             product.name,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 16,
@@ -199,6 +200,8 @@ class _ProductRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '\$${product.sellPriceUsd.toStringAsFixed(2)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -223,59 +226,69 @@ class _ProductRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: out
-                          ? AppColors.statusError
-                          : (low ? InvDesign.orange : InvDesign.green),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      out
-                          ? 'Out of Stock'
-                          : '${low ? 'Low' : 'High'} (${product.quantity})',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+              // Stock badge and action link: capped in width and shrunk to
+              // fit, so the name and price keep their room on small phones
+              // and with large text.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 112),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: out
+                              ? AppColors.statusError
+                              : (low ? InvDesign.orange : InvDesign.green),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          out
+                              ? 'Out of Stock'
+                              : '${low ? 'Low' : 'High'} (${product.quantity})',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (canEdit && !selecting) ...[
+                        const SizedBox(height: 6),
+                        InkWell(
+                          onTap: onAction,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                restock ? 'Restock' : 'Transfer',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF9333EA),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                restock
+                                    ? Icons.add_rounded
+                                    : Icons.arrow_forward_rounded,
+                                size: 11,
+                                color: const Color(0xFF9333EA),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (canEdit && !selecting) ...[
-                    const SizedBox(height: 6),
-                    InkWell(
-                      onTap: onAction,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            restock ? 'Restock' : 'Transfer',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF9333EA),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            restock
-                                ? Icons.add_rounded
-                                : Icons.arrow_forward_rounded,
-                            size: 11,
-                            color: const Color(0xFF9333EA),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ],
           ),

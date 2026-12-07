@@ -72,11 +72,120 @@ class _CategoryChip extends StatelessWidget {
   }
 }
 
+// ── product grid sizing ──────────────────────────────────────────────────────
+
+const _gridColumns = 2;
+const _gridSpacing = 14.0;
+
+// Card parts shared by _PosProductCard and _PosCardMetrics: change them
+// together, or the computed tile height drifts from what the card needs.
+const _cardPadding = 10.0;
+const _cardBorderMax = 2.0; // border width when the product is in the cart
+const _cardImageGap = 10.0;
+const _cardNameGap = 4.0;
+const _cardControlGap = 4.0;
+const _addButtonSize = 28.0;
+const _stepperButtonSize = 22.0;
+const _nameStyle = TextStyle(
+  fontSize: 12,
+  fontWeight: FontWeight.w700,
+  color: _slate900,
+);
+const _priceStyle = TextStyle(
+  fontSize: 15,
+  fontWeight: FontWeight.w900,
+  color: _brand,
+);
+const _lbpStyle = TextStyle(
+  fontSize: 10,
+  fontWeight: FontWeight.w500,
+  color: _slate400,
+);
+const _stepperCountStyle = TextStyle(
+  fontSize: 12,
+  fontWeight: FontWeight.w700,
+  color: _brand,
+);
+
+/// Tile height and price-row layout for one product grid.
+///
+/// At normal text on a phone wide enough for the price and the +/- stepper
+/// side by side, the tile is exactly the old one (width / 0.76). It only grows
+/// by what larger text needs, plus a row for the stepper when it has to go
+/// under the price, so the picture area never shrinks. Decided once per grid
+/// so every card has the same height.
+class _PosCardMetrics {
+  /// Card content width needed to keep the price and stepper on one row, at
+  /// normal text (grows with the text size).
+  static const inlineMinWidth = 150.0;
+  static const _aspectRatio = 0.76;
+
+  final double extent;
+  final bool stacked;
+
+  const _PosCardMetrics._(this.extent, this.stacked);
+
+  factory _PosCardMetrics.of(
+    BuildContext context, {
+    required double tileWidth,
+    required bool showLbp,
+  }) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final base = DefaultTextStyle.of(context).style;
+    final direction = Directionality.of(context);
+
+    double line(TextStyle style, TextScaler s) {
+      final painter = TextPainter(
+        text: TextSpan(text: 'Ag', style: base.merge(style)),
+        textDirection: direction,
+        textScaler: s,
+        maxLines: 1,
+      )..layout();
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    double controlHeight(TextScaler s) => math.max(
+      _addButtonSize,
+      // Stepper: buttons or count, plus its 2 px padding and 1 px border.
+      math.max(_stepperButtonSize, line(_stepperCountStyle, s)) + 6,
+    );
+
+    double priceBlock(TextScaler s) =>
+        line(_priceStyle, s) + (showLbp ? line(_lbpStyle, s) : 0);
+
+    final innerWidth = tileWidth - 2 * (_cardPadding + _cardBorderMax);
+    final stacked = innerWidth < scaler.scale(inlineMinWidth);
+
+    // Text below the picture at normal size, side by side (the old tile).
+    final normal =
+        line(_nameStyle, TextScaler.noScaling) +
+        _cardNameGap +
+        math.max(
+          priceBlock(TextScaler.noScaling),
+          controlHeight(TextScaler.noScaling),
+        );
+    final actual =
+        line(_nameStyle, scaler) +
+        _cardNameGap +
+        (stacked
+            ? priceBlock(scaler) + _cardControlGap + controlHeight(scaler)
+            : math.max(priceBlock(scaler), controlHeight(scaler)));
+
+    final extent = tileWidth / _aspectRatio + math.max(0.0, actual - normal);
+    return _PosCardMetrics._(extent, stacked);
+  }
+}
+
 class _PosProductCard extends StatelessWidget {
   final Product product;
   final double rate;
   final int inCart;
   final bool canSell;
+
+  /// Stepper under the price instead of beside it (narrow card, large text).
+  final bool stacked;
   final VoidCallback onAdd;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
@@ -86,6 +195,7 @@ class _PosProductCard extends StatelessWidget {
     required this.rate,
     required this.inCart,
     required this.canSell,
+    required this.stacked,
     required this.onAdd,
     required this.onIncrement,
     required this.onDecrement,
@@ -110,13 +220,13 @@ class _PosProductCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           onTap: out ? null : onAdd,
           child: Ink(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(_cardPadding),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: inCart > 0 ? _purple600 : _slate100,
-                width: inCart > 0 ? 2 : 1,
+                width: inCart > 0 ? _cardBorderMax : 1,
               ),
               boxShadow: const [
                 BoxShadow(
@@ -151,24 +261,33 @@ class _PosProductCard extends StatelessWidget {
                             color: Color(0xFFD97706),
                           ),
                         ),
-                        Positioned(
+                        // Bounded on both sides and shrunk to fit, so a long
+                        // badge or large text can't run off the card.
+                        PositionedDirectional(
                           top: 8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: badgeColor.withValues(alpha: 0.92),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              badgeText,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                          start: 8,
+                          end: 8,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: badgeColor.withValues(alpha: 0.92),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  badgeText,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -206,54 +325,65 @@ class _PosProductCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: _cardImageGap),
                 Text(
                   product.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: _slate900,
-                  ),
+                  style: _nameStyle,
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '\$${product.sellPriceUsd.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: _brand,
-                            ),
-                          ),
-                          if (rate > 0)
-                            Text(
-                              'LBP ${formatLbpRounded(product.sellPriceUsd * rate)}',
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w500,
-                                color: _slate400,
-                              ),
-                            ),
-                        ],
+                const SizedBox(height: _cardNameGap),
+                if (stacked) ...[
+                  _prices(),
+                  if (!out) ...[
+                    const SizedBox(height: _cardControlGap),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      // Only shrinks on the narrowest cards with large text.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _control(),
                       ),
                     ),
-                    if (!out) _control(),
                   ],
-                ),
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(child: _prices()),
+                      if (!out) _control(),
+                    ],
+                  ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _prices() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Shrinks to fit rather than breaking mid-number.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            '\$${product.sellPriceUsd.toStringAsFixed(2)}',
+            maxLines: 1,
+            style: _priceStyle,
+          ),
+        ),
+        if (rate > 0)
+          Text(
+            'LBP ${formatLbpRounded(product.sellPriceUsd * rate)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _lbpStyle,
+          ),
+      ],
     );
   }
 
@@ -263,8 +393,8 @@ class _PosProductCard extends StatelessWidget {
         onTap: onAdd,
         customBorder: const CircleBorder(),
         child: Container(
-          width: 28,
-          height: 28,
+          width: _addButtonSize,
+          height: _addButtonSize,
           decoration: BoxDecoration(
             color: canSell ? _brand : _slate400,
             shape: BoxShape.circle,
@@ -287,28 +417,21 @@ class _PosProductCard extends StatelessWidget {
             onTap: onDecrement,
             customBorder: const CircleBorder(),
             child: const SizedBox(
-              width: 22,
-              height: 22,
+              width: _stepperButtonSize,
+              height: _stepperButtonSize,
               child: Icon(Icons.remove_rounded, size: 14, color: _brand),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Text(
-              '$inCart',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: _brand,
-              ),
-            ),
+            child: Text('$inCart', style: _stepperCountStyle),
           ),
           InkWell(
             onTap: onIncrement,
             customBorder: const CircleBorder(),
             child: Container(
-              width: 22,
-              height: 22,
+              width: _stepperButtonSize,
+              height: _stepperButtonSize,
               decoration: const BoxDecoration(
                 color: _brand,
                 shape: BoxShape.circle,

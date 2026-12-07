@@ -257,6 +257,36 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     });
   }
 
+  /// Narrowest a field in a pair may get at normal text size before the pair
+  /// stacks.
+  static const double _minFieldWidth = 160;
+  static const double _pairGap = 12;
+
+  /// Two fields side by side when each gets at least [_minFieldWidth] (grown
+  /// with the system text size); otherwise one per line, so small phones and
+  /// large text don't cut labels and values.
+  Widget _fieldPair(Widget first, Widget second) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final needed = MediaQuery.textScalerOf(context).scale(_minFieldWidth);
+        if ((constraints.maxWidth - _pairGap) / 2 >= needed) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: first),
+              const SizedBox(width: _pairGap),
+              Expanded(child: second),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [first, const SizedBox(height: 16), second],
+        );
+      },
+    );
+  }
+
   /// Builds the category field: a plain text field if this business has
   /// no categories yet, or a dropdown (plus "+ Create new category") once
   /// it does.
@@ -366,22 +396,16 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 const SizedBox(height: 16),
 
                 // SKU and Category row
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _skuController,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'SKU',
-                          prefixIcon: Icon(Icons.qr_code_outlined),
-                        ),
-                      ),
+                _fieldPair(
+                  TextFormField(
+                    controller: _skuController,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: 'SKU',
+                      prefixIcon: Icon(Icons.qr_code_outlined),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(child: _buildCategoryField(categories)),
-                  ],
+                  ),
+                  _buildCategoryField(categories),
                 ),
 
                 // "+ Create new category" reveal field
@@ -410,44 +434,37 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _costPriceController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
-                        ],
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Cost Price *',
-                          prefixText: '\$ ',
-                        ),
-                        validator: _validateNonNegativeNumber,
-                      ),
+                _fieldPair(
+                  TextFormField(
+                    controller: _costPriceController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _sellPriceController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
-                        ],
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Sell Price *',
-                          prefixText: '\$ ',
-                        ),
-                        validator: _validateNonNegativeNumber,
-                      ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                    ],
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: 'Cost Price *',
+                      prefixText: '\$ ',
                     ),
-                  ],
+                    validator: _validateNonNegativeNumber,
+                  ),
+                  TextFormField(
+                    controller: _sellPriceController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                    ],
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: 'Sell Price *',
+                      prefixText: '\$ ',
+                    ),
+                    validator: _validateNonNegativeNumber,
+                  ),
                 ),
                 const SizedBox(height: 24),
 
@@ -461,46 +478,35 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      // When editing, stock only changes through "Adjust
-                      // stock" (a synced delta), so this field is read-only.
-                      child: TextFormField(
-                        controller: _quantityController,
-                        readOnly: _isEditing,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          labelText: 'Quantity *',
-                          prefixIcon: const Icon(Icons.inventory_outlined),
-                          helperText: _isEditing
-                              ? 'Use Adjust stock (top bar) to change'
-                              : null,
-                        ),
-                        validator: _validateNonNegativeInteger,
-                      ),
+                _fieldPair(
+                  // When editing, stock only changes through "Adjust
+                  // stock" (a synced delta), so this field is read-only.
+                  TextFormField(
+                    controller: _quantityController,
+                    readOnly: _isEditing,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      labelText: 'Quantity *',
+                      prefixIcon: const Icon(Icons.inventory_outlined),
+                      helperText: _isEditing
+                          ? 'Use Adjust stock (top bar) to change'
+                          : null,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _lowStockController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        textInputAction: TextInputAction.done,
-                        decoration: const InputDecoration(
-                          labelText: 'Low Stock Threshold',
-                          prefixIcon: Icon(Icons.warning_amber_outlined),
-                        ),
-                        validator: _validateNonNegativeInteger,
-                      ),
+                    validator: _validateNonNegativeInteger,
+                  ),
+                  TextFormField(
+                    controller: _lowStockController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    textInputAction: TextInputAction.done,
+                    decoration: const InputDecoration(
+                      labelText: 'Low Stock Threshold',
+                      prefixIcon: Icon(Icons.warning_amber_outlined),
                     ),
-                  ],
+                    validator: _validateNonNegativeInteger,
+                  ),
                 ),
                 const SizedBox(height: 32),
 

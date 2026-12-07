@@ -28,10 +28,8 @@ class ExpenseListScreen extends ConsumerWidget {
       body: OfflineScopeBoundary(
         child: expensesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
+        error: (error, _) => _message(
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.error_outline,
@@ -51,14 +49,11 @@ class ExpenseListScreen extends ConsumerWidget {
                 ),
               ],
             ),
-          ),
         ),
         data: (expenses) {
           if (expenses.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
+            return _message(
+                Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.receipt_long_outlined,
@@ -67,6 +62,7 @@ class ExpenseListScreen extends ConsumerWidget {
                             theme.colorScheme.primary.withValues(alpha: 0.3)),
                     const SizedBox(height: 16),
                     Text('No expenses yet',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: theme.colorScheme.onSurface
@@ -74,13 +70,13 @@ class ExpenseListScreen extends ConsumerWidget {
                         )),
                     const SizedBox(height: 8),
                     Text('Tap + to add your first expense',
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.5),
                         )),
                   ],
                 ),
-              ),
             );
           }
 
@@ -137,6 +133,22 @@ class ExpenseListScreen extends ConsumerWidget {
     );
   }
 
+  /// A centred message (empty or error state) that scrolls when there isn't
+  /// room (small phones, large text, long error messages).
+  Widget _message(Widget child) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - 64).clamp(0.0, double.infinity),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   void _navigateToEdit(BuildContext context, Expense expense) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -165,15 +177,19 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
       child: Row(
         children: [
-          Text(
-            '$title ($count)',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
+          Expanded(
+            child: Text(
+              '$title ($count)',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           Text(
             '\$${total.toStringAsFixed(2)}',
             style: theme.textTheme.labelMedium?.copyWith(
@@ -252,11 +268,20 @@ class _ExpenseTile extends StatelessWidget {
                 ),
               ),
 
-              // Amount
-              Text(
-                '\$${expense.amountUsd.toStringAsFixed(2)}',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+              // Amount: natural width, capped and shrunk to fit so the label
+              // keeps its room on small phones and with large text.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '\$${expense.amountUsd.toStringAsFixed(2)}',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 4),

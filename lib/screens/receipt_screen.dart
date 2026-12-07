@@ -85,6 +85,36 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     // After WhatsApp opens (or fails), owner stays on this screen.
   }
 
+  /// A fixed-width receipt column cell (Qty / Price / Total). The text stays
+  /// on one line and shrinks to fit with large text instead of wrapping.
+  Widget _numberCell(
+    String text,
+    double width,
+    ThemeData theme, {
+    bool header = false,
+    bool bold = false,
+    TextAlign align = TextAlign.right,
+  }) {
+    final style = header
+        ? theme.textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+          )
+        : bold
+            ? theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)
+            : theme.textTheme.bodySmall;
+    return SizedBox(
+      width: width,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: align == TextAlign.center
+            ? Alignment.center
+            : AlignmentDirectional.centerEnd,
+        child: Text(text, textAlign: align, style: style),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -197,36 +227,10 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                                   .withValues(alpha: 0.5),
                             )),
                       ),
-                      SizedBox(
-                        width: 36,
-                        child: Text('Qty',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.5),
-                            )),
-                      ),
-                      SizedBox(
-                        width: 60,
-                        child: Text('Price',
-                            textAlign: TextAlign.right,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.5),
-                            )),
-                      ),
-                      SizedBox(
-                        width: 70,
-                        child: Text('Total',
-                            textAlign: TextAlign.right,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.5),
-                            )),
-                      ),
+                      _numberCell('Qty', 36, theme, header: true,
+                          align: TextAlign.center),
+                      _numberCell('Price', 60, theme, header: true),
+                      _numberCell('Total', 70, theme, header: true),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -246,33 +250,17 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            SizedBox(
-                              width: 36,
-                              child: Text(
-                                '${item.quantity}',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ),
-                            SizedBox(
-                              width: 60,
-                              child: Text(
+                            _numberCell('${item.quantity}', 36, theme,
+                                align: TextAlign.center),
+                            _numberCell(
                                 '\$${item.unitPriceUsd.toStringAsFixed(2)}',
-                                textAlign: TextAlign.right,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ),
-                            SizedBox(
-                              width: 70,
-                              child: Text(
+                                60,
+                                theme),
+                            _numberCell(
                                 '\$${item.subtotalUsd.toStringAsFixed(2)}',
-                                textAlign: TextAlign.right,
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
+                                70,
+                                theme,
+                                bold: true),
                           ],
                         ),
                       )),
@@ -282,40 +270,30 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   const SizedBox(height: 12),
 
                   // Totals
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Total (USD)',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          )),
-                      Text(
-                        '\$${widget.sale.totalUsd.toStringAsFixed(2)}',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                    ],
+                  _TotalLine(
+                    label: 'Total (USD)',
+                    labelStyle: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    value: '\$${widget.sale.totalUsd.toStringAsFixed(2)}',
+                    valueStyle: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Total (LBP)',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.6),
-                          )),
-                      Text(
-                        'LBP ${formatLbpFull(widget.sale.totalLbp)}',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ],
+                  _TotalLine(
+                    label: 'Total (LBP)',
+                    labelStyle: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.6),
+                    ),
+                    value: 'LBP ${formatLbpFull(widget.sale.totalLbp)}',
+                    valueStyle: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.7),
+                    ),
                   ),
 
                   const SizedBox(height: 16),
@@ -347,12 +325,16 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                           ),
                         ],
                       ),
-                      Text(
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
                         'Rate: ${widget.sale.exchangeRateUsed.toStringAsFixed(0)} LBP/USD',
+                        textAlign: TextAlign.right,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.4),
                         ),
+                      ),
                       ),
                     ],
                   ),
@@ -451,6 +433,45 @@ class _DashedDivider extends StatelessWidget {
           }),
         );
       },
+    );
+  }
+}
+
+/// A totals line: the label keeps at most 45% of the width (wrapping past
+/// it), and the amount gets the rest, shrinking to fit so very large totals
+/// and large text never overflow.
+class _TotalLine extends StatelessWidget {
+  final String label;
+  final TextStyle? labelStyle;
+  final String value;
+  final TextStyle? valueStyle;
+
+  const _TotalLine({
+    required this.label,
+    required this.labelStyle,
+    required this.value,
+    required this.valueStyle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.45),
+            child: Text(label, style: labelStyle),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(value, style: valueStyle),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
