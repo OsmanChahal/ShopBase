@@ -74,34 +74,29 @@ class DashboardScreen extends ConsumerWidget {
 
               // 3. Quick Actions Row (PillButtons)
               if (canUsePos || canManageExpenses) ...[
-                Row(
-                  children: [
+                // Side by side when both labels fit, stacked when they don't.
+                PillButtonRow(
+                  buttons: [
                     if (canUsePos)
-                      Expanded(
-                        child: PillButton(
-                          label: 'Add Sale',
-                          icon: Icons.add_shopping_cart_rounded,
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const PosScreen()),
-                            );
-                          },
-                        ),
+                      PillButton(
+                        label: 'Add Sale',
+                        icon: Icons.add_shopping_cart_rounded,
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const PosScreen()),
+                          );
+                        },
                       ),
-                    if (canUsePos && canManageExpenses)
-                      const SizedBox(width: 12),
                     if (canManageExpenses)
-                      Expanded(
-                        child: PillButton(
-                          label: 'Manage Expenses',
-                          icon: Icons.receipt_long_rounded,
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => const ExpenseListScreen()),
-                            );
-                          },
-                        ),
+                      PillButton(
+                        label: 'Manage Expenses',
+                        icon: Icons.receipt_long_rounded,
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const ExpenseListScreen()),
+                          );
+                        },
                       ),
                   ],
                 ),

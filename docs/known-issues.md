@@ -5,9 +5,13 @@ says where the bug is, why it happens, and how it should be fixed.
 
 ## Inventory: "BOTTOM OVERFLOWED" when the search keyboard opens
 
-**Status:** open. Recorded on 2026-12-06. To be fixed in a separate layout-fix
-task, together with other layout errors, and it must work for **every**
-screen size, not just one device.
+**Status:** fixed on 2026-12-07 (branch `fix/layout-overflow`, subtask 1).
+The Inventory body is now one `CustomScrollView`: the location row, pills and
+summary cards scroll away, the search field is pinned (`PinnedHeaderSliver`),
+and the empty, error and loading states are `SliverFillRemaining` blocks that
+centre when there is room and scroll when there isn't. Covered by
+`test/inventory_layout_test.dart` (4 sizes × keyboard × 200% text). The
+original analysis is kept below for reference.
 
 **How to reproduce.**
 1. Open the Inventory tab on a location with no products, or with a search

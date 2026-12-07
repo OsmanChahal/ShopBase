@@ -158,169 +158,196 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const ConnectivityBanner(),
-            _warehouseRow(current?.name),
-            _pillRow(inventories, current?.id, isAdmin),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _summaryCard(
-                      icon: Icons.inventory_2_outlined,
-                      iconBg: const Color(0xFFFAF5FF),
-                      iconColor: const Color(0xFF7E22CE),
-                      label: 'Total Items:',
-                      value: '$totalCount',
-                      valueColor: InvDesign.slate900,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _summaryCard(
-                      icon: Icons.warning_amber_rounded,
-                      iconBg: const Color(0xFFFFFBEB),
-                      iconColor: const Color(0xFFF59E0B),
-                      label: 'Low Stock:',
-                      value: '$lowCount',
-                      valueColor: lowCount > 0
-                          ? InvDesign.amber600
-                          : InvDesign.slate900,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: _searchField(current?.name, query),
-            ),
+            // One scroll view for everything below the banner: the location
+            // row, pills and summary scroll away, the search stays pinned, and
+            // the empty / error / loading states fill whatever space is left
+            // (scrolling when it isn't enough, e.g. with the keyboard open).
             Expanded(
-              child: filtered.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.error_outline_rounded,
-                          size: 56,
-                          color: AppColors.statusError,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Failed to load products',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          errorText(e),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton.icon(
-                          onPressed: () => ref.invalidate(productListProvider),
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('Retry'),
-                        ),
-                      ],
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  ref.invalidate(productListProvider);
+                  await ref.read(productListProvider.future);
+                },
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    SliverToBoxAdapter(child: _warehouseRow(current?.name)),
+                    SliverToBoxAdapter(
+                      child: _pillRow(inventories, current?.id, isAdmin),
                     ),
-                  ),
-                ),
-                data: (products) {
-                  if (products.isEmpty) {
-                    return Center(
+                    SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              query.isNotEmpty
-                                  ? Icons.search_off_rounded
-                                  : Icons.inventory_2_outlined,
-                              size: 64,
-                              color: AppColors.primaryPurple.withValues(
-                                alpha: 0.3,
+                            Expanded(
+                              child: _summaryCard(
+                                icon: Icons.inventory_2_outlined,
+                                iconBg: const Color(0xFFFAF5FF),
+                                iconColor: const Color(0xFF7E22CE),
+                                label: 'Total Items:',
+                                value: '$totalCount',
+                                valueColor: InvDesign.slate900,
                               ),
                             ),
-                            const SizedBox(height: 12),
-                            Text(
-                              query.isNotEmpty
-                                  ? 'No products match "$query"'
-                                  : 'No products in ${current?.name ?? 'this location'}',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _summaryCard(
+                                icon: Icons.warning_amber_rounded,
+                                iconBg: const Color(0xFFFFFBEB),
+                                iconColor: const Color(0xFFF59E0B),
+                                label: 'Low Stock:',
+                                value: '$lowCount',
+                                valueColor: lowCount > 0
+                                    ? InvDesign.amber600
+                                    : InvDesign.slate900,
                               ),
                             ),
-                            if (query.isEmpty) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                canEdit
-                                    ? 'Tap + to add a product, or transfer stock in from another location'
-                                    : 'Nothing to show here yet',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ),
-                    );
-                  }
-                  return RefreshIndicator(
-                    onRefresh: () async {
-                      ref.invalidate(productListProvider);
-                      await ref.read(productListProvider.future);
-                    },
-                    child: ListView.builder(
-                      padding: EdgeInsets.fromLTRB(20, 0, 20, 110 + navInset),
-                      itemCount: products.length,
-                      itemBuilder: (context, i) {
-                        final p = products[i];
-                        final id = p.id!;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _ProductRow(
-                            product: p,
-                            selecting: _selecting,
-                            selected: _selected.contains(id),
-                            canEdit: canEdit,
-                            onTap: () {
-                              if (_selecting) {
-                                _toggle(id);
-                              } else if (canEdit) {
-                                _navigateToEditProduct(p);
-                              }
-                            },
-                            onLongPress: canEdit ? () => _toggle(id) : null,
-                            onAction: () {
-                              // Same condition as the row's "Restock" label.
-                              if (p.isLowStock || p.isOutOfStock) {
-                                _showStockAdjustDialog(p);
-                              } else {
-                                _openTransfer([id]);
-                              }
-                            },
+                    ),
+                    PinnedHeaderSliver(
+                      child: ColoredBox(
+                        color: InvDesign.bg,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                          child: _searchField(current?.name, query),
+                        ),
+                      ),
+                    ),
+                    ...filtered.when(
+                      loading: () => const [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                      ],
+                      error: (e, _) => [
+                        _messageSliver([
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            size: 56,
+                            color: AppColors.statusError,
                           ),
-                        );
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Failed to load products',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            errorText(e),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: () =>
+                                ref.invalidate(productListProvider),
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('Retry'),
+                          ),
+                        ]),
+                      ],
+                      data: (products) {
+                        if (products.isEmpty) {
+                          return [
+                            _messageSliver([
+                              Icon(
+                                query.isNotEmpty
+                                    ? Icons.search_off_rounded
+                                    : Icons.inventory_2_outlined,
+                                size: 64,
+                                color: AppColors.primaryPurple.withValues(
+                                  alpha: 0.3,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                query.isNotEmpty
+                                    ? 'No products match "$query"'
+                                    : 'No products in ${current?.name ?? 'this location'}',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              if (query.isEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  canEdit
+                                      ? 'Tap + to add a product, or transfer stock in from another location'
+                                      : 'Nothing to show here yet',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ]),
+                          ];
+                        }
+                        return [
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(
+                              20,
+                              0,
+                              20,
+                              110 + navInset,
+                            ),
+                            sliver: SliverList.builder(
+                              itemCount: products.length,
+                              itemBuilder: (context, i) {
+                                final p = products[i];
+                                final id = p.id!;
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _ProductRow(
+                                    product: p,
+                                    selecting: _selecting,
+                                    selected: _selected.contains(id),
+                                    canEdit: canEdit,
+                                    onTap: () {
+                                      if (_selecting) {
+                                        _toggle(id);
+                                      } else if (canEdit) {
+                                        _navigateToEditProduct(p);
+                                      }
+                                    },
+                                    onLongPress: canEdit
+                                        ? () => _toggle(id)
+                                        : null,
+                                    onAction: () {
+                                      // Same condition as the row's "Restock"
+                                      // label.
+                                      if (p.isLowStock || p.isOutOfStock) {
+                                        _showStockAdjustDialog(p);
+                                      } else {
+                                        _openTransfer([id]);
+                                      }
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ];
                       },
                     ),
-                  );
-                },
+                  ],
+                ),
               ),
             ),
           ],
@@ -426,11 +453,11 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     String? currentId,
     bool isAdmin,
   ) {
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+    // Height follows the pills' text, so large system text isn't clipped.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+      child: Row(
         children: [
           // TODO(backend/UI): "All Locations" = combined view across inventories.
           // Comes with the stats/filter phase. Disabled for now.
@@ -454,6 +481,26 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     );
   }
 
+  /// A centred message (empty or error state) that fills the space left
+  /// under the search field, and scrolls when that space is too short.
+  Widget _messageSliver(List<Widget> children) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      ),
+    );
+  }
+
+  static const _summaryLabelStyle = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: InvDesign.slate400,
+  );
+
   Widget _summaryCard({
     required IconData icon,
     required Color iconBg,
@@ -462,6 +509,36 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     required String value,
     required Color valueColor,
   }) {
+    final iconTile = Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: iconBg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, size: 24, color: iconColor),
+    );
+    Widget texts(CrossAxisAlignment align) => Column(
+      crossAxisAlignment: align,
+      children: [
+        Text(label, style: _summaryLabelStyle),
+        // A big count shrinks to fit instead of breaking mid-number.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: valueColor,
+            ),
+          ),
+        ),
+      ],
+    );
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -470,44 +547,54 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
         border: Border.all(color: InvDesign.slate100),
         boxShadow: InvDesign.cardShadow,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, size: 24, color: iconColor),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Icon beside the text when every word of the label fits next to
+          // it; otherwise (small phones, large text) the icon goes on top so
+          // no word is broken in the middle.
+          const iconSpace = 44 + 14;
+          final besideFits =
+              _longestWordWidth(context, label) <=
+              constraints.maxWidth - iconSpace;
+          if (besideFits) {
+            return Row(
               children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: InvDesign.slate400,
-                  ),
-                ),
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: valueColor,
-                  ),
-                ),
+                iconTile,
+                const SizedBox(width: 14),
+                Expanded(child: texts(CrossAxisAlignment.start)),
               ],
-            ),
-          ),
-        ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              iconTile,
+              const SizedBox(height: 10),
+              texts(CrossAxisAlignment.start),
+            ],
+          );
+        },
       ),
     );
+  }
+
+  /// Width of the widest word of [label] in the summary label style, at the
+  /// current system text size.
+  double _longestWordWidth(BuildContext context, String label) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    final style = DefaultTextStyle.of(context).style.merge(_summaryLabelStyle);
+    var widest = 0.0;
+    for (final word in label.split(' ')) {
+      painter
+        ..text = TextSpan(text: word, style: style)
+        ..layout();
+      if (painter.width > widest) widest = painter.width;
+    }
+    painter.dispose();
+    return widest;
   }
 
   Widget _searchField(String? locationName, String query) {
