@@ -253,16 +253,18 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              Text(
-                                s.products == 0
-                                    ? 'No stock yet'
-                                    : (low > 0
-                                          ? 'Needs attention'
-                                          : 'Healthy Stock Level'),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: healthColor,
+                              Flexible(
+                                child: Text(
+                                  s.products == 0
+                                      ? 'No stock yet'
+                                      : (low > 0
+                                            ? 'Needs attention'
+                                            : 'Healthy Stock Level'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: healthColor,
+                                  ),
                                 ),
                               ),
                             ],
@@ -287,7 +289,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const _Eyebrow('Location Profile'),
+              const Expanded(child: _Eyebrow('Location Profile')),
               if (isAdmin)
                 InkWell(
                   onTap: _quickRename,
@@ -535,8 +537,11 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                 ),
                 if (isAdmin) ...[
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  // Wraps onto two lines on narrow phones.
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       if (s.units > 0)
                         _SmallButton(
@@ -544,7 +549,6 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                           onTap: _isSaving ? null : _transferOut,
                           danger: true,
                         ),
-                      const SizedBox(width: 8),
                       _SmallButton(
                         'Archive Location',
                         onTap: canArchive ? () => _archive(s) : null,

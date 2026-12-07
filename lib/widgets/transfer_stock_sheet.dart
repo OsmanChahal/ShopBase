@@ -77,6 +77,14 @@ class TransferStockSheet extends ConsumerStatefulWidget {
 }
 
 class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
+  /// Narrowest the "Transfer Quantity" label may get beside the stepper, at
+  /// normal text size.
+  static const _qtyLabelMinWidth = 100.0;
+
+  /// Width of the − [qty] + stepper (two 32 px buttons, a 56 px box, 8 px
+  /// margins).
+  static const _stepperWidth = 136.0;
+
   String? _fromId;
   String? _toId;
   final List<_Line> _lines = [];
@@ -415,12 +423,16 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
               children: [
                 Row(
                   children: [
-                    const Text(
-                      'Transfer Stock',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: InvDesign.slate900,
+                    const Flexible(
+                      child: Text(
+                        'Transfer Stock',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: InvDesign.slate900,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -552,27 +564,43 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              isFrom ? 'SOURCE LOCATION (FROM)' : 'DESTINATION (TO)',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: InvDesign.slate400,
+            Expanded(
+              child: Text(
+                isFrom ? 'SOURCE LOCATION (FROM)' : 'DESTINATION (TO)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: InvDesign.slate400,
+                ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: badgeBg,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                badgeText,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: badgeFg,
+            const SizedBox(width: 8),
+            // Big stock counts shrink instead of pushing past the edge.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    badgeText,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: badgeFg,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -671,15 +699,18 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'SELECT PRODUCT TO MOVE',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: InvDesign.slate900,
+            const Expanded(
+              child: Text(
+                'SELECT PRODUCT TO MOVE',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: InvDesign.slate900,
+                ),
               ),
             ),
+            if (_lines.isNotEmpty && hasMore) const SizedBox(width: 8),
             if (_lines.isNotEmpty && hasMore)
               InkWell(
                 onTap: _addItem,
@@ -898,18 +929,18 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
           const SizedBox(height: 14),
           const Divider(height: 1, color: InvDesign.slate100),
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
+          // Label beside the stepper when there's room, above it otherwise.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const label = Text(
                 'Transfer Quantity',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: InvDesign.slate700,
                 ),
-              ),
-              Row(
+              );
+              final stepper = Row(
                 children: [
                   _stepBtn(
                     '−',
@@ -938,8 +969,29 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                   ),
                   _stepBtn('+', _p100, _p800, () => _setQty(l, l.qty + 1)),
                 ],
-              ),
-            ],
+              );
+              final scaler = MediaQuery.textScalerOf(context);
+              if (constraints.maxWidth >=
+                  scaler.scale(_qtyLabelMinWidth) + _stepperWidth) {
+                return Row(
+                  children: [
+                    const Expanded(child: label),
+                    stepper,
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  label,
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: stepper,
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 10),
           // TODO(backend): the "(Restock)" suggested amount needs restock logic.
@@ -1114,30 +1166,35 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
             ),
           ),
           const SizedBox(height: 2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '${p.after} units',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: InvDesign.slate700,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '${p.after} units',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: InvDesign.slate700,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                source ? '(-$delta)' : '(+$delta)',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: source
-                      ? const Color(0xFFF43F5E)
-                      : const Color(0xFF059669),
+                const SizedBox(width: 6),
+                Text(
+                  source ? '(-$delta)' : '(+$delta)',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: source
+                        ? const Color(0xFFF43F5E)
+                        : const Color(0xFF059669),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 2),
           Row(
@@ -1362,14 +1419,18 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                                 color: Colors.white,
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                _totalQty > 0
-                                    ? 'Confirm Transfer ($_totalQty ${_totalQty == 1 ? 'Unit' : 'Units'})'
-                                    : 'Confirm Transfer',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
+                              Flexible(
+                                child: Text(
+                                  _totalQty > 0
+                                      ? 'Confirm Transfer ($_totalQty ${_totalQty == 1 ? 'Unit' : 'Units'})'
+                                      : 'Confirm Transfer',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
                             ],

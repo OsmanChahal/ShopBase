@@ -107,116 +107,142 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
                 ),
               ),
             ),
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-              child: Row(
-                children: [
-                  const Expanded(
+
+            // Header and locations scroll together, so a tall header (small
+            // phone, large text) can never push the sheet past its height.
+            Flexible(
+              child: CustomScrollView(
+                shrinkWrap: true,
+                slivers: [
+                  SliverToBoxAdapter(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'Select Location',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primaryPurple,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Switch stock view or allocate items',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Opacity(
-                    opacity: canTransfer ? 1 : 0.45,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: canTransfer
-                            ? () => Navigator.of(context).pop('transfer')
-                            : null,
-                        child: Ink(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.primaryPurple, _accent],
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                        // Header
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Icon(
-                                Icons.swap_horiz_rounded,
-                                size: 18,
-                                color: Colors.white,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Transfer Stock Between Locations',
+                              const Text(
+                                'Select Location',
                                 style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.primaryPurple,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              const Text(
+                                'Switch stock view or allocate items',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              // Full width under the title, so the title keeps the
+                              // whole row on every phone.
+                              Opacity(
+                                opacity: canTransfer ? 1 : 0.45,
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: canTransfer
+                                        ? () => Navigator.of(
+                                            context,
+                                          ).pop('transfer')
+                                        : null,
+                                    child: Ink(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 14,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          colors: [
+                                            AppColors.primaryPurple,
+                                            _accent,
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: const Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.swap_horiz_rounded,
+                                            size: 18,
+                                            color: Colors.white,
+                                          ),
+                                          SizedBox(width: 8),
+                                          Flexible(
+                                            child: Text(
+                                              'Transfer Stock Between Locations',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
+                        const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-            const Divider(height: 1, color: Color(0xFFF3F4F6)),
-
-            // Locations
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                children: [
-                  for (final s in summaries)
-                    () {
-                      final isPrimary = s.inventory.id == primaryId;
-                      final tint = isPrimary
-                          ? null
-                          : _tints[otherIndex % _tints.length];
-                      final icon = isPrimary
-                          ? Icons.apartment_rounded
-                          : _icons[otherIndex++ % _icons.length];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _LocationCard(
-                          summary: s,
-                          selected: s.inventory.id == currentId,
-                          isPrimary: isPrimary,
-                          icon: icon,
-                          tint: tint,
-                          onTap: () => _select(s.inventory, currentId),
-                        ),
-                      );
-                    }(),
-                  if (summaries.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(
-                        child: Text(
-                          'No locations available yet',
-                          style: TextStyle(color: AppColors.textSecondary),
-                        ),
-                      ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    sliver: SliverList.list(
+                      children: [
+                        for (final s in summaries)
+                          () {
+                            final isPrimary = s.inventory.id == primaryId;
+                            final tint = isPrimary
+                                ? null
+                                : _tints[otherIndex % _tints.length];
+                            final icon = isPrimary
+                                ? Icons.apartment_rounded
+                                : _icons[otherIndex++ % _icons.length];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _LocationCard(
+                                summary: s,
+                                selected: s.inventory.id == currentId,
+                                isPrimary: isPrimary,
+                                icon: icon,
+                                tint: tint,
+                                onTap: () => _select(s.inventory, currentId),
+                              ),
+                            );
+                          }(),
+                        if (summaries.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Center(
+                              child: Text(
+                                'No locations available yet',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),
@@ -293,12 +319,16 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
                                 color: Color(0xFF4B5563),
                               ),
                               SizedBox(width: 6),
-                              Text(
-                                'Add New Warehouse / Branch',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14,
-                                  color: AppColors.textPrimary,
+                              Flexible(
+                                child: Text(
+                                  'Add New Warehouse / Branch',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                    color: AppColors.textPrimary,
+                                  ),
                                 ),
                               ),
                             ],
@@ -445,12 +475,16 @@ class _LocationCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          statusText,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: statusColor,
+                        Flexible(
+                          child: Text(
+                            statusText,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: statusColor,
+                            ),
                           ),
                         ),
                       ],

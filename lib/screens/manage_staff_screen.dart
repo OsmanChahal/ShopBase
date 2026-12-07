@@ -85,55 +85,46 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
           // ── Tab 1: Staff Members ──
           membersAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 48,
-                      color: theme.colorScheme.error,
-                    ),
-                    const SizedBox(height: 16),
-                    const Text('Failed to load staff members'),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => ref.invalidate(staffMembersProvider),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+            error: (err, _) => _message([
+              Icon(
+                Icons.error_outline,
+                size: 48,
+                color: theme.colorScheme.error,
               ),
-            ),
+              const SizedBox(height: 16),
+              const Text(
+                'Failed to load staff members',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => ref.invalidate(staffMembersProvider),
+                child: const Text('Retry'),
+              ),
+            ]),
             data: (members) {
               if (members.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.people_outline,
-                        size: 64,
-                        color: AppColors.inactiveGray,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'No active staff members',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: AppColors.textGray,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      ElevatedButton.icon(
-                        onPressed: () => _openAddStaffFlow(context),
-                        icon: const Icon(Icons.person_add),
-                        label: const Text('Add Staff'),
-                      ),
-                    ],
+                return _message([
+                  const Icon(
+                    Icons.people_outline,
+                    size: 64,
+                    color: AppColors.inactiveGray,
                   ),
-                );
+                  const SizedBox(height: 16),
+                  Text(
+                    'No active staff members',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: AppColors.textGray,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton.icon(
+                    onPressed: () => _openAddStaffFlow(context),
+                    icon: const Icon(Icons.person_add),
+                    label: const Text('Add Staff'),
+                  ),
+                ]);
               }
 
               return ListView.separated(
@@ -159,6 +150,8 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                       ),
                       title: Text(
                         member.displayName ?? 'Staff Member',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: isInactive
@@ -166,23 +159,24 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                               : AppColors.accentDark,
                         ),
                       ),
-                      subtitle: Text(
-                        '${member.permissions.values.where((v) => v).length} permissions • ${member.status}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textGray,
-                        ),
-                      ),
-                      trailing: Row(
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _buildStatusBadge(member.status),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.chevron_right,
-                            color: AppColors.textGray,
+                          Text(
+                            '${member.permissions.values.where((v) => v).length} permissions • ${member.status}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textGray,
+                            ),
                           ),
+                          const SizedBox(height: 6),
+                          _buildStatusBadge(member.status),
                         ],
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textGray,
                       ),
                       onTap: () => _openEditMemberSheet(context, member),
                     ),
@@ -195,55 +189,46 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
           // ── Tab 2: Invitations ──
           invitationsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 48,
-                      color: theme.colorScheme.error,
-                    ),
-                    const SizedBox(height: 16),
-                    const Text('Failed to load invitations'),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => ref.invalidate(staffInvitationsProvider),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+            error: (err, _) => _message([
+              Icon(
+                Icons.error_outline,
+                size: 48,
+                color: theme.colorScheme.error,
               ),
-            ),
+              const SizedBox(height: 16),
+              const Text(
+                'Failed to load invitations',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => ref.invalidate(staffInvitationsProvider),
+                child: const Text('Retry'),
+              ),
+            ]),
             data: (invitations) {
               if (invitations.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.mail_outline,
-                        size: 64,
-                        color: AppColors.inactiveGray,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'No staff invitations',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: AppColors.textGray,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      ElevatedButton.icon(
-                        onPressed: () => _openAddStaffFlow(context),
-                        icon: const Icon(Icons.person_add),
-                        label: const Text('Add Staff'),
-                      ),
-                    ],
+                return _message([
+                  const Icon(
+                    Icons.mail_outline,
+                    size: 64,
+                    color: AppColors.inactiveGray,
                   ),
-                );
+                  const SizedBox(height: 16),
+                  Text(
+                    'No staff invitations',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: AppColors.textGray,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton.icon(
+                    onPressed: () => _openAddStaffFlow(context),
+                    icon: const Icon(Icons.person_add),
+                    label: const Text('Add Staff'),
+                  ),
+                ]);
               }
 
               return ListView.separated(
@@ -252,60 +237,85 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final inv = invitations[index];
+                  final awaiting = inv.status == 'awaiting_approval';
+                  final canCancel = inv.status == 'invited' || awaiting;
                   return Card(
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: AppColors.primaryPurple.withValues(
-                          alpha: 0.1,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: AppColors.primaryPurple.withValues(
+                              alpha: 0.1,
+                            ),
+                            child: const Icon(
+                              Icons.person,
+                              color: AppColors.primaryPurple,
+                            ),
+                          ),
+                          title: Text(
+                            inv.staffFullName ?? inv.email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (inv.staffFullName != null)
+                                Text(
+                                  inv.email,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              const SizedBox(height: 6),
+                              _buildStatusBadge(inv.status),
+                            ],
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.person,
-                          color: AppColors.primaryPurple,
-                        ),
-                      ),
-                      title: Text(
-                        inv.staffFullName ?? inv.email,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: inv.staffFullName != null
-                          ? Text(inv.email)
-                          : null,
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (inv.status == 'awaiting_approval') ...[
-                            IconButton(
-                              icon: const Icon(
-                                Icons.close,
-                                color: AppColors.statusError,
-                              ),
-                              tooltip: 'Decline',
-                              onPressed: () => _handleDecline(context, inv.id),
+                        // Labelled actions on their own line, wrapping on
+                        // narrow phones and large text.
+                        if (canCancel)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                            child: Wrap(
+                              alignment: WrapAlignment.end,
+                              spacing: 4,
+                              children: [
+                                if (awaiting) ...[
+                                  TextButton.icon(
+                                    onPressed: () =>
+                                        _handleDecline(context, inv.id),
+                                    icon: const Icon(Icons.close),
+                                    label: const Text('Decline'),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: AppColors.statusError,
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () =>
+                                        _handleAccept(context, inv.id),
+                                    icon: const Icon(Icons.check),
+                                    label: const Text('Accept'),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: AppColors.statusSuccess,
+                                    ),
+                                  ),
+                                ],
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _handleCancelInvitation(context, inv.id),
+                                  icon: const Icon(Icons.delete_outline),
+                                  label: const Text('Cancel'),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.textGray,
+                                  ),
+                                ),
+                              ],
                             ),
-                            IconButton(
-                              icon: const Icon(
-                                Icons.check,
-                                color: AppColors.statusSuccess,
-                              ),
-                              tooltip: 'Accept',
-                              onPressed: () => _handleAccept(context, inv.id),
-                            ),
-                          ],
-                          if (inv.status == 'invited' ||
-                              inv.status == 'awaiting_approval') ...[
-                            IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline,
-                                color: AppColors.textGray,
-                              ),
-                              tooltip: 'Cancel Invitation',
-                              onPressed: () =>
-                                  _handleCancelInvitation(context, inv.id),
-                            ),
-                          ],
-                          _buildStatusBadge(inv.status),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
                   );
                 },
@@ -349,18 +359,42 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
         textColor = AppColors.textGray;
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(12),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: textColor,
+          ),
+        ),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: textColor,
+    );
+  }
+
+  /// A centred message (empty or error state) that scrolls when there isn't
+  /// room, e.g. while a screen above has the keyboard open.
+  Widget _message(List<Widget> children) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - 64).clamp(0.0, double.infinity),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: children,
+          ),
         ),
       ),
     );
