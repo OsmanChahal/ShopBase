@@ -190,6 +190,12 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                         controller: _name,
                         autofocus: true,
                         textCapitalization: TextCapitalization.words,
+                        // The Save bar sits behind the keyboard: Done saves
+                        // a valid name, otherwise it just closes the keyboard.
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) {
+                          if (canSave) _save();
+                        },
                         maxLength: 40,
                         buildCounter:
                             (

@@ -148,8 +148,11 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
   }
 
   Widget _buildEmailStep() {
-    return Padding(
+    // Scrolls so the field and its error stay reachable with the keyboard
+    // open.
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -185,11 +188,12 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
   }
 
   Widget _buildPermissionsStep() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // The heading scrolls with the list, so it never squeezes the list out.
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 24, 12, 0),
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Text(
             'Set Permissions',
             style: Theme.of(
@@ -198,28 +202,23 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
           ),
         ),
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             'Choose what this staff member can access.',
             style: TextStyle(color: AppColors.textGray),
           ),
         ),
         const SizedBox(height: 16),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            children: _permissions.keys.map((key) {
-              return CheckboxListTile(
-                title: Text(_permissionLabels[key]!),
-                value: _permissions[key],
-                activeColor: AppColors.primaryPurple,
-                onChanged: (val) {
-                  setState(() => _permissions[key] = val ?? false);
-                },
-              );
-            }).toList(),
-          ),
-        ),
+        ..._permissions.keys.map((key) {
+          return CheckboxListTile(
+            title: Text(_permissionLabels[key]!),
+            value: _permissions[key],
+            activeColor: AppColors.primaryPurple,
+            onChanged: (val) {
+              setState(() => _permissions[key] = val ?? false);
+            },
+          );
+        }),
       ],
     );
   }
@@ -227,8 +226,11 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
   Widget _buildReviewStep() {
     final checkedCount = _permissions.values.where((v) => v).length;
 
-    return Padding(
+    // IndexedStack lays this step out even while hidden, so it must scroll
+    // too, or it overflows while the keyboard is open on the email step.
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

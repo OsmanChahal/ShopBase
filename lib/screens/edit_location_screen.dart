@@ -314,6 +314,12 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                   enabled: isAdmin,
                   maxLength: 40,
                   textCapitalization: TextCapitalization.words,
+                  // The Save bar sits behind the keyboard: Done saves a
+                  // changed, valid name, otherwise it just closes the keyboard.
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (canSave) _save(s);
+                  },
                   buildCounter:
                       (
                         _, {

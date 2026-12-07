@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../providers/session_provider.dart';
 import 'package:flutter/services.dart';
@@ -280,11 +282,22 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
     final theme = Theme.of(context);
     final business = ref.watch(currentBusinessProvider);
     final isAdmin = ref.watch(isAdminProvider);
-    final sheetHeight =
-        MediaQuery.of(context).size.height * (isAdmin ? 0.70 : 0.35);
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    // Same height as before, but never taller than the space above the
+    // keyboard, so the field being typed in stays visible.
+    final sheetHeight = math.min(
+      media.size.height * (isAdmin ? 0.70 : 0.35),
+      (media.size.height - media.padding.top - keyboard).clamp(
+        0.0,
+        double.infinity,
+      ),
+    );
 
     return Container(
       height: sheetHeight,
+      // Sits on top of the keyboard.
+      margin: EdgeInsets.only(bottom: keyboard),
       decoration: const BoxDecoration(
         color: AppColors.baseWhite,
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
@@ -316,11 +329,13 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   size: 26,
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  'Settings',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.accentDark,
+                Expanded(
+                  child: Text(
+                    'Settings',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.accentDark,
+                    ),
                   ),
                 ),
               ],
@@ -337,7 +352,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   left: 24,
                   right: 24,
                   top: 20,
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+                  bottom: 24,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,28 +400,39 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                                   color: AppColors.primaryPurple,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  'Current Plan',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.textGray,
-                                    fontWeight: FontWeight.w500,
+                                Expanded(
+                                  child: Text(
+                                    'Current Plan',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: AppColors.textGray,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
-                                const Spacer(),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryPurple,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    'Free Trial',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
+                                const SizedBox(width: 8),
+                                // Shrinks rather than pushing the row past
+                                // the edge at large text.
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryPurple,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        'Free Trial',
+                                        maxLines: 1,
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -593,10 +619,12 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                                   color: AppColors.primaryPurple,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  'Staff Accounts',
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
+                                Expanded(
+                                  child: Text(
+                                    'Staff Accounts',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -680,10 +708,12 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                                   color: AppColors.primaryPurple,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  'Exchange Rate (LBP per USD)',
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
+                                Expanded(
+                                  child: Text(
+                                    'Exchange Rate (LBP per USD)',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -698,10 +728,12 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                                   color: AppColors.textGray,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  'Last updated: ${_formatUpdatedAt(business?.currencyRateUpdatedAt)}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: AppColors.textGray,
+                                Expanded(
+                                  child: Text(
+                                    'Last updated: ${_formatUpdatedAt(business?.currencyRateUpdatedAt)}',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: AppColors.textGray,
+                                    ),
                                   ),
                                 ),
                               ],

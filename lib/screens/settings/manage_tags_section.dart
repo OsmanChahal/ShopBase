@@ -8,6 +8,13 @@ class _ManageTagsSection extends ConsumerStatefulWidget {
 }
 
 class _ManageTagsSectionState extends ConsumerState<_ManageTagsSection> {
+  /// Narrowest the tag name field may get beside the Add button, at normal
+  /// text size.
+  static const _minFieldWidth = 160.0;
+
+  /// About the Add button's width at normal text size.
+  static const _buttonWidth = 90.0;
+
   final _tagController = TextEditingController();
   bool _isAdding = false;
   String? _tagError;
@@ -115,10 +122,12 @@ class _ManageTagsSectionState extends ConsumerState<_ManageTagsSection> {
                 color: AppColors.primaryPurple,
               ),
               const SizedBox(width: 8),
-              Text(
-                'Tag Library',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  'Tag Library',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -152,11 +161,13 @@ class _ManageTagsSectionState extends ConsumerState<_ManageTagsSection> {
                         color: AppColors.inactiveGray,
                       ),
                       SizedBox(width: 8),
-                      Text(
-                        'No tags yet — add your first one',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
+                      Expanded(
+                        child: Text(
+                          'No tags yet — add your first one',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -169,7 +180,11 @@ class _ManageTagsSectionState extends ConsumerState<_ManageTagsSection> {
                 runSpacing: 6,
                 children: tags.map((tag) {
                   return Chip(
-                    label: Text(tag.label),
+                    label: Text(
+                      tag.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     labelStyle: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
@@ -197,54 +212,66 @@ class _ManageTagsSectionState extends ConsumerState<_ManageTagsSection> {
           const Divider(height: 1),
           const SizedBox(height: 12),
 
-          // Add new tag
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _tagController,
-                  textCapitalization: TextCapitalization.words,
-                  enabled: !_isAdding,
-                  decoration: InputDecoration(
-                    hintText: 'New tag name…',
-                    errorText: _tagError,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                  ),
-                  onSubmitted: (_) => _addTag(),
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                height: 44,
-                child: ElevatedButton.icon(
-                  onPressed: _isAdding ? null : _addTag,
-                  icon: _isAdding
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.add, size: 18),
-                  label: const Text(
-                    'Add',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+          // Add new tag: the button sits beside the field when the field
+          // keeps a usable width, under it otherwise (small phone, large
+          // text).
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final field = TextField(
+                controller: _tagController,
+                textCapitalization: TextCapitalization.words,
+                enabled: !_isAdding,
+                decoration: InputDecoration(
+                  hintText: 'New tag name…',
+                  errorText: _tagError,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
                 ),
-              ),
-            ],
+                onSubmitted: (_) => _addTag(),
+              );
+              final button = ElevatedButton.icon(
+                onPressed: _isAdding ? null : _addTag,
+                icon: _isAdding
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.add, size: 18),
+                label: const Text(
+                  'Add',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+              final scaler = MediaQuery.textScalerOf(context);
+              if (constraints.maxWidth >=
+                  scaler.scale(_minFieldWidth + _buttonWidth) + 10) {
+                return Row(
+                  children: [
+                    Expanded(child: field),
+                    const SizedBox(width: 10),
+                    button,
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [field, const SizedBox(height: 8), button],
+              );
+            },
           ),
         ],
       ),
