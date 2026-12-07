@@ -9,6 +9,17 @@ String _axisDateLabel(DateTime dt, bool isWeekly) {
   return '${dt.day}/${dt.month}';
 }
 
+/// [size] grown with the system text size, for chart space that holds text
+/// (axis labels).
+double _scaled(BuildContext context, double size) =>
+    MediaQuery.textScalerOf(context).scale(size);
+
+/// Chart height: 200 at normal text, plus whatever the bottom axis labels
+/// ([bottomLabels] = their reserved height at normal text) grow by, so the
+/// plot itself keeps its height with large text.
+double _chartHeight(BuildContext context, double bottomLabels) =>
+    200 + _scaled(context, bottomLabels) - bottomLabels;
+
 Widget _emptyState(String message) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 24),
@@ -20,6 +31,7 @@ Widget _emptyState(String message) {
           const SizedBox(height: 8),
           Text(
             message,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
@@ -53,7 +65,7 @@ class _RevenueChart extends StatelessWidget {
       child: displayData.isEmpty
           ? _emptyState('No sales in this period')
           : SizedBox(
-              height: 200,
+              height: _chartHeight(context, 28),
               child: LineChart(
                 LineChartData(
                   gridData: FlGridData(
@@ -66,7 +78,7 @@ class _RevenueChart extends StatelessWidget {
                       strokeWidth: 1,
                     ),
                   ),
-                  titlesData: _lineTitles(displayData, isWeekly),
+                  titlesData: _lineTitles(context, displayData, isWeekly),
                   borderData: FlBorderData(show: false),
                   lineBarsData: [
                     LineChartBarData(
@@ -139,7 +151,7 @@ class _TopProductsChart extends StatelessWidget {
       child: data.isEmpty
           ? _emptyState('No products sold in this period')
           : SizedBox(
-              height: 200,
+              height: _chartHeight(context, 40),
               child: BarChart(
                 BarChartData(
                   alignment: BarChartAlignment.spaceAround,
@@ -163,7 +175,7 @@ class _TopProductsChart extends StatelessWidget {
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 36,
+                        reservedSize: _scaled(context, 36),
                         getTitlesWidget: (value, meta) {
                           if (value == meta.max || value == meta.min) {
                             return const SizedBox.shrink();
@@ -181,7 +193,7 @@ class _TopProductsChart extends StatelessWidget {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 40,
+                        reservedSize: _scaled(context, 40),
                         getTitlesWidget: (value, meta) {
                           final idx = value.toInt();
                           if (idx < 0 || idx >= data.length) {
@@ -274,21 +286,33 @@ class _AverageOrderCard extends StatelessWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '\$${avgValue.toStringAsFixed(2)}',
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 32,
-                    color: AppColors.textPrimary,
+                // Both amounts shrink to fit rather than breaking
+                // mid-number.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    '\$${avgValue.toStringAsFixed(2)}',
+                    maxLines: 1,
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 32,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
                 if (rate > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      'LBP ${formatLbpFull(avgValue * rate)}',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        'LBP ${formatLbpFull(avgValue * rate)}',
+                        maxLines: 1,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ),
@@ -319,7 +343,7 @@ class _OrdersChart extends StatelessWidget {
       child: displayData.isEmpty
           ? _emptyState('No orders in this period')
           : SizedBox(
-              height: 200,
+              height: _chartHeight(context, 28),
               child: BarChart(
                 BarChartData(
                   alignment: BarChartAlignment.spaceAround,
@@ -338,7 +362,7 @@ class _OrdersChart extends StatelessWidget {
                       strokeWidth: 1,
                     ),
                   ),
-                  titlesData: _barTitles(displayData, isWeekly),
+                  titlesData: _barTitles(context, displayData, isWeekly),
                   borderData: FlBorderData(show: false),
                   barGroups: List.generate(displayData.length, (i) {
                     return BarChartGroupData(
@@ -402,7 +426,7 @@ class _NewCustomersChart extends StatelessWidget {
       child: displayData.isEmpty
           ? _emptyState('No new customers in this period')
           : SizedBox(
-              height: 200,
+              height: _chartHeight(context, 28),
               child: LineChart(
                 LineChartData(
                   gridData: FlGridData(
@@ -415,7 +439,7 @@ class _NewCustomersChart extends StatelessWidget {
                       strokeWidth: 1,
                     ),
                   ),
-                  titlesData: _lineTitles(displayData, isWeekly),
+                  titlesData: _lineTitles(context, displayData, isWeekly),
                   borderData: FlBorderData(show: false),
                   lineBarsData: [
                     LineChartBarData(
@@ -475,7 +499,8 @@ class _NewCustomersChart extends StatelessWidget {
 // SHARED CHART TITLE BUILDERS
 // ═══════════════════════════════════════════════════════════════════
 
-FlTitlesData _lineTitles(List<DateValue> data, bool isWeekly) {
+FlTitlesData _lineTitles(
+    BuildContext context, List<DateValue> data, bool isWeekly) {
   // Show at most 7 labels to avoid overcrowding
   final interval = data.length <= 7 ? 1 : (data.length / 6).ceil();
 
@@ -485,7 +510,7 @@ FlTitlesData _lineTitles(List<DateValue> data, bool isWeekly) {
     leftTitles: AxisTitles(
       sideTitles: SideTitles(
         showTitles: true,
-        reservedSize: 44,
+        reservedSize: _scaled(context, 44),
         getTitlesWidget: (value, meta) {
           if (value == meta.max || value == meta.min) {
             return const SizedBox.shrink();
@@ -511,7 +536,7 @@ FlTitlesData _lineTitles(List<DateValue> data, bool isWeekly) {
     bottomTitles: AxisTitles(
       sideTitles: SideTitles(
         showTitles: true,
-        reservedSize: 28,
+        reservedSize: _scaled(context, 28),
         interval: interval.toDouble(),
         getTitlesWidget: (value, meta) {
           final idx = value.toInt();
@@ -532,7 +557,8 @@ FlTitlesData _lineTitles(List<DateValue> data, bool isWeekly) {
   );
 }
 
-FlTitlesData _barTitles(List<DateValue> data, bool isWeekly) {
+FlTitlesData _barTitles(
+    BuildContext context, List<DateValue> data, bool isWeekly) {
   final interval = data.length <= 7 ? 1 : (data.length / 6).ceil();
 
   return FlTitlesData(
@@ -541,7 +567,7 @@ FlTitlesData _barTitles(List<DateValue> data, bool isWeekly) {
     leftTitles: AxisTitles(
       sideTitles: SideTitles(
         showTitles: true,
-        reservedSize: 36,
+        reservedSize: _scaled(context, 36),
         getTitlesWidget: (value, meta) {
           if (value == meta.max || value == meta.min) {
             return const SizedBox.shrink();
@@ -559,7 +585,7 @@ FlTitlesData _barTitles(List<DateValue> data, bool isWeekly) {
     bottomTitles: AxisTitles(
       sideTitles: SideTitles(
         showTitles: true,
-        reservedSize: 28,
+        reservedSize: _scaled(context, 28),
         interval: interval.toDouble(),
         getTitlesWidget: (value, meta) {
           final idx = value.toInt();

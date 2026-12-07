@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/app_database.dart';
+import '../models/cart_item.dart';
 import '../models/product.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
@@ -38,7 +41,8 @@ class PosScreen extends ConsumerStatefulWidget {
   ConsumerState<PosScreen> createState() => _PosScreenState();
 }
 
-class _PosScreenState extends ConsumerState<PosScreen> {
+class _PosScreenState extends ConsumerState<PosScreen>
+    with WidgetsBindingObserver {
   late final TextEditingController _searchController;
 
   @override
@@ -47,12 +51,29 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     _searchController = TextEditingController(
       text: ref.read(productSearchQueryProvider),
     );
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     super.dispose();
+  }
+
+  // The keyboard opening or closing doesn't rebuild this tab on its own
+  // (HomeScreen's Scaffold removes it from the tab's MediaQuery), so listen
+  // for it to show / hide the cart bar.
+  bool _keyboardOpen = false;
+
+  bool get _viewHasKeyboard =>
+      (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+
+  @override
+  void didChangeMetrics() {
+    if (!mounted) return;
+    final open = _viewHasKeyboard;
+    if (open != _keyboardOpen) setState(() => _keyboardOpen = open);
   }
 
   void _toast(String msg, {bool error = false}) {
@@ -151,20 +172,36 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   ),
                 ),
               ),
-              for (final inv in list)
-                ListTile(
-                  leading: Icon(
-                    inv.id == currentId
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: inv.id == currentId ? _brand : _slate400,
+              // Scrolls when there are many locations or large text. Own
+              // (transparent) Material so the tap ripple shows above the
+              // sheet's white background.
+              Flexible(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (final inv in list)
+                        ListTile(
+                          leading: Icon(
+                            inv.id == currentId
+                                ? Icons.radio_button_checked_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            color: inv.id == currentId ? _brand : _slate400,
+                          ),
+                          title: Text(
+                            inv.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          onTap: () => Navigator.of(ctx).pop(inv),
+                        ),
+                    ],
                   ),
-                  title: Text(
-                    inv.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  onTap: () => Navigator.of(ctx).pop(inv),
                 ),
+              ),
               const SizedBox(height: 8),
             ],
           ),
@@ -198,6 +235,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final cartItemCount = ref.watch(cartItemCountProvider);
     // Room for the floating bottom navigation bar drawn over this screen.
     final navInset = navBarBottomInset(context);
+    // Read from the view, not MediaQuery: HomeScreen's Scaffold removes the
+    // keyboard from this tab's MediaQuery (same check as navBarBottomInset).
+    _keyboardOpen = _viewHasKeyboard;
+    final keyboardOpen = _keyboardOpen;
     final cartTotalUsd = ref.watch(cartTotalUsdProvider);
     final rate = ref.watch(currentBusinessProvider)?.currencyRate ?? 0;
     final isSyncing = ref.watch(isSyncingProvider);
@@ -243,54 +284,87 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const ConnectivityBanner(),
-                _locationRow(posList ?? const [], currentId, currentName),
-                if (!canSell || noPosAtAll)
-                  _noAccessBanner(posList, currentId, currentName, noPosAtAll),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                  child: _searchField(),
-                ),
-                _categoryRow(all.length, categories, counts, selected),
-                const SizedBox(height: 4),
+                // One scroll view for everything below the banner: the
+                // location row and category chips scroll away, the search
+                // stays pinned, and the empty / error / loading states fill
+                // whatever space is left (scrolling when it isn't enough,
+                // e.g. with the keyboard open).
                 Expanded(
-                  child: products.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (e, _) => _errorView(e),
-                    data: (items) {
-                      if (items.isEmpty) return _emptyView(currentName);
-                      return GridView.builder(
-                        padding: EdgeInsets.fromLTRB(20, 4, 20, 110 + navInset),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              childAspectRatio: 0.76,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 14,
-                            ),
-                        itemCount: items.length,
-                        itemBuilder: (context, i) {
-                          final p = items[i];
-                          final inCart = cart
-                              .where((c) => c.productId == p.id)
-                              .fold<int>(0, (s, c) => s + c.quantity);
-                          return _PosProductCard(
-                            product: p,
-                            rate: rate,
-                            inCart: inCart,
-                            canSell: canSell,
-                            onAdd: () => _addToCart(p, canSell),
-                            onIncrement: () => _increment(p.id!),
-                            onDecrement: () => _decrement(p.id!),
-                          );
-                        },
-                      );
-                    },
+                  child: CustomScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: _locationRow(
+                          posList ?? const [],
+                          currentId,
+                          currentName,
+                        ),
+                      ),
+                      if (!canSell || noPosAtAll)
+                        SliverToBoxAdapter(
+                          child: _noAccessBanner(
+                            posList,
+                            currentId,
+                            currentName,
+                            noPosAtAll,
+                          ),
+                        ),
+                      PinnedHeaderSliver(
+                        child: ColoredBox(
+                          color: _bg,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                            child: _searchField(),
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: _categoryRow(
+                            all.length,
+                            categories,
+                            counts,
+                            selected,
+                          ),
+                        ),
+                      ),
+                      ...products.when(
+                        loading: () => const [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Center(child: CircularProgressIndicator()),
+                          ),
+                        ],
+                        error: (e, _) => [_errorView(e)],
+                        data: (items) => items.isEmpty
+                            ? [_emptyView(currentName)]
+                            : [
+                                SliverPadding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    20,
+                                    4,
+                                    20,
+                                    110 + navInset,
+                                  ),
+                                  sliver: _productGrid(
+                                    items,
+                                    cart,
+                                    rate,
+                                    canSell,
+                                  ),
+                                ),
+                              ],
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            if (cartItemCount > 0)
+            // Hidden while the keyboard is open so the search results get
+            // the room; it comes back as soon as the keyboard closes.
+            if (cartItemCount > 0 && !keyboardOpen)
               Positioned(
                 left: 16,
                 right: 64, // clears the Settings button owned by HomeScreen
@@ -300,6 +374,53 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // ── product grid ───────────────────────────────────────────────────────────
+  // Two columns, as before. The tile height follows the text size (see
+  // _PosCardMetrics) so large text never clips the card.
+  Widget _productGrid(
+    List<Product> items,
+    List<CartItem> cart,
+    double rate,
+    bool canSell,
+  ) {
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth =
+            (constraints.crossAxisExtent - _gridSpacing) / _gridColumns;
+        final metrics = _PosCardMetrics.of(
+          context,
+          tileWidth: tileWidth,
+          showLbp: rate > 0,
+        );
+        return SliverGrid.builder(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: _gridColumns,
+            crossAxisSpacing: _gridSpacing,
+            mainAxisSpacing: _gridSpacing,
+            mainAxisExtent: metrics.extent,
+          ),
+          itemCount: items.length,
+          itemBuilder: (context, i) {
+            final p = items[i];
+            final inCart = cart
+                .where((c) => c.productId == p.id)
+                .fold<int>(0, (s, c) => s + c.quantity);
+            return _PosProductCard(
+              product: p,
+              rate: rate,
+              inCart: inCart,
+              canSell: canSell,
+              stacked: metrics.stacked,
+              onAdd: () => _addToCart(p, canSell),
+              onIncrement: () => _increment(p.id!),
+              onDecrement: () => _decrement(p.id!),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -386,31 +507,40 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           const SizedBox(width: 8),
           // TODO(backend/UI): terminals ("Terminal #01 Active") need a
           // terminals/registers concept. Disabled placeholder.
-          Opacity(
-            opacity: 0.45,
-            child: Tooltip(
-              message: 'Terminals — coming soon',
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0x99A7F3D0)),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.circle, size: 6, color: Color(0xFF059669)),
-                    SizedBox(width: 4),
-                    Text(
-                      'Terminal #— Active',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF047857),
+          Flexible(
+            child: Opacity(
+              opacity: 0.45,
+              child: Tooltip(
+                message: 'Terminals — coming soon',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0x99A7F3D0)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.circle, size: 6, color: Color(0xFF059669)),
+                      SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          'Terminal #— Active',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF047857),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -530,11 +660,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     Map<String, int> counts,
     String? selected,
   ) {
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+    // Sized by its chips (not a fixed height), so large text fits.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+      child: Row(
         children: [
           _CategoryChip(
             label: 'All Items',
@@ -555,77 +685,72 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   // ── states ─────────────────────────────────────────────────────────────────
-  Widget _errorView(Object e) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            size: 56,
-            color: AppColors.statusError,
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Failed to load products',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            errorText(e),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: () => ref.invalidate(productListProvider),
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Retry'),
-          ),
-        ],
+  /// A centred message (empty or error state) that fills the space left
+  /// under the search field, and scrolls when that space is too short.
+  Widget _messageSliver(List<Widget> children) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
       ),
+    );
+  }
+
+  Widget _errorView(Object e) => _messageSliver([
+    const Icon(
+      Icons.error_outline_rounded,
+      size: 56,
+      color: AppColors.statusError,
     ),
-  );
+    const SizedBox(height: 12),
+    const Text(
+      'Failed to load products',
+      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    ),
+    const SizedBox(height: 6),
+    Text(
+      errorText(e),
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+    ),
+    const SizedBox(height: 16),
+    ElevatedButton.icon(
+      onPressed: () => ref.invalidate(productListProvider),
+      icon: const Icon(Icons.refresh_rounded),
+      label: const Text('Retry'),
+    ),
+  ]);
 
   Widget _emptyView(String? locationName) {
     final query = ref.watch(productSearchQueryProvider);
     final hasFilter =
         query.isNotEmpty || ref.watch(posCategoryProvider) != null;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              hasFilter ? Icons.search_off_rounded : Icons.inventory_2_outlined,
-              size: 64,
-              color: _brand.withValues(alpha: 0.3),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              hasFilter
-                  ? 'No products match your filters'
-                  : 'No products in ${locationName ?? 'this location'}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-            if (!hasFilter) ...[
-              const SizedBox(height: 6),
-              const Text(
-                'Add or transfer stock in the Inventory tab first',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-              ),
-            ],
-          ],
-        ),
+    return _messageSliver([
+      Icon(
+        hasFilter ? Icons.search_off_rounded : Icons.inventory_2_outlined,
+        size: 64,
+        color: _brand.withValues(alpha: 0.3),
       ),
-    );
+      const SizedBox(height: 12),
+      Text(
+        hasFilter
+            ? 'No products match your filters'
+            : 'No products in ${locationName ?? 'this location'}',
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+      if (!hasFilter) ...[
+        const SizedBox(height: 6),
+        const Text(
+          'Add or transfer stock in the Inventory tab first',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        ),
+      ],
+    ]);
   }
 
   // ── cart bar ───────────────────────────────────────────────────────────────
@@ -678,12 +803,16 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                         color: Color(0xFFFBBF24),
                         shape: BoxShape.circle,
                       ),
-                      child: Text(
-                        '$count',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w900,
-                          color: _brand,
+                      padding: const EdgeInsets.all(2),
+                      // Shrinks big counts / large text to fit the circle.
+                      child: FittedBox(
+                        child: Text(
+                          '$count',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            color: _brand,
+                          ),
                         ),
                       ),
                     ),
@@ -697,58 +826,79 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   children: [
                     Text(
                       'Cart • $count ${count == 1 ? 'item' : 'items'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                         color: Color(0xFFE9D5FF),
                       ),
                     ),
-                    Text.rich(
-                      TextSpan(
-                        text: '\$${total.toStringAsFixed(2)} ',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                        children: const [
-                          TextSpan(
-                            text: 'USD',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
-                              color: Color(0xFFE9D5FF),
-                            ),
+                    // Shrinks to fit rather than breaking mid-number.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text.rich(
+                        TextSpan(
+                          text: '\$${total.toStringAsFixed(2)} ',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
                           ),
-                        ],
+                          children: const [
+                            TextSpan(
+                              text: 'USD',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w400,
+                                color: Color(0xFFE9D5FF),
+                              ),
+                            ),
+                          ],
+                        ),
+                        maxLines: 1,
                       ),
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Checkout',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: _brand,
-                      ),
+              // Natural size at normal text; capped and shrunk with large text
+              // so it never squeezes the total out.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
                     ),
-                    SizedBox(width: 6),
-                    Icon(Icons.arrow_forward_rounded, size: 16, color: _brand),
-                  ],
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Checkout',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: _brand,
+                          ),
+                        ),
+                        SizedBox(width: 6),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: _brand,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
