@@ -37,41 +37,58 @@ class CustomerListTile extends StatelessWidget {
           ),
         ],
       ),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: CircleAvatar(
-          radius: 22,
-          backgroundColor: AppColors.primaryPurple.withValues(alpha: 0.1),
-          child: Text(
-            initial,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
-              color: AppColors.primaryPurple,
+      // Own (transparent) Material so the tap ripple shows above the card's
+      // white background instead of being hidden behind it.
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          leading: CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.primaryPurple.withValues(alpha: 0.1),
+            child: Text(
+              initial,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                color: AppColors.primaryPurple,
+              ),
             ),
           ),
-        ),
-        title: Text(
-          customer.name,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+          title: Text(
+            customer.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
           ),
+          subtitle: customer.phone != null && customer.phone!.isNotEmpty
+              ? Text(
+                  customer.phone!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                )
+              : null,
+          trailing: trailingBadge != null || statusLabel != null
+              // Capped and shrunk to fit, so the name keeps its room on small
+              // phones and with large text.
+              ? ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child:
+                        trailingBadge ?? StatBadge.purple(label: statusLabel!),
+                  ),
+                )
+              : const Icon(Icons.chevron_right_rounded,
+                  color: AppColors.textSecondary, size: 20),
         ),
-        subtitle: customer.phone != null && customer.phone!.isNotEmpty
-            ? Text(
-                customer.phone!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              )
-            : null,
-        trailing: trailingBadge ??
-            (statusLabel != null
-                ? StatBadge.purple(label: statusLabel!)
-                : const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary, size: 20)),
       ),
     );
   }

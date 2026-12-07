@@ -51,27 +51,28 @@ class MetricCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  if (icon != null) ...[
-                    Icon(
-                      icon,
-                      size: 18,
-                      color: isGradient ? Colors.white70 : AppColors.primaryPurple,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  Text(
-                    title.toUpperCase(),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: isGradient ? Colors.white70 : AppColors.textSecondary,
-                      letterSpacing: 0.8,
-                      fontWeight: FontWeight.w700,
-                    ),
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 18,
+                  color: isGradient ? Colors.white70 : AppColors.primaryPurple,
+                ),
+                const SizedBox(width: 8),
+              ],
+              // Takes the room left by the icon and chevron; a title too long
+              // for it (narrow card, large text) wraps instead of overflowing.
+              Expanded(
+                child: Text(
+                  title.toUpperCase(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: isGradient ? Colors.white70 : AppColors.textSecondary,
+                    letterSpacing: 0.8,
+                    fontWeight: FontWeight.w700,
                   ),
-                ],
+                ),
               ),
               if (onTap != null)
                 Icon(

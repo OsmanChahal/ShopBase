@@ -11,6 +11,7 @@ import '../providers/tag_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/offline_scope_boundary.dart';
+import '../widgets/responsive_row.dart';
 import '../widgets/tag_picker_sheet.dart';
 import 'customer_form_screen.dart';
 import 'receipt_screen.dart';
@@ -72,27 +73,35 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
       body: OfflineScopeBoundary(
         child: customerAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline_rounded,
-                    size: 56, color: AppColors.statusError),
-                const SizedBox(height: 16),
-                Text(
-                  errorText(error),
-                  style: const TextStyle(color: AppColors.textPrimary),
+        // Centred when there is room; scrolls when there isn't.
+        error: (error, _) => LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.error_outline_rounded,
+                          size: 56, color: AppColors.statusError),
+                      const SizedBox(height: 16),
+                      Text(
+                        errorText(error),
+                        style: const TextStyle(color: AppColors.textPrimary),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: () => ref.invalidate(
+                            customerDetailProvider(widget.customerId)),
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Retry'),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: () =>
-                      ref.invalidate(customerDetailProvider(widget.customerId)),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Retry'),
-                ),
-              ],
+              ),
             ),
           ),
         ),

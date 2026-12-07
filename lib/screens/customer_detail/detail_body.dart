@@ -93,12 +93,14 @@ class _CustomerDetailBody extends ConsumerWidget {
                       const Icon(Icons.phone_outlined,
                           size: 15, color: AppColors.textSecondary),
                       const SizedBox(width: 4),
-                      Text(
-                        customer.phone!,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
+                      Flexible(
+                        child: Text(
+                          customer.phone!,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
@@ -148,52 +150,49 @@ class _CustomerDetailBody extends ConsumerWidget {
 
           const SizedBox(height: 16),
 
-          // 2. Orders Stats Row
-          Row(
+          // 2. Orders Stats Row: side by side when both cards have room,
+          // stacked on small phones and with large text.
+          ResponsiveRow(
+            minChildWidth: 150,
             children: [
-              Expanded(
-                child: MetricCard(
-                  title: 'This Month',
-                  icon: Icons.calendar_today_rounded,
-                  child: monthlyCountAsync.when(
-                    data: (count) => Text(
-                      '$count orders',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primaryPurple,
-                      ),
+              MetricCard(
+                title: 'This Month',
+                icon: Icons.calendar_today_rounded,
+                child: monthlyCountAsync.when(
+                  data: (count) => Text(
+                    '$count orders',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryPurple,
                     ),
-                    loading: () => const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    error: (_, _) => const Text('0'),
                   ),
+                  loading: () => const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  error: (_, _) => const Text('0'),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: MetricCard(
-                  title: 'All-Time Orders',
-                  icon: Icons.shopping_bag_outlined,
-                  child: totalCountAsync.when(
-                    data: (count) => Text(
-                      '$count total',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.emeraldGreen,
-                      ),
+              MetricCard(
+                title: 'All-Time Orders',
+                icon: Icons.shopping_bag_outlined,
+                child: totalCountAsync.when(
+                  data: (count) => Text(
+                    '$count total',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.emeraldGreen,
                     ),
-                    loading: () => const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    error: (_, _) => const Text('0'),
                   ),
+                  loading: () => const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  error: (_, _) => const Text('0'),
                 ),
               ),
             ],
@@ -221,9 +220,11 @@ class _CustomerDetailBody extends ConsumerWidget {
                       Icon(Icons.star_outline_rounded,
                           color: AppColors.inactiveGray),
                       SizedBox(width: 10),
-                      Text(
-                        'No orders recorded yet',
-                        style: TextStyle(color: AppColors.textSecondary),
+                      Expanded(
+                        child: Text(
+                          'No orders recorded yet',
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
                       ),
                     ],
                   );
@@ -353,107 +354,131 @@ class _CustomerDetailBody extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.borderLight),
                     ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 4),
-                      leading: Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryPurple
-                              .withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(10),
+                    // Own (transparent) Material so the tap ripple shows
+                    // above the card's white background.
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 4),
+                        leading: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryPurple
+                                .withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.all(4),
+                          // Shrinks with large text instead of overflowing
+                          // the fixed 42 px box.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '${local.day}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                    color: AppColors.primaryPurple,
+                                    height: 1,
+                                  ),
+                                ),
+                                Text(
+                                  monthAbbr(local.month),
+                                  style: const TextStyle(
+                                    color: AppColors.primaryPurple,
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          '\$${sale.totalUsd.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${formatTime12h(local)} · ${paymentTypeLabel(sale.paymentType)}',
+                          style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary),
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              '${local.day}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                                color: AppColors.primaryPurple,
-                                height: 1,
+                            if (currencyRate > 0)
+                              // Capped and shrunk to fit, so the amount and
+                              // time keep their room.
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 110),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: Text(
+                                    'LBP ${formatLbpFull(sale.totalLbp)}',
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                            Text(
-                              monthAbbr(local.month),
-                              style: const TextStyle(
-                                color: AppColors.primaryPurple,
-                                fontSize: 9,
-                              ),
-                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.chevron_right_rounded,
+                                size: 20, color: AppColors.textSecondary),
                           ],
                         ),
-                      ),
-                      title: Text(
-                        '\$${sale.totalUsd.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      subtitle: Text(
-                        '${formatTime12h(local)} · ${paymentTypeLabel(sale.paymentType)}',
-                        style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (currencyRate > 0)
-                            Text(
-                              'LBP ${formatLbpFull(sale.totalLbp)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                              ),
+                        onTap: () async {
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) => const Center(
+                              child: CircularProgressIndicator(),
                             ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.chevron_right_rounded,
-                              size: 20, color: AppColors.textSecondary),
-                        ],
+                          );
+                          try {
+                            final items = await ref
+                                .read(saleServiceProvider)
+                                .getSaleItems(sale.id);
+                            final saleWithItems =
+                                sale.copyWith(items: items);
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ReceiptScreen(
+                                    sale: saleWithItems,
+                                    isFromCheckout: false,
+                                  ),
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    errorText(e),
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
                       ),
-                      onTap: () async {
-                        showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (_) => const Center(
-                            child: CircularProgressIndicator(),
-                          ),
-                        );
-                        try {
-                          final items = await ref
-                              .read(saleServiceProvider)
-                              .getSaleItems(sale.id);
-                          final saleWithItems =
-                              sale.copyWith(items: items);
-                          if (context.mounted) {
-                            Navigator.of(context).pop();
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => ReceiptScreen(
-                                  sale: saleWithItems,
-                                  isFromCheckout: false,
-                                ),
-                              ),
-                            );
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            Navigator.of(context).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  errorText(e),
-                                ),
-                              ),
-                            );
-                          }
-                        }
-                      },
                     ),
                   );
                 },
