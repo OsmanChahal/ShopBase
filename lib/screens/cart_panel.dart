@@ -30,6 +30,13 @@ class CartPanel extends ConsumerStatefulWidget {
 }
 
 class _CartPanelState extends ConsumerState<CartPanel> {
+  /// Most of the body the checkout panel may take, so the items keep a part.
+  static const _maxPanelFraction = 0.6;
+
+  /// Width the "Payment:" label and the Cash/Card buttons need side by side
+  /// at normal text size.
+  static const _paymentRowMinWidth = 260.0;
+
   bool _isCheckingOut = false;
 
   Future<void> _checkout() async {
@@ -163,230 +170,289 @@ class _CartPanelState extends ConsumerState<CartPanel> {
               ),
           ],
         ),
+        // The Cart screen has no text field of its own: the keyboard only
+        // opens inside its dialogs and sheet, which make room for it
+        // themselves. Revisit if a field is ever added to this screen.
+        resizeToAvoidBottomInset: false,
         body: cart.isEmpty
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.shopping_cart_outlined,
-                      size: 72,
-                      color:
-                          theme.colorScheme.primary.withValues(alpha: 0.3),
+            ? LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: (constraints.maxHeight - 48)
+                          .clamp(0.0, double.infinity),
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Your cart is empty',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.7),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.shopping_cart_outlined,
+                          size: 72,
+                          color: theme.colorScheme.primary
+                              .withValues(alpha: 0.3),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Your cart is empty',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.7),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Tap products on the POS screen to add them',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            : LayoutBuilder(
+                builder: (context, constraints) => Column(
+                  children: [
+                    // Cart items list
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.only(top: 8, bottom: 8),
+                        itemCount: cart.length,
+                        itemBuilder: (context, index) {
+                          final item = cart[index];
+                          return _CartItemRow(
+                            item: item,
+                            currencyRate: rate,
+                            onIncrement: () {
+                              try {
+                                ref
+                                    .read(cartProvider.notifier)
+                                    .incrementQuantity(item.productId);
+                              } catch (e) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(errorText(e)),
+                                    backgroundColor: theme.colorScheme.error,
+                                  ),
+                                );
+                              }
+                            },
+                            onDecrement: () {
+                              ref
+                                  .read(cartProvider.notifier)
+                                  .decrementQuantity(item.productId);
+                            },
+                            onRemove: () {
+                              ref
+                                  .read(cartProvider.notifier)
+                                  .removeFromCart(item.productId);
+                            },
+                            onEditPrice: () =>
+                                _showPriceOverrideDialog(item),
+                          );
+                        },
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Tap products on the POS screen to add them',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.5),
+
+                    // Bottom checkout section. Capped so the items keep part
+                    // of the screen; when it doesn't fit (small phone, large
+                    // text) everything above Checkout scrolls inside it.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight * _maxPanelFraction,
+                      ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 8,
+                              offset: const Offset(0, -2),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Currency toggle
+                                    SegmentedButton<String>(
+                                      segments: const [
+                                        ButtonSegment(
+                                          value: 'USD',
+                                          label: Text('USD'),
+                                          icon: Icon(Icons.attach_money,
+                                              size: 18),
+                                        ),
+                                        ButtonSegment(
+                                          value: 'LBP',
+                                          label: Text('LBP'),
+                                          icon: Icon(Icons.currency_exchange,
+                                              size: 18),
+                                        ),
+                                      ],
+                                      selected: {currencyDisplay},
+                                      onSelectionChanged: (val) {
+                                        ref
+                                            .read(currencyDisplayProvider
+                                                .notifier)
+                                            .state = val.first;
+                                      },
+                                      style: SegmentedButton.styleFrom(
+                                        selectedBackgroundColor: theme
+                                            .colorScheme.primary
+                                            .withValues(alpha: 0.1),
+                                        selectedForegroundColor:
+                                            theme.colorScheme.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+
+                                    // Totals
+                                    _TotalRow(
+                                      label: 'Total (USD)',
+                                      value:
+                                          '\$${totalUsd.toStringAsFixed(2)}',
+                                      isPrimary: currencyDisplay == 'USD',
+                                      theme: theme,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    _TotalRow(
+                                      label: 'Total (LBP)',
+                                      value: 'LBP ${formatLbpFull(totalLbp)}',
+                                      isPrimary: currencyDisplay == 'LBP',
+                                      theme: theme,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Align(
+                                      alignment:
+                                          AlignmentDirectional.centerEnd,
+                                      child: Text(
+                                        'Rate: ${rate.toStringAsFixed(0)} LBP/USD',
+                                        textAlign: TextAlign.end,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.4),
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 16),
+
+                                    // Payment type
+                                    _paymentRow(theme, paymentType),
+
+                                    // Connect with Customer section (Always visible, optional)
+                                    const SizedBox(height: 12),
+                                    _CustomerPickerSection(theme: theme),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            // Checkout button: always visible.
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: cart.isEmpty || _isCheckingOut
+                                    ? null
+                                    : _checkout,
+                                icon: const Icon(Icons.check_circle_outline),
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    _isCheckingOut
+                                        ? 'Processing...'
+                                        : 'Checkout',
+                                    maxLines: 1,
+                                    style: const TextStyle(fontSize: 18),
+                                  ),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF16A34A),
+                                  minimumSize: const Size.fromHeight(52),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
-              )
-            : Column(
-                children: [
-                  // Cart items list
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 8),
-                      itemCount: cart.length,
-                      itemBuilder: (context, index) {
-                        final item = cart[index];
-                        return _CartItemRow(
-                          item: item,
-                          currencyRate: rate,
-                          onIncrement: () {
-                            try {
-                              ref
-                                  .read(cartProvider.notifier)
-                                  .incrementQuantity(item.productId);
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(errorText(e)),
-                                  backgroundColor: theme.colorScheme.error,
-                                ),
-                              );
-                            }
-                          },
-                          onDecrement: () {
-                            ref
-                                .read(cartProvider.notifier)
-                                .decrementQuantity(item.productId);
-                          },
-                          onRemove: () {
-                            ref
-                                .read(cartProvider.notifier)
-                                .removeFromCart(item.productId);
-                          },
-                          onEditPrice: () =>
-                              _showPriceOverrideDialog(item),
-                        );
-                      },
-                    ),
-                  ),
-
-                  // Bottom checkout section
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, -2),
-                        ),
-                      ],
-                    ),
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Currency toggle
-                        SegmentedButton<String>(
-                          segments: const [
-                            ButtonSegment(
-                              value: 'USD',
-                              label: Text('USD'),
-                              icon: Icon(Icons.attach_money, size: 18),
-                            ),
-                            ButtonSegment(
-                              value: 'LBP',
-                              label: Text('LBP'),
-                              icon: Icon(Icons.currency_exchange, size: 18),
-                            ),
-                          ],
-                          selected: {currencyDisplay},
-                          onSelectionChanged: (val) {
-                            ref.read(currencyDisplayProvider.notifier).state =
-                                val.first;
-                          },
-                          style: SegmentedButton.styleFrom(
-                            selectedBackgroundColor: theme.colorScheme.primary
-                                .withValues(alpha: 0.1),
-                            selectedForegroundColor: theme.colorScheme.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Totals
-                        _TotalRow(
-                          label: 'Total (USD)',
-                          value: '\$${totalUsd.toStringAsFixed(2)}',
-                          isPrimary: currencyDisplay == 'USD',
-                          theme: theme,
-                        ),
-                        const SizedBox(height: 4),
-                        _TotalRow(
-                          label: 'Total (LBP)',
-                          value: 'LBP ${formatLbpFull(totalLbp)}',
-                          isPrimary: currencyDisplay == 'LBP',
-                          theme: theme,
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(
-                              'Rate: ${rate.toStringAsFixed(0)} LBP/USD',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.4),
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        // Payment type
-                        Row(
-                          children: [
-                            Text(
-                              'Payment:',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: SegmentedButton<String>(
-                                segments: const [
-                                  ButtonSegment(
-                                    value: 'cash',
-                                    label: Text('Cash'),
-                                    icon: Icon(Icons.payments_outlined,
-                                        size: 18),
-                                  ),
-                                  ButtonSegment(
-                                    value: 'card',
-                                    label: Text('Card'),
-                                    icon: Icon(Icons.credit_card, size: 18),
-                                  ),
-                                ],
-                                selected: {paymentType},
-                                onSelectionChanged: (val) {
-                                  ref
-                                      .read(paymentTypeProvider.notifier)
-                                      .state = val.first;
-                                },
-                                style: SegmentedButton.styleFrom(
-                                  selectedBackgroundColor:
-                                      theme.colorScheme.primary
-                                          .withValues(alpha: 0.1),
-                                  selectedForegroundColor:
-                                      theme.colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        // Connect with Customer section (Always visible, optional)
-                        const SizedBox(height: 12),
-                        _CustomerPickerSection(theme: theme),
-
-                        const SizedBox(height: 16),
-
-                        // Checkout button
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: ElevatedButton.icon(
-                            onPressed: cart.isEmpty || _isCheckingOut
-                                ? null
-                                : _checkout,
-                            icon: const Icon(Icons.check_circle_outline),
-                            label: Text(
-                              _isCheckingOut ? 'Processing...' : 'Checkout',
-                              style: const TextStyle(fontSize: 18),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF16A34A),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
               ),
       ),
+    );
+  }
+
+  /// "Payment:" beside the Cash/Card buttons when there is room, above them
+  /// otherwise (small phone or large text).
+  Widget _paymentRow(ThemeData theme, String paymentType) {
+    final label = Text(
+      'Payment:',
+      style: theme.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final buttons = SegmentedButton<String>(
+      segments: const [
+        ButtonSegment(
+          value: 'cash',
+          label: Text('Cash'),
+          icon: Icon(Icons.payments_outlined, size: 18),
+        ),
+        ButtonSegment(
+          value: 'card',
+          label: Text('Card'),
+          icon: Icon(Icons.credit_card, size: 18),
+        ),
+      ],
+      selected: {paymentType},
+      onSelectionChanged: (val) {
+        ref.read(paymentTypeProvider.notifier).state = val.first;
+      },
+      style: SegmentedButton.styleFrom(
+        selectedBackgroundColor:
+            theme.colorScheme.primary.withValues(alpha: 0.1),
+        selectedForegroundColor: theme.colorScheme.primary,
+      ),
+    );
+    final needed = MediaQuery.textScalerOf(context).scale(_paymentRowMinWidth);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= needed) {
+          return Row(
+            children: [
+              label,
+              const SizedBox(width: 12),
+              Expanded(child: buttons),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [label, const SizedBox(height: 8), buttons],
+        );
+      },
     );
   }
 }
@@ -419,7 +485,12 @@ class _PriceOverrideDialogState extends ConsumerState<_PriceOverrideDialog> {
   Widget build(BuildContext ctx) {
     final item = widget.item;
     return AlertDialog(
-      title: Text('Edit Price — ${item.productName}'),
+      scrollable: true,
+      title: Text(
+        'Edit Price — ${item.productName}',
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

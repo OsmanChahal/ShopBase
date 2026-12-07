@@ -31,11 +31,13 @@ class _CustomerPickerSection extends ConsumerWidget {
                   size: 16,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
               const SizedBox(width: 6),
-              Text(
-                'Connect with Customer (Optional)',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  'Connect with Customer (Optional)',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -46,7 +48,11 @@ class _CustomerPickerSection extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Chip(
-                    label: Text(selectedName),
+                    label: Text(
+                      selectedName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     avatar: CircleAvatar(
                       radius: 12,
                       backgroundColor:
@@ -154,125 +160,189 @@ class _CustomerSearchSheetState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final customersAsync = ref.watch(customerListProvider);
+    final sheetColor = theme.bottomSheetTheme.modalBackgroundColor ??
+        theme.bottomSheetTheme.backgroundColor ??
+        theme.colorScheme.surfaceContainerLow;
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.65,
-      maxChildSize: 0.9,
-      minChildSize: 0.3,
-      expand: false,
-      builder: (_, scrollController) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Select Customer',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => _showInlineCustomerDialog(context),
-                    icon: const Icon(Icons.person_add_alt_1, size: 18),
-                    label: const Text('Add New'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                autofocus: true,
-                onChanged: (val) => setState(() => _query = val),
-                decoration: const InputDecoration(
-                  hintText: 'Search by name or phone...',
-                  prefixIcon: Icon(Icons.search),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: customersAsync.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (err, _) => Center(
-                    child: Text('Failed to load customers: $err'),
-                  ),
-                  data: (customers) {
-                    final filtered = customers
-                        .where((c) => customerMatchesQuery(c, _query))
-                        .toList();
-
-                    if (filtered.isEmpty) {
-                      return Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+    // Sit above the keyboard, so the search field and results stay visible.
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.65,
+        maxChildSize: 0.9,
+        minChildSize: 0.3,
+        expand: false,
+        builder: (_, scrollController) {
+          return CustomScrollView(
+            controller: scrollController,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // "Add New" moves under the title when it doesn't fit.
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              'No customers found',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.5),
+                              'Select Customer',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(height: 12),
-                            ElevatedButton.icon(
-                              onPressed: () => _showInlineCustomerDialog(context),
-                              icon: const Icon(Icons.person_add, size: 18),
-                              label: const Text('Create New Customer'),
+                            TextButton.icon(
+                              onPressed: () =>
+                                  _showInlineCustomerDialog(context),
+                              icon:
+                                  const Icon(Icons.person_add_alt_1, size: 18),
+                              label: const Text('Add New'),
                             ),
                           ],
                         ),
-                      );
-                    }
-
-                    return ListView.builder(
-                      controller: scrollController,
-                      itemCount: filtered.length,
-                      itemBuilder: (_, i) {
-                        final c = filtered[i];
-                        return ListTile(
-                          leading: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: theme.colorScheme.primary
-                                .withValues(alpha: 0.1),
-                            child: Text(
-                              c.name.isNotEmpty
-                                  ? c.name[0].toUpperCase()
-                                  : '?',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.primary,
-                              ),
-                            ),
-                          ),
-                          title: Text(c.name),
-                          subtitle: c.phone != null && c.phone!.isNotEmpty
-                              ? Text(c.phone!)
-                              : null,
-                          onTap: () => widget.onSelect(c),
-                        );
-                      },
-                    );
-                  },
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              // The search stays at the top while the results scroll.
+              PinnedHeaderSliver(
+                child: ColoredBox(
+                  color: sheetColor,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: TextField(
+                      autofocus: true,
+                      onChanged: (val) => setState(() => _query = val),
+                      decoration: const InputDecoration(
+                        hintText: 'Search by name or phone...',
+                        prefixIcon: Icon(Icons.search),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              ...customersAsync.when(
+                loading: () => [
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
+                error: (err, _) => [
+                  _messageSliver([
+                    Text(
+                      'Failed to load customers: $err',
+                      textAlign: TextAlign.center,
+                    ),
+                  ]),
+                ],
+                data: (customers) {
+                  final filtered = customers
+                      .where((c) => customerMatchesQuery(c, _query))
+                      .toList();
+
+                  if (filtered.isEmpty) {
+                    return [
+                      _messageSliver([
+                        Text(
+                          'No customers found',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.5),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ElevatedButton.icon(
+                          onPressed: () => _showInlineCustomerDialog(context),
+                          icon: const Icon(Icons.person_add, size: 18),
+                          label: const Text('Create New Customer'),
+                        ),
+                      ]),
+                    ];
+                  }
+
+                  return [
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      sliver: SliverList.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (_, i) {
+                          final c = filtered[i];
+                          return ListTile(
+                            leading: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: theme.colorScheme.primary
+                                  .withValues(alpha: 0.1),
+                              child: Text(
+                                c.name.isNotEmpty
+                                    ? c.name[0].toUpperCase()
+                                    : '?',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            title: Text(
+                              c.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: c.phone != null && c.phone!.isNotEmpty
+                                ? Text(
+                                    c.phone!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                : null,
+                            onTap: () => widget.onSelect(c),
+                          );
+                        },
+                      ),
+                    ),
+                  ];
+                },
+              ),
             ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// A centred message that fills the space under the search and scrolls
+  /// when there isn't enough of it.
+  Widget _messageSliver(List<Widget> children) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: children,
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -332,7 +402,14 @@ class _InlineCustomerDialogState extends ConsumerState<_InlineCustomerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    // On small phones, narrower side margins leave the phone field's
+    // country button room at large text sizes.
+    final narrow = MediaQuery.sizeOf(context).width < 360;
     return AlertDialog(
+      scrollable: true,
+      insetPadding: narrow
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 24)
+          : null,
       title: const Text('Add Customer'),
       content: Column(
         mainAxisSize: MainAxisSize.min,

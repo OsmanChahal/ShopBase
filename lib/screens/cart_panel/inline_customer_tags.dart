@@ -45,7 +45,11 @@ class _InlineCustomerTags extends ConsumerWidget {
             children: [
               // Existing tags
               ...tags.map((tag) => Chip(
-                    label: Text(tag.label),
+                    label: Text(
+                      tag.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     labelStyle: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
