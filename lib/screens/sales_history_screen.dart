@@ -27,10 +27,8 @@ class SalesHistoryScreen extends ConsumerWidget {
       ),
       body: salesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
+        error: (error, _) => _message(
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.error_outline,
@@ -59,12 +57,11 @@ class SalesHistoryScreen extends ConsumerWidget {
                 ),
               ],
             ),
-          ),
         ),
         data: (sales) {
           if (sales.isEmpty) {
-            return Center(
-              child: Column(
+            return _message(
+              Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -76,6 +73,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   Text(
                     'No sales yet',
+                    textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.onSurface
@@ -85,6 +83,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     'Completed sales will appear here',
+                    textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurface
                           .withValues(alpha: 0.5),
@@ -113,6 +112,22 @@ class SalesHistoryScreen extends ConsumerWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  /// A centred message (empty or error state) that scrolls when there isn't
+  /// room (small phones, large text, long error messages).
+  Widget _message(Widget child) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - 64).clamp(0.0, double.infinity),
+          ),
+          child: child,
+        ),
       ),
     );
   }
@@ -182,14 +197,17 @@ class _SaleHistoryTile extends StatelessWidget {
           child: Row(
             children: [
               // Date/time column
+              // At least 48x48; grows with large text.
               Container(
-                width: 48,
-                height: 48,
+                constraints:
+                    const BoxConstraints(minWidth: 48, minHeight: 48),
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
@@ -217,12 +235,23 @@ class _SaleHistoryTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    LayoutBuilder(
+                      builder: (context, constraints) => Row(
                       children: [
-                        Text(
-                          '\$${sale.totalUsd.toStringAsFixed(2)}',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                        // Natural width, capped and shrunk to fit so a big
+                        // amount with large text can't push the row past
+                        // the card.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                              maxWidth: constraints.maxWidth * 0.6),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '\$${sale.totalUsd.toStringAsFixed(2)}',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -238,6 +267,7 @@ class _SaleHistoryTile extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -276,6 +306,7 @@ class _SaleHistoryTile extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       paymentTypeLabel(sale.paymentType),
+                      maxLines: 1,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: sale.paymentType == 'cash'

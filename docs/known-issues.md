@@ -65,3 +65,44 @@ can stay as it is, since it only wraps the product list.
 - **Large text:** each size with large text (`TextScaler.linear(2.0)`).
 - **Check:** each test expects `tester.takeException()` to be `null`, which
   means no overflow.
+
+## Staff waiting screen: error and open realtime channel when it closes
+
+**Status:** open. Found on 2026-12-07 while adding layout tests (branch
+`fix/layout-overflow`, subtask 7).
+
+**How to reproduce.** As a staff member whose request is awaiting approval,
+open the "Pending Approval" screen, then leave it: either the owner accepts
+(the screen is replaced by password setup) or the staff member presses Back.
+A `Bad state: Cannot use "ref" after the widget was disposed.` error is
+thrown. Debug builds show it in the console; release builds report it silently.
+
+**Where.** `lib/screens/staff_waiting_screen.dart`, `dispose()`:
+
+```dart
+if (_channel != null) {
+  ref.read(staffServiceProvider).unsubscribeFromInvitationStatus(_channel!);
+}
+```
+
+**Cause.** Riverpod marks a `ConsumerState`'s `ref` as disposed before
+`State.dispose()` runs, so `ref.read` there throws. The call never reaches
+`unsubscribeFromInvitationStatus`, so the Supabase realtime channel stays
+open (a leak, and further status events keep arriving for a closed screen).
+It only happens when a channel was opened, i.e. the status was
+`awaiting_approval`.
+
+**Fix direction.** Read the service once while `ref` is valid and keep it in
+a field, then use that field in `dispose()`:
+
+```dart
+late final StaffService _staffService = ref.read(staffServiceProvider);
+// _init(): use _staffService; dispose(): _staffService.unsubscribe...(_channel!)
+```
+
+**Tests for the fix.** A widget test with a fake `StaffService` that returns
+`awaiting_approval` and a fake channel: pump the screen, then remove it, and
+expect no exception and exactly one `unsubscribeFromInvitationStatus` call.
+`test/remaining_layout_test.dart` currently uses the `invited` status for the
+waiting layout to avoid this bug; switch it back to `awaiting_approval` once
+fixed.

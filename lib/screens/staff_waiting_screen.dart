@@ -96,10 +96,8 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
     if (_error != null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Status')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
+        body: _message(
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.error_outline, size: 48, color: AppColors.statusError),
@@ -111,7 +109,6 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
                 ElevatedButton(onPressed: _init, child: const Text('Retry')),
               ],
             ),
-          ),
         ),
       );
     }
@@ -119,10 +116,8 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
     if (_status == 'declined') {
       return Scaffold(
         appBar: AppBar(title: const Text('Request Declined')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
+        body: _message(
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.close, size: 64, color: AppColors.statusError),
@@ -143,17 +138,14 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
                 ),
               ],
             ),
-          ),
         ),
       );
     }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pending Approval')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
+      body: _message(
+          Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
@@ -174,6 +166,21 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
               ),
             ],
           ),
+      ),
+    );
+  }
+
+  /// A centred message that scrolls when there isn't room (small phones,
+  /// large text, long business names).
+  Widget _message(Widget child) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - 64).clamp(0.0, double.infinity),
+          ),
+          child: child,
         ),
       ),
     );
