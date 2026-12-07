@@ -12,6 +12,7 @@ import 'settings_sheet.dart';
 import '../utils/error_text.dart';
 import '../constants/permissions.dart';
 import '../widgets/app_bottom_nav.dart';
+import '../widgets/startup_loader.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -43,6 +44,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await ref
           .read(sessionActionsProvider)
           .pullInitialDataIfNeeded(business.id);
+
+      // Keep the startup loader up until the logo has been fully written.
+      await StartupLoader.waitForMinimum();
 
       if (mounted) {
         setState(() {
@@ -134,28 +138,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         tabs[activeIndex].screen is ProductListScreen;
     final showNavBar = tabs.length > 1 && !inventorySelecting;
 
-    // Show loading overlay during initial pull
-    if (_isPulling) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 20),
-              Text(
-                'Setting up local database...',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    // Startup loader (continues the one shown while signing in) during the
+    // initial pull
+    if (_isPulling) return const StartupLoader();
 
     // Show error with retry if pull failed
     if (_pullError != null) {
