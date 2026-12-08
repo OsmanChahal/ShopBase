@@ -45,7 +45,7 @@ Supabase URL/key are hard-coded in `lib/main.dart`.
 
 ### Local database (`lib/database/app_database.dart`)
 
-Drift tables are prefixed `Local*` plus `SyncQueueEntries` and `SyncMetadataEntries`. Current `schemaVersion` is 3; when changing tables, bump the version, add an additive step to `onUpgrade`, and regenerate `app_database.g.dart` (never edit the `.g.dart` by hand). The v3 migration clears `sync_metadata` to force a full re-pull. Sign-out (`session_provider.dart`) wipes every local table (including the queue) and invalidates session-scoped providers — add new session-scoped providers to that invalidate list.
+Drift tables are prefixed `Local*` plus `SyncQueueEntries` and `SyncMetadataEntries`. Current `schemaVersion` is 4; when changing tables, bump the version, add an additive step to `onUpgrade`, and regenerate `app_database.g.dart` (never edit the `.g.dart` by hand). The v3 migration clears `sync_metadata` to force a full re-pull. Sign-out (`session_provider.dart`) wipes every local table (including the queue) and invalidates session-scoped providers — add new session-scoped providers to that invalidate list.
 
 ### Multi-inventory
 
