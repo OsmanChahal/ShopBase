@@ -57,3 +57,111 @@ action (`IconButton` with a tooltip) only once it really works.
   `trailing` widget. Re-add that parameter when Help or the More menu is built.
 - Other "coming soon" placeholders inside forms are still marked with the
   `ComingSoon` widget; search the code for `ComingSoon` to find them.
+
+## Product roadmap (competitor gap analysis)
+
+**Status:** agreed direction, not built. Recorded on 2026-12-08 after
+benchmarking ShopBase against Loyverse, Square for Retail and Shopify POS.
+The owner picks features from this list; each one still goes through its own
+plan and approval.
+
+**Scope for this phase.** A phone app only, on **iOS and Android**. Anything
+that needs a second screen or a computer is in "Scale-up" below.
+
+**Where ShopBase already leads.** USD and LBP together with the business's own
+rate, sales on credit with customer balances, full offline use, WhatsApp
+receipts, expenses on the dashboard, several locations with transfers and
+per-location staff access at no extra cost.
+
+### Before shipping on iPhone
+
+- **App Store payment rules.** Apple generally requires its own in-app
+  purchase for subscriptions that unlock app features. Check this before
+  building the Whish Pay subscription (`subscription_screen.dart`); it may
+  mean Apple in-app purchase on iPhone and Whish on Android.
+- **Printers.** Many cheap Bluetooth receipt printers work only with Android
+  (Bluetooth Classic). Any printer model given to shops must state iPhone
+  support (Bluetooth Low Energy) as well as Android.
+- **Permission texts.** iPhone needs a usage description for the camera
+  (barcode scanning) and Bluetooth (printers) in `Info.plist`.
+- **Testing.** Layout, keyboard and back-swipe pass on a real iPhone.
+
+### P0: basics shops need
+
+| # | Feature | Why |
+|---|---|---|
+| 1 | **Cash flow** (see below) | Owners' first question is "where did my money go?". No benchmark competitor answers it in USD and LBP. It reuses sales, customer payments and expenses the app already records. |
+| 2 | **Refunds, returns and voids** | A wrong sale can't be undone today: stock, revenue, customer balances (and cash flow) stay wrong. Must put stock back and adjust the customer balance, offline too, using the existing reject-and-rollback sync pattern. |
+| 3 | **Cash in USD and LBP, with change** | Amount received in each currency, change due in the currency the cashier picks, and one sale split across cash, card and credit. Everyday reality in Lebanon that the global apps can't do. |
+| 4 | **Barcode scanning with the phone camera** | Faster checkout and adding products. Needs a scanner package (new dependency) and a `barcode` column (Supabase plus a Drift migration). |
+| 5 | **Whole-sale discounts** | "10% off" or rounding the LBP total; the per-item price override is too slow for that. |
+
+Suggested order: refunds → USD/LBP cash with change → cash flow step 1, so the
+cash book is right from its first day.
+
+### Cash flow in detail
+
+Three steps, each usable on its own.
+
+**Step 1: cash book and overview**
+- **Money in, automatic:** cash and card sales; money customers pay back on
+  their credit.
+- **Money out, automatic:** expenses; refunds.
+- **Entered by hand:** owner takes money out or puts money in; buying stock
+  from a supplier; converting LBP to USD.
+- **Kept per currency and per place the money sits:** cash drawer, card /
+  bank, Whish or OMT wallet.
+- **On screen:** cash on hand now in USD and LBP; today's money in and out; a
+  monthly in-vs-out chart.
+
+**Step 2: daily close.** The cashier counts the drawer in USD and LBP and
+compares it with what the app expects; the difference shows any shortfall.
+
+**Step 3: looking ahead.** What customers owe you, what you owe suppliers,
+recurring expenses coming up, and a simple 30-day forecast.
+
+**Technical notes.**
+- Needs a new table for money movements: a database change (Supabase plus a
+  Drift schema bump and migration), so it needs approval first.
+- Expenses are online-only today (`expense_service.dart`). Cash flow must work
+  offline like sales, so expenses move to the offline-first sync path.
+- A new permission for cash flow (owner-only by default) next to the existing
+  ones in `lib/constants/permissions.dart`.
+
+### P1: makes ShopBase competitive and keeps shops using it
+
+- **Profit and margin report.** Each sale line already stores its cost price.
+- **Debt reminders on WhatsApp** for customers who owe money, built on the
+  existing credit balances and WhatsApp sharing.
+- **Product import from a spreadsheet and report export** (through the phone's
+  share menu): removes the pain of typing hundreds of products on a phone.
+- **Product photos and variants** (size, colour).
+- **Held or parked sales.**
+- **Suppliers, purchase orders and stock counts.** Supplier payments feed the
+  cash flow's "what I owe".
+- **Quick PIN switch between cashiers** on a shared phone.
+- **Arabic and right-to-left layout.** English-only was decided for now; this
+  stays here until the owner chooses to do it.
+- **VAT (11%)**, for shops registered for VAT.
+
+### If an investor comes in: printing
+
+- **Receipts on a Bluetooth printer connected to the phone.** Pick the printer
+  model to give shops first (iPhone and Android support), then build for it.
+- **Barcode label printing** on the same printer, if the model supports it.
+- Until then, the WhatsApp receipt covers digital receipts.
+
+### P2: later, inside the phone app
+
+- Loyalty points and store credit.
+- Whish or OMT payments at checkout.
+- Smart reorder suggestions from sales speed and low-stock data.
+- Location details (address, map, facility type), now `ComingSoon`.
+
+### Scale-up: future work
+
+- Customer-facing display showing the totals.
+- Web back office or tablet version.
+- Online store or WhatsApp ordering link.
+- Gift cards.
+- Several phones working together at one counter.
