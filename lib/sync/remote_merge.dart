@@ -60,6 +60,47 @@ class RemoteMerge {
     return newSales.length;
   }
 
+  // ── Refunds (add-only: refunds are never edited) ─────────────────────────
+
+  Future<Set<String>> localRefundIds(String businessId) async {
+    final rows = await (_db.selectOnly(_db.localSaleRefunds)
+          ..addColumns([_db.localSaleRefunds.id])
+          ..where(_db.localSaleRefunds.businessId.equals(businessId)))
+        .get();
+    return rows.map((r) => r.read(_db.localSaleRefunds.id)!).toSet();
+  }
+
+  /// Inserts the given server refunds and their items, skipping any refund
+  /// already on this device. Returns how many refunds were added.
+  Future<int> insertMissingRefunds(
+    String businessId,
+    List<Map<String, dynamic>> refunds,
+    List<Map<String, dynamic>> items,
+  ) async {
+    if (refunds.isEmpty) return 0;
+    final existing = await localRefundIds(businessId);
+    final newRefunds =
+        refunds.where((r) => !existing.contains(r['id'] as String)).toList();
+    if (newRefunds.isEmpty) return 0;
+    final newIds = newRefunds.map((r) => r['id'] as String).toSet();
+    final newItems =
+        items.where((i) => newIds.contains(i['refund_id'] as String)).toList();
+
+    await _db.batch((b) {
+      b.insertAll(
+        _db.localSaleRefunds,
+        newRefunds.map(refundFromRemote).toList(),
+        mode: InsertMode.insertOrIgnore,
+      );
+      b.insertAll(
+        _db.localSaleRefundItems,
+        newItems.map(refundItemFromRemote).toList(),
+        mode: InsertMode.insertOrIgnore,
+      );
+    });
+    return newRefunds.length;
+  }
+
   // ── Customers (full mirror) ─────────────────────────────────────────────
 
   /// Makes the local customers of [businessId] match [serverCustomers]:

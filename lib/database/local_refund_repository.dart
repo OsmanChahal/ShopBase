@@ -72,6 +72,20 @@ class LocalRefundRepository {
     )..where((t) => t.refundId.equals(refundId))).get();
   }
 
+  /// Removes a refund and its items from this device only (no queue entry).
+  /// Used when the server refused the refund; stock is then re-read from the
+  /// server by the sync engine.
+  Future<void> deleteRefund(String refundId) {
+    return _db.transaction(() async {
+      await (_db.delete(
+        _db.localSaleRefundItems,
+      )..where((t) => t.refundId.equals(refundId))).go();
+      await (_db.delete(
+        _db.localSaleRefunds,
+      )..where((t) => t.id.equals(refundId))).go();
+    });
+  }
+
   /// Records a refund of [lines] from sale [saleId] in a single transaction:
   /// the refund and its items, stock put back for restocked lines, and the
   /// 'sale_refund' queue entry. Returns the refund id.

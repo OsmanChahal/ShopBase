@@ -400,6 +400,31 @@ void main() {
     });
   });
 
+  test('deleteRefund removes only that refund and its items', () async {
+    await addStock('cola', 10);
+    await addStock('chips', 10);
+    final saleId = await sellColaAndChips();
+    final items = await itemsByName(saleId);
+    final first = await refunds.createRefund(
+      saleId: saleId,
+      lines: [RefundLineInput(saleItemId: items['Cola']!.id, quantity: 1)],
+      refundMethod: RefundMethod.cash,
+    );
+    final second = await refunds.createRefund(
+      saleId: saleId,
+      lines: [RefundLineInput(saleItemId: items['Chips']!.id, quantity: 1)],
+      refundMethod: RefundMethod.whish,
+    );
+
+    await refunds.deleteRefund(first);
+
+    expect((await refunds.getRefundsForSale(saleId)).map((r) => r.id), [
+      second,
+    ]);
+    expect(await refunds.getRefundItems(first), isEmpty);
+    expect(await refunds.getRefundItems(second), hasLength(1));
+  });
+
   test('a sale without an inventory restocks the product quantity', () async {
     await addProduct('cola', 10);
     await addProduct('chips', 10);
