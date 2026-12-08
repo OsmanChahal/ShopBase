@@ -68,7 +68,7 @@ LocalSaleItemsCompanion saleItemFromRemote(Map<String, dynamic> j) {
     unitPriceUsd: (j['unit_price_usd'] as num).toDouble(),
     subtotalUsd: (j['subtotal_usd'] as num).toDouble(),
     costPriceUsdSnapshot: Value(
-      (j['cost_price_snapshot'] as num?)?.toDouble(),
+      (j['cost_price_usd_snapshot'] as num?)?.toDouble(),
     ),
   );
 }

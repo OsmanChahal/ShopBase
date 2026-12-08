@@ -25,7 +25,7 @@ Map<String, dynamic> remoteItem(String id, String saleId) => {
       'quantity': 2,
       'unit_price_usd': 5,
       'subtotal_usd': 10,
-      'cost_price_snapshot': 3,
+      'cost_price_usd_snapshot': 3,
     };
 
 Map<String, dynamic> remoteCustomer(String id, String name, [String? phone]) =>
@@ -101,6 +101,10 @@ void main() {
           .getSingle();
       expect(s1.synced, isTrue);
       expect(s1.inventoryId, 'inv1');
+      final i1 = await (db.select(db.localSaleItems)
+            ..where((t) => t.id.equals('i1')))
+          .getSingle();
+      expect(i1.costPriceUsdSnapshot, 3);
     });
 
     test('never overwrites a sale already on this device', () async {

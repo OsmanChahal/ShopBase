@@ -53,7 +53,7 @@ Map<String, dynamic> remoteItem(String id, String saleId) => {
   'quantity': 2,
   'unit_price_usd': 5,
   'subtotal_usd': 10,
-  'cost_price_snapshot': 3,
+  'cost_price_usd_snapshot': 3,
 };
 
 void main() {
@@ -124,6 +124,8 @@ void main() {
       final itemRows = await db.select(db.localSaleItems).get();
       expect(saleRows.map((r) => r.id), unorderedEquals(['s1', 's2']));
       expect(itemRows.map((r) => r.id), unorderedEquals(['i1', 'i2']));
+      // The cost price at sale time survives the pull.
+      expect(itemRows.map((r) => r.costPriceUsdSnapshot), everyElement(3));
     });
   });
 
