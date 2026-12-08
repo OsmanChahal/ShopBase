@@ -7,6 +7,7 @@ import '../services/whatsapp_service.dart';
 import '../utils/formatters.dart';
 import '../utils/phone.dart';
 import '../utils/receipt_message.dart';
+import '../widgets/payment_type_chip.dart';
 
 class ReceiptScreen extends ConsumerStatefulWidget {
   final Sale sale;
@@ -307,18 +308,14 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                       Row(
                         children: [
                           Icon(
-                            widget.sale.paymentType == 'cash'
-                                ? Icons.payments_outlined
-                                : Icons.credit_card,
+                            paymentTypeIcon(widget.sale.paymentType),
                             size: 18,
                             color: theme.colorScheme.onSurface
                                 .withValues(alpha: 0.5),
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            widget.sale.paymentType == 'cash'
-                                ? 'Cash'
-                                : 'Card',
+                            paymentTypeLabel(widget.sale.paymentType),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),

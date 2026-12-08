@@ -62,7 +62,12 @@ String monthAbbr(int month) => _monthAbbreviations[month - 1];
 String formatDateDayMonYear(DateTime dt) =>
     '${dt.day} ${monthAbbr(dt.month)} ${dt.year}';
 
-/// Display label for a sale's payment type. Anything other than `'cash'`
-/// is shown as `"Card"`.
-String paymentTypeLabel(String paymentType) =>
-    paymentType == 'cash' ? 'Cash' : 'Card';
+/// Display label for a sale's payment type. Unexpected values are shown as
+/// themselves (capitalised) rather than being passed off as another type.
+String paymentTypeLabel(String paymentType) => switch (paymentType) {
+      'cash' => 'Cash',
+      'card' => 'Card',
+      'credit' => 'Credit',
+      '' => 'Unknown',
+      _ => paymentType[0].toUpperCase() + paymentType.substring(1),
+    };

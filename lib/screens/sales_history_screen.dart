@@ -5,6 +5,7 @@ import '../providers/sale_provider.dart';
 import 'receipt_screen.dart';
 import '../utils/formatters.dart';
 import '../utils/error_text.dart';
+import '../widgets/payment_type_chip.dart';
 
 class SalesHistoryScreen extends ConsumerWidget {
   const SalesHistoryScreen({super.key});
@@ -282,41 +283,7 @@ class _SaleHistoryTile extends StatelessWidget {
               ),
 
               // Payment type chip
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: sale.paymentType == 'cash'
-                      ? const Color(0xFFF0FDF4)
-                      : const Color(0xFFFEF3C7),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      sale.paymentType == 'cash'
-                          ? Icons.payments_outlined
-                          : Icons.credit_card,
-                      size: 14,
-                      color: sale.paymentType == 'cash'
-                          ? const Color(0xFF16A34A)
-                          : const Color(0xFFD97706),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      paymentTypeLabel(sale.paymentType),
-                      maxLines: 1,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: sale.paymentType == 'cash'
-                            ? const Color(0xFF16A34A)
-                            : const Color(0xFFD97706),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              PaymentTypeChip(paymentType: sale.paymentType),
 
               const SizedBox(width: 8),
               Icon(
