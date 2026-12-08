@@ -231,4 +231,18 @@ class AppDatabase extends _$AppDatabase {
       }
     },
   );
+
+  /// Sets `synced` on sales that already reached the server: every sale
+  /// without a 'sale' queue entry still waiting (pending, failed or
+  /// rejected). Fixes rows from before sales were marked after their push.
+  Future<void> markPushedSalesSynced() async {
+    await customStatement('''
+      UPDATE local_sales SET synced = 1
+      WHERE synced = 0 AND id NOT IN (
+        SELECT json_extract(payload_json, '\$.sale.id') FROM sync_queue
+        WHERE operation_type = 'sale' AND status <> 'synced'
+          AND json_extract(payload_json, '\$.sale.id') IS NOT NULL
+      )
+    ''');
+  }
 }

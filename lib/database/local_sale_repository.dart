@@ -211,6 +211,14 @@ class LocalSaleRepository {
     });
   }
 
+  /// Marks a sale as stored on the server. Called by the sync engine after
+  /// the sale, its items and its stock changes were all pushed.
+  Future<void> markSaleSynced(String saleId) async {
+    await (_db.update(_db.localSales)..where((t) => t.id.equals(saleId))).write(
+      const LocalSalesCompanion(synced: Value(true)),
+    );
+  }
+
   /// Batch insert sales from the initial pull (no sync queue entries needed).
   Future<void> bulkInsertSales(List<LocalSalesCompanion> sales) async {
     // Skip rows already on this device (e.g. a repeated pull): keeps local,

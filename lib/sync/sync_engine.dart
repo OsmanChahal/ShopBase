@@ -5,6 +5,7 @@ import 'dart:developer' as dev;
 import 'package:drift/drift.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../database/app_database.dart';
+import '../database/local_sale_repository.dart';
 import '../database/sync_queue_repository.dart';
 import 'remote_merge.dart';
 import 'supabase_paging.dart';
@@ -36,6 +37,7 @@ class SyncEngine {
   DateTime? _lastSalesReconcileAt;
 
   late final RemoteMerge _merge = RemoteMerge(_db);
+  late final LocalSaleRepository _sales = LocalSaleRepository(_db, _queueRepo);
 
   List<String> takeRejections() {
     final out = List<String>.from(_rejections);
@@ -387,6 +389,9 @@ class SyncEngine {
         );
       }
     }
+
+    // 4. Everything reached the server.
+    await _sales.markSaleSynced(saleData['id'] as String);
   }
 
   Future<void> _handleCustomerUpsert(Map<String, dynamic> payload) async {
