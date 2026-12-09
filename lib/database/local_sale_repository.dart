@@ -32,6 +32,13 @@ class LocalSaleRepository {
         .get();
   }
 
+  /// A sale on this device, or null.
+  Future<LocalSale?> getSale(String saleId) {
+    return (_db.select(
+      _db.localSales,
+    )..where((t) => t.id.equals(saleId))).getSingleOrNull();
+  }
+
   /// Fetch line items for a specific sale.
   Future<List<LocalSaleItem>> getSaleItems(String saleId) async {
     return (_db.select(

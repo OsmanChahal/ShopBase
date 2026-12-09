@@ -72,6 +72,16 @@ class LocalRefundRepository {
     )..where((t) => t.refundId.equals(refundId))).get();
   }
 
+  /// Returned lines of every refund of a sale, in one query.
+  Future<List<LocalSaleRefundItem>> getRefundItemsForSale(String saleId) {
+    final refunds = _db.localSaleRefunds;
+    final items = _db.localSaleRefundItems;
+    final query = _db.select(items).join([
+      innerJoin(refunds, refunds.id.equalsExp(items.refundId)),
+    ])..where(refunds.saleId.equals(saleId));
+    return query.map((row) => row.readTable(items)).get();
+  }
+
   /// Removes a refund and its items from this device only (no queue entry).
   /// Used when the server refused the refund; stock is then re-read from the
   /// server by the sync engine.

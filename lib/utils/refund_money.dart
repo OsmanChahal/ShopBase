@@ -1,0 +1,52 @@
+/// How cash is handed back for a refund.
+enum CashCurrency { usd, lbp, mixed }
+
+/// The cash given back: a USD part and an LBP part.
+class CashSplit {
+  final double usd;
+  final double lbp;
+
+  const CashSplit({required this.usd, required this.lbp});
+
+  @override
+  bool operator ==(Object other) =>
+      other is CashSplit && other.usd == usd && other.lbp == lbp;
+
+  @override
+  int get hashCode => Object.hash(usd, lbp);
+
+  @override
+  String toString() => 'CashSplit(usd: $usd, lbp: $lbp)';
+}
+
+/// Splits a refund of [totalUsd] into the cash to hand back.
+///
+/// LBP uses [rate] (the sale's rate) and is rounded to the whole pound only,
+/// never to notes. For [CashCurrency.mixed], [mixedUsd] is the USD part
+/// (kept between 0 and the total) and the rest is given in LBP.
+CashSplit cashSplit({
+  required double totalUsd,
+  required double rate,
+  required CashCurrency currency,
+  double mixedUsd = 0,
+}) {
+  switch (currency) {
+    case CashCurrency.usd:
+      return CashSplit(usd: totalUsd, lbp: 0);
+    case CashCurrency.lbp:
+      return CashSplit(usd: 0, lbp: (totalUsd * rate).roundToDouble());
+    case CashCurrency.mixed:
+      final usd = mixedUsd.clamp(0.0, totalUsd);
+      final restUsd = _cents(totalUsd - usd);
+      return CashSplit(usd: usd, lbp: (restUsd * rate).roundToDouble());
+  }
+}
+
+/// Error text for the USD part of a mixed refund, or null when it's valid.
+String? mixedUsdError(double? mixedUsd, double totalUsd) {
+  if (mixedUsd == null || mixedUsd < 0) return 'Enter an amount';
+  if (_cents(mixedUsd) > _cents(totalUsd)) return 'More than the refund total';
+  return null;
+}
+
+double _cents(double usd) => (usd * 100).roundToDouble() / 100;
