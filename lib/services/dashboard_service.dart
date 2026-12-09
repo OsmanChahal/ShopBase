@@ -1,11 +1,26 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/sale.dart';
+import '../utils/net_revenue.dart';
 
 /// Dashboard aggregate data classes.
 class TodaySnapshot {
+  /// Sales made today (before refunds) and how many.
   final double totalUsd;
   final int count;
-  const TodaySnapshot({required this.totalUsd, required this.count});
+
+  /// Refunds made today, whatever day the sale was.
+  final double refundedUsd;
+  final int refundCount;
+
+  const TodaySnapshot({
+    required this.totalUsd,
+    required this.count,
+    this.refundedUsd = 0,
+    this.refundCount = 0,
+  });
+
+  /// Today's revenue after refunds.
+  double get netUsd => totalUsd - refundedUsd;
 }
 
 class BestSellerSnapshot {
@@ -20,25 +35,57 @@ class BestSellerSnapshot {
 
 /// Snapshot for a custom date range.
 class RangeSnapshot {
+  /// Sales in the range, before refunds.
   final double revenueUsd;
   final int salesCount;
   final double expensesUsd;
   final List<Sale> sales;
+
+  /// Refunds made in the range, whatever day the sale was.
+  final double refundedUsd;
+  final int refundCount;
 
   const RangeSnapshot({
     required this.revenueUsd,
     required this.salesCount,
     required this.expensesUsd,
     required this.sales,
+    this.refundedUsd = 0,
+    this.refundCount = 0,
   });
 
-  double get capitalUsd => revenueUsd - expensesUsd;
+  /// Revenue after refunds.
+  double get netRevenueUsd => revenueUsd - refundedUsd;
+
+  double get capitalUsd => netRevenueUsd - expensesUsd;
 }
 
 class DashboardService {
   final SupabaseClient _client;
 
   DashboardService(this._client);
+
+  /// Refunds of [businessId] made from [from] (inclusive) to [to]
+  /// (exclusive, or open-ended when null).
+  Future<List> _refunds(String businessId, String from, [String? to]) async {
+    var query = _client
+        .from('sale_refunds')
+        .select('id, total_usd, created_at')
+        .eq('business_id', businessId)
+        .gte('created_at', from);
+    if (to != null) query = query.lt('created_at', to);
+    return await query as List;
+  }
+
+  /// Returned items of [refunds] (name and quantity), or none.
+  Future<List> _refundItems(List refunds) async {
+    if (refunds.isEmpty) return const [];
+    final response = await _client
+        .from('sale_refund_items')
+        .select('product_name_snapshot, quantity')
+        .inFilter('refund_id', refunds.map((r) => r['id'] as String).toList());
+    return response as List;
+  }
 
   /// Get today's sales snapshot: total USD and count.
   Future<TodaySnapshot> getTodaysSales(String businessId) async {
@@ -53,16 +100,21 @@ class DashboardService {
           .gte('created_at', todayStart.toIso8601String());
 
       final rows = response as List;
-      final totalUsd = rows.fold<double>(
-          0.0, (sum, row) => sum + (row['total_usd'] as num).toDouble());
+      final refunds =
+          await _refunds(businessId, todayStart.toIso8601String());
 
-      return TodaySnapshot(totalUsd: totalUsd, count: rows.length);
+      return TodaySnapshot(
+        totalUsd: sumUsd(rows, 'total_usd'),
+        count: rows.length,
+        refundedUsd: sumUsd(refunds, 'total_usd'),
+        refundCount: refunds.length,
+      );
     } catch (e) {
       throw Exception('Failed to load today\'s sales.');
     }
   }
 
-  /// Get this calendar month's total revenue.
+  /// This calendar month's revenue after refunds made this month.
   Future<double> getMonthRevenue(String businessId) async {
     try {
       final now = DateTime.now().toUtc();
@@ -75,8 +127,9 @@ class DashboardService {
           .gte('created_at', monthStart.toIso8601String());
 
       final rows = response as List;
-      return rows.fold<double>(
-          0.0, (sum, row) => sum + (row['total_usd'] as num).toDouble());
+      final refunds =
+          await _refunds(businessId, monthStart.toIso8601String());
+      return sumUsd(rows, 'total_usd') - sumUsd(refunds, 'total_usd');
     } catch (e) {
       throw Exception('Failed to load month revenue.');
     }
@@ -120,8 +173,8 @@ class DashboardService {
     }
   }
 
-  /// Get the best selling product this calendar month (highest total quantity sold).
-  /// Returns null if no sales exist this month.
+  /// Get the best selling product this calendar month: highest quantity sold
+  /// minus quantity returned this month. Returns null if nothing is left.
   Future<BestSellerSnapshot?> getBestSellerThisMonth(String businessId) async {
     try {
       final now = DateTime.now().toUtc();
@@ -148,25 +201,13 @@ class DashboardService {
       final items = itemsResponse as List;
       if (items.isEmpty) return null;
 
-      final totals = <String, int>{};
-      for (final item in items) {
-        final name = item['product_name_snapshot'] as String;
-        final qty = item['quantity'] as int;
-        totals[name] = (totals[name] ?? 0) + qty;
-      }
+      final returned = await _refundItems(
+          await _refunds(businessId, monthStart.toIso8601String()));
+      final net = netUnitsByName(items, returned);
+      if (net.isEmpty) return null;
 
-      String? topName;
-      int topQty = 0;
-      for (final entry in totals.entries) {
-        if (entry.value > topQty) {
-          topName = entry.key;
-          topQty = entry.value;
-        }
-      }
-
-      if (topName == null) return null;
-
-      return BestSellerSnapshot(productName: topName, totalQuantity: topQty);
+      return BestSellerSnapshot(
+          productName: net.first.name, totalQuantity: net.first.quantity);
     } catch (e) {
       throw Exception('Failed to load best seller.');
     }
@@ -217,11 +258,15 @@ class DashboardService {
       final expensesUsd = expenseRows.fold<double>(
           0.0, (sum, row) => sum + (row['amount_usd'] as num).toDouble());
 
+      final refunds = await _refunds(businessId, fromStr, toStr);
+
       return RangeSnapshot(
         revenueUsd: revenueUsd,
         salesCount: salesCount,
         expensesUsd: expensesUsd,
         sales: sales,
+        refundedUsd: sumUsd(refunds, 'total_usd'),
+        refundCount: refunds.length,
       );
     } catch (e) {
       throw Exception('Failed to load data for selected range.');

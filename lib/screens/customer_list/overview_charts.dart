@@ -71,8 +71,10 @@ class _RevenueChart extends StatelessWidget {
                   gridData: FlGridData(
                     show: true,
                     drawVerticalLine: false,
-                    horizontalInterval: chartGridInterval(
-                        displayData.map((d) => d.value).reduce(math.max)),
+                    // Net revenue can be negative on a day of refunds.
+                    horizontalInterval: chartGridInterval(displayData
+                        .map((d) => d.value.abs())
+                        .reduce(math.max)),
                     getDrawingHorizontalLine: (_) => FlLine(
                       color: AppColors.borderLight,
                       strokeWidth: 1,
@@ -126,7 +128,8 @@ class _RevenueChart extends StatelessWidget {
                       }).toList(),
                     ),
                   ),
-                  minY: 0,
+                  minY: math.min(
+                      0, displayData.map((d) => d.value).reduce(math.min)),
                 ),
               ),
             ),

@@ -150,7 +150,7 @@ class _TodayCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '\$${snapshot.totalUsd.toStringAsFixed(2)}',
+              '\$${snapshot.netUsd.toStringAsFixed(2)}',
               style: theme.textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -161,7 +161,7 @@ class _TodayCard extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  'LBP ${formatLbpFull(snapshot.totalUsd * rate)}',
+                  'LBP ${formatLbpFull(snapshot.netUsd * rate)}',
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: Colors.white.withValues(alpha: 0.8),
                   ),
@@ -175,7 +175,8 @@ class _TodayCard extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                '${snapshot.count} sale${snapshot.count == 1 ? '' : 's'} completed today',
+                '${snapshot.count} sale${snapshot.count == 1 ? '' : 's'} completed today'
+                '${snapshot.refundCount > 0 ? ' · ${snapshot.refundCount} refund${snapshot.refundCount == 1 ? '' : 's'} −\$${snapshot.refundedUsd.toStringAsFixed(2)}' : ''}',
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
@@ -617,10 +618,20 @@ class _DateRangeCard extends ConsumerWidget {
                       value: '${snapshot.salesCount}',
                       valueColor: AppColors.textPrimary,
                     ),
+                    if (snapshot.refundCount > 0) ...[
+                      const SizedBox(height: 4),
+                      _StatLine(
+                        label: 'Refunds',
+                        value:
+                            '−\$${snapshot.refundedUsd.toStringAsFixed(2)} (${snapshot.refundCount})',
+                        valueColor: AppColors.statusError,
+                      ),
+                    ],
                     const SizedBox(height: 4),
+                    // After refunds.
                     _StatLine(
                       label: 'Revenue',
-                      value: '\$${snapshot.revenueUsd.toStringAsFixed(2)}',
+                      value: '\$${snapshot.netRevenueUsd.toStringAsFixed(2)}',
                       valueColor: AppColors.emeraldGreen,
                     ),
                     const SizedBox(height: 4),
