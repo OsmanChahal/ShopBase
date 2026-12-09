@@ -7,6 +7,7 @@ import '../database/database_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/product_provider.dart';
 import '../providers/customer_provider.dart';
+import '../providers/refund_provider.dart';
 import '../providers/sale_provider.dart';
 import '../theme/app_colors.dart';
 import 'connectivity_service.dart';
@@ -255,6 +256,9 @@ class SyncOrchestrator {
     _ref.invalidate(productListProvider);
     _ref.invalidate(customerListProvider);
     _ref.invalidate(salesListProvider);
+    // Refunds may have been pulled from other phones.
+    _ref.invalidate(saleRefundStateProvider);
+    _ref.invalidate(refundSummariesProvider);
     _ref.invalidate(accessibleInventoriesProvider);
     _ref.invalidate(posInventoriesProvider);
   }

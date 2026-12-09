@@ -58,6 +58,7 @@ Future<void> _pumpCustomers(
   WidgetTester tester, {
   Future<List<Customer>> Function()? customers,
   String query = '',
+  List<DateValue>? revenueDays,
   bool overview = false,
   bool overviewError = false,
   bool online = true,
@@ -77,7 +78,9 @@ Future<void> _pumpCustomers(
           (ref) => (customers ?? () async => _customers)(),
         ),
         customerSearchQueryProvider.overrideWith((ref) => query),
-        crmRevenueOverTimeProvider.overrideWith((ref) => crm(_days)),
+        crmRevenueOverTimeProvider.overrideWith(
+          (ref) => crm(revenueDays ?? _days),
+        ),
         crmOrdersOverTimeProvider.overrideWith((ref) => crm(_days)),
         crmNewCustomersOverTimeProvider.overrideWith((ref) => crm(_days)),
         crmAverageOrderValueProvider.overrideWith((ref) => crm(123456.78)),
@@ -163,6 +166,31 @@ void main() {
       await expectNoOverflow(
         tester,
         () => _pumpCustomers(tester, overview: true),
+      );
+    });
+
+    testWidgets('net revenue with refund days below zero', (tester) async {
+      final days = [
+        for (var i = 1; i <= 10; i++)
+          DateValue(
+            date: DateTime(2026, 11, i),
+            value: i.isEven ? -9876.54 * i : 12345.67 * i,
+          ),
+      ];
+      await expectNoOverflow(
+        tester,
+        () => _pumpCustomers(tester, overview: true, revenueDays: days),
+      );
+    });
+
+    testWidgets('only refunds in the period', (tester) async {
+      await expectNoOverflow(
+        tester,
+        () => _pumpCustomers(
+          tester,
+          overview: true,
+          revenueDays: [DateValue(date: DateTime(2026, 11, 3), value: -9)],
+        ),
       );
     });
 

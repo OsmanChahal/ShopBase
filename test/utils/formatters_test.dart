@@ -131,6 +131,10 @@ void main() {
   test('paymentTypeLabel', () {
     expect(paymentTypeLabel('cash'), 'Cash');
     expect(paymentTypeLabel('card'), 'Card');
-    expect(paymentTypeLabel('credit'), 'Card');
+    // Credit sales used to be shown as "Card".
+    expect(paymentTypeLabel('credit'), 'Credit');
+    // Unexpected values show as themselves rather than pretending to be Card.
+    expect(paymentTypeLabel('whish'), 'Whish');
+    expect(paymentTypeLabel(''), 'Unknown');
   });
 }

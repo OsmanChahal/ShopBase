@@ -7,6 +7,7 @@ import 'cart_provider.dart';
 import 'customer_provider.dart';
 import 'inventory_provider.dart';
 import 'product_provider.dart';
+import 'refund_provider.dart';
 import 'sale_provider.dart';
 
 class SignOutOutcome {
@@ -85,6 +86,8 @@ class SessionActions {
     ref.invalidate(accessibleInventoriesProvider);
     ref.invalidate(posInventoriesProvider);
     ref.invalidate(inventorySelectionActiveProvider);
+    ref.invalidate(saleRefundStateProvider);
+    ref.invalidate(refundSummariesProvider);
     return const SignOutOutcome.done();
   }
 

@@ -9,6 +9,7 @@ import 'package:crm_pos/models/sale.dart';
 import 'package:crm_pos/providers/auth_provider.dart';
 import 'package:crm_pos/providers/expense_provider.dart';
 import 'package:crm_pos/providers/product_provider.dart';
+import 'package:crm_pos/providers/refund_provider.dart';
 import 'package:crm_pos/providers/sale_provider.dart';
 import 'package:crm_pos/providers/session_provider.dart';
 import 'package:crm_pos/providers/staff_provider.dart';
@@ -171,6 +172,7 @@ Future<void> _pump(
       overrides: [
         currentBusinessProvider.overrideWithValue(_business),
         isOnlineProvider.overrideWith((ref) => true),
+        refundSummariesProvider.overrideWith((ref) async => {}),
         productCategoryProvider.overrideWith(
           (ref) async => const ['Groceries', 'Household Cleaning Supplies'],
         ),
@@ -182,6 +184,30 @@ Future<void> _pump(
   await tester.pump();
   await tester.pump();
 }
+
+/// A past sale the user may refund, so the receipt shows "Refund / Return".
+final _refundable = <Override>[
+  hasPermissionProvider.overrideWith((ref, key) => true),
+  saleRefundStateProvider.overrideWith(
+    (ref, saleId) async => SaleRefundState(
+      saleId: saleId,
+      soldAt: _bigSale.createdAt,
+      rate: _bigSale.exchangeRateUsed,
+      customerId: null,
+      lines: [
+        for (final item in _bigSale.items!)
+          RefundableLine(
+            item: item,
+            refunded: 0,
+            returnDays: null,
+            deadline: null,
+            withinPeriod: true,
+          ),
+      ],
+      refunds: const [],
+    ),
+  ),
+];
 
 Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
@@ -199,7 +225,11 @@ void main() {
     ) async {
       await expectNoOverflow(
         tester,
-        () => _pump(tester, ReceiptScreen(sale: _bigSale)),
+        () => _pump(
+          tester,
+          ReceiptScreen(sale: _bigSale),
+          overrides: _refundable,
+        ),
       );
     });
 
@@ -468,7 +498,8 @@ void main() {
     tester,
   ) async {
     setLayout(tester, size: const Size(320, 568), textScale: 2.0);
-    await _pump(tester, ReceiptScreen(sale: _bigSale));
+    await _pump(tester, ReceiptScreen(sale: _bigSale), overrides: _refundable);
+    expect(find.text('Refund / Return'), findsOneWidget);
     await _scrollTo(tester, find.text('LBP 1,104,931,200'));
 
     expect(find.text('LBP 1,104,931,200'), findsOneWidget);

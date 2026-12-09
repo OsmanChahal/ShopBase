@@ -125,6 +125,17 @@ class $LocalProductsTable extends LocalProducts
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _returnDaysMeta = const VerificationMeta(
+    'returnDays',
+  );
+  @override
+  late final GeneratedColumn<int> returnDays = GeneratedColumn<int>(
+    'return_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -138,6 +149,7 @@ class $LocalProductsTable extends LocalProducts
     lowStockThreshold,
     updatedAt,
     lastSyncedAt,
+    returnDays,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -238,6 +250,12 @@ class $LocalProductsTable extends LocalProducts
         ),
       );
     }
+    if (data.containsKey('return_days')) {
+      context.handle(
+        _returnDaysMeta,
+        returnDays.isAcceptableOrUnknown(data['return_days']!, _returnDaysMeta),
+      );
+    }
     return context;
   }
 
@@ -291,6 +309,10 @@ class $LocalProductsTable extends LocalProducts
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_synced_at'],
       ),
+      returnDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}return_days'],
+      ),
     );
   }
 
@@ -312,6 +334,7 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
   final int lowStockThreshold;
   final DateTime? updatedAt;
   final DateTime? lastSyncedAt;
+  final int? returnDays;
   const LocalProduct({
     required this.id,
     required this.businessId,
@@ -324,6 +347,7 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
     required this.lowStockThreshold,
     this.updatedAt,
     this.lastSyncedAt,
+    this.returnDays,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -347,6 +371,9 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
     if (!nullToAbsent || lastSyncedAt != null) {
       map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
     }
+    if (!nullToAbsent || returnDays != null) {
+      map['return_days'] = Variable<int>(returnDays);
+    }
     return map;
   }
 
@@ -369,6 +396,9 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
       lastSyncedAt: lastSyncedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastSyncedAt),
+      returnDays: returnDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(returnDays),
     );
   }
 
@@ -389,6 +419,7 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
       lowStockThreshold: serializer.fromJson<int>(json['lowStockThreshold']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      returnDays: serializer.fromJson<int?>(json['returnDays']),
     );
   }
   @override
@@ -406,6 +437,7 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
       'lowStockThreshold': serializer.toJson<int>(lowStockThreshold),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'returnDays': serializer.toJson<int?>(returnDays),
     };
   }
 
@@ -421,6 +453,7 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
     int? lowStockThreshold,
     Value<DateTime?> updatedAt = const Value.absent(),
     Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<int?> returnDays = const Value.absent(),
   }) => LocalProduct(
     id: id ?? this.id,
     businessId: businessId ?? this.businessId,
@@ -433,6 +466,7 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
     lowStockThreshold: lowStockThreshold ?? this.lowStockThreshold,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
     lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    returnDays: returnDays.present ? returnDays.value : this.returnDays,
   );
   LocalProduct copyWithCompanion(LocalProductsCompanion data) {
     return LocalProduct(
@@ -457,6 +491,9 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
       lastSyncedAt: data.lastSyncedAt.present
           ? data.lastSyncedAt.value
           : this.lastSyncedAt,
+      returnDays: data.returnDays.present
+          ? data.returnDays.value
+          : this.returnDays,
     );
   }
 
@@ -473,7 +510,8 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
           ..write('quantity: $quantity, ')
           ..write('lowStockThreshold: $lowStockThreshold, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('lastSyncedAt: $lastSyncedAt')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('returnDays: $returnDays')
           ..write(')'))
         .toString();
   }
@@ -491,6 +529,7 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
     lowStockThreshold,
     updatedAt,
     lastSyncedAt,
+    returnDays,
   );
   @override
   bool operator ==(Object other) =>
@@ -506,7 +545,8 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
           other.quantity == this.quantity &&
           other.lowStockThreshold == this.lowStockThreshold &&
           other.updatedAt == this.updatedAt &&
-          other.lastSyncedAt == this.lastSyncedAt);
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.returnDays == this.returnDays);
 }
 
 class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
@@ -521,6 +561,7 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
   final Value<int> lowStockThreshold;
   final Value<DateTime?> updatedAt;
   final Value<DateTime?> lastSyncedAt;
+  final Value<int?> returnDays;
   final Value<int> rowid;
   const LocalProductsCompanion({
     this.id = const Value.absent(),
@@ -534,6 +575,7 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
     this.lowStockThreshold = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
+    this.returnDays = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalProductsCompanion.insert({
@@ -548,6 +590,7 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
     this.lowStockThreshold = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
+    this.returnDays = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        businessId = Value(businessId),
@@ -567,6 +610,7 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
     Expression<int>? lowStockThreshold,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? lastSyncedAt,
+    Expression<int>? returnDays,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -581,6 +625,7 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
       if (lowStockThreshold != null) 'low_stock_threshold': lowStockThreshold,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (returnDays != null) 'return_days': returnDays,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -597,6 +642,7 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
     Value<int>? lowStockThreshold,
     Value<DateTime?>? updatedAt,
     Value<DateTime?>? lastSyncedAt,
+    Value<int?>? returnDays,
     Value<int>? rowid,
   }) {
     return LocalProductsCompanion(
@@ -611,6 +657,7 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
       lowStockThreshold: lowStockThreshold ?? this.lowStockThreshold,
       updatedAt: updatedAt ?? this.updatedAt,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      returnDays: returnDays ?? this.returnDays,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -651,6 +698,9 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
     if (lastSyncedAt.present) {
       map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
     }
+    if (returnDays.present) {
+      map['return_days'] = Variable<int>(returnDays.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -671,6 +721,7 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
           ..write('lowStockThreshold: $lowStockThreshold, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('returnDays: $returnDays, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2257,6 +2308,1433 @@ class LocalSaleItemsCompanion extends UpdateCompanion<LocalSaleItem> {
           ..write('unitPriceUsd: $unitPriceUsd, ')
           ..write('subtotalUsd: $subtotalUsd, ')
           ..write('costPriceUsdSnapshot: $costPriceUsdSnapshot, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalSaleRefundsTable extends LocalSaleRefunds
+    with TableInfo<$LocalSaleRefundsTable, LocalSaleRefund> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSaleRefundsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessIdMeta = const VerificationMeta(
+    'businessId',
+  );
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+    'business_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _saleIdMeta = const VerificationMeta('saleId');
+  @override
+  late final GeneratedColumn<String> saleId = GeneratedColumn<String>(
+    'sale_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _inventoryIdMeta = const VerificationMeta(
+    'inventoryId',
+  );
+  @override
+  late final GeneratedColumn<String> inventoryId = GeneratedColumn<String>(
+    'inventory_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalUsdMeta = const VerificationMeta(
+    'totalUsd',
+  );
+  @override
+  late final GeneratedColumn<double> totalUsd = GeneratedColumn<double>(
+    'total_usd',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _exchangeRateUsedMeta = const VerificationMeta(
+    'exchangeRateUsed',
+  );
+  @override
+  late final GeneratedColumn<double> exchangeRateUsed = GeneratedColumn<double>(
+    'exchange_rate_used',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refundMethodMeta = const VerificationMeta(
+    'refundMethod',
+  );
+  @override
+  late final GeneratedColumn<String> refundMethod = GeneratedColumn<String>(
+    'refund_method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cashUsdMeta = const VerificationMeta(
+    'cashUsd',
+  );
+  @override
+  late final GeneratedColumn<double> cashUsd = GeneratedColumn<double>(
+    'cash_usd',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _cashLbpMeta = const VerificationMeta(
+    'cashLbp',
+  );
+  @override
+  late final GeneratedColumn<double> cashLbp = GeneratedColumn<double>(
+    'cash_lbp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _returnPeriodOverriddenMeta =
+      const VerificationMeta('returnPeriodOverridden');
+  @override
+  late final GeneratedColumn<bool> returnPeriodOverridden =
+      GeneratedColumn<bool>(
+        'return_period_overridden',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("return_period_overridden" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    businessId,
+    saleId,
+    inventoryId,
+    totalUsd,
+    exchangeRateUsed,
+    refundMethod,
+    cashUsd,
+    cashLbp,
+    reason,
+    returnPeriodOverridden,
+    createdBy,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_sale_refunds';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalSaleRefund> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+        _businessIdMeta,
+        businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('sale_id')) {
+      context.handle(
+        _saleIdMeta,
+        saleId.isAcceptableOrUnknown(data['sale_id']!, _saleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_saleIdMeta);
+    }
+    if (data.containsKey('inventory_id')) {
+      context.handle(
+        _inventoryIdMeta,
+        inventoryId.isAcceptableOrUnknown(
+          data['inventory_id']!,
+          _inventoryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_usd')) {
+      context.handle(
+        _totalUsdMeta,
+        totalUsd.isAcceptableOrUnknown(data['total_usd']!, _totalUsdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalUsdMeta);
+    }
+    if (data.containsKey('exchange_rate_used')) {
+      context.handle(
+        _exchangeRateUsedMeta,
+        exchangeRateUsed.isAcceptableOrUnknown(
+          data['exchange_rate_used']!,
+          _exchangeRateUsedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_exchangeRateUsedMeta);
+    }
+    if (data.containsKey('refund_method')) {
+      context.handle(
+        _refundMethodMeta,
+        refundMethod.isAcceptableOrUnknown(
+          data['refund_method']!,
+          _refundMethodMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_refundMethodMeta);
+    }
+    if (data.containsKey('cash_usd')) {
+      context.handle(
+        _cashUsdMeta,
+        cashUsd.isAcceptableOrUnknown(data['cash_usd']!, _cashUsdMeta),
+      );
+    }
+    if (data.containsKey('cash_lbp')) {
+      context.handle(
+        _cashLbpMeta,
+        cashLbp.isAcceptableOrUnknown(data['cash_lbp']!, _cashLbpMeta),
+      );
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('return_period_overridden')) {
+      context.handle(
+        _returnPeriodOverriddenMeta,
+        returnPeriodOverridden.isAcceptableOrUnknown(
+          data['return_period_overridden']!,
+          _returnPeriodOverriddenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalSaleRefund map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSaleRefund(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      businessId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_id'],
+      )!,
+      saleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sale_id'],
+      )!,
+      inventoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inventory_id'],
+      ),
+      totalUsd: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_usd'],
+      )!,
+      exchangeRateUsed: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}exchange_rate_used'],
+      )!,
+      refundMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}refund_method'],
+      )!,
+      cashUsd: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cash_usd'],
+      )!,
+      cashLbp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cash_lbp'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      returnPeriodOverridden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}return_period_overridden'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalSaleRefundsTable createAlias(String alias) {
+    return $LocalSaleRefundsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalSaleRefund extends DataClass implements Insertable<LocalSaleRefund> {
+  final String id;
+  final String businessId;
+  final String saleId;
+  final String? inventoryId;
+  final double totalUsd;
+  final double exchangeRateUsed;
+  final String refundMethod;
+  final double cashUsd;
+  final double cashLbp;
+  final String? reason;
+  final bool returnPeriodOverridden;
+  final String? createdBy;
+  final DateTime createdAt;
+  const LocalSaleRefund({
+    required this.id,
+    required this.businessId,
+    required this.saleId,
+    this.inventoryId,
+    required this.totalUsd,
+    required this.exchangeRateUsed,
+    required this.refundMethod,
+    required this.cashUsd,
+    required this.cashLbp,
+    this.reason,
+    required this.returnPeriodOverridden,
+    this.createdBy,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    map['sale_id'] = Variable<String>(saleId);
+    if (!nullToAbsent || inventoryId != null) {
+      map['inventory_id'] = Variable<String>(inventoryId);
+    }
+    map['total_usd'] = Variable<double>(totalUsd);
+    map['exchange_rate_used'] = Variable<double>(exchangeRateUsed);
+    map['refund_method'] = Variable<String>(refundMethod);
+    map['cash_usd'] = Variable<double>(cashUsd);
+    map['cash_lbp'] = Variable<double>(cashLbp);
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    map['return_period_overridden'] = Variable<bool>(returnPeriodOverridden);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  LocalSaleRefundsCompanion toCompanion(bool nullToAbsent) {
+    return LocalSaleRefundsCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      saleId: Value(saleId),
+      inventoryId: inventoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inventoryId),
+      totalUsd: Value(totalUsd),
+      exchangeRateUsed: Value(exchangeRateUsed),
+      refundMethod: Value(refundMethod),
+      cashUsd: Value(cashUsd),
+      cashLbp: Value(cashLbp),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      returnPeriodOverridden: Value(returnPeriodOverridden),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LocalSaleRefund.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSaleRefund(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      saleId: serializer.fromJson<String>(json['saleId']),
+      inventoryId: serializer.fromJson<String?>(json['inventoryId']),
+      totalUsd: serializer.fromJson<double>(json['totalUsd']),
+      exchangeRateUsed: serializer.fromJson<double>(json['exchangeRateUsed']),
+      refundMethod: serializer.fromJson<String>(json['refundMethod']),
+      cashUsd: serializer.fromJson<double>(json['cashUsd']),
+      cashLbp: serializer.fromJson<double>(json['cashLbp']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      returnPeriodOverridden: serializer.fromJson<bool>(
+        json['returnPeriodOverridden'],
+      ),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'saleId': serializer.toJson<String>(saleId),
+      'inventoryId': serializer.toJson<String?>(inventoryId),
+      'totalUsd': serializer.toJson<double>(totalUsd),
+      'exchangeRateUsed': serializer.toJson<double>(exchangeRateUsed),
+      'refundMethod': serializer.toJson<String>(refundMethod),
+      'cashUsd': serializer.toJson<double>(cashUsd),
+      'cashLbp': serializer.toJson<double>(cashLbp),
+      'reason': serializer.toJson<String?>(reason),
+      'returnPeriodOverridden': serializer.toJson<bool>(returnPeriodOverridden),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  LocalSaleRefund copyWith({
+    String? id,
+    String? businessId,
+    String? saleId,
+    Value<String?> inventoryId = const Value.absent(),
+    double? totalUsd,
+    double? exchangeRateUsed,
+    String? refundMethod,
+    double? cashUsd,
+    double? cashLbp,
+    Value<String?> reason = const Value.absent(),
+    bool? returnPeriodOverridden,
+    Value<String?> createdBy = const Value.absent(),
+    DateTime? createdAt,
+  }) => LocalSaleRefund(
+    id: id ?? this.id,
+    businessId: businessId ?? this.businessId,
+    saleId: saleId ?? this.saleId,
+    inventoryId: inventoryId.present ? inventoryId.value : this.inventoryId,
+    totalUsd: totalUsd ?? this.totalUsd,
+    exchangeRateUsed: exchangeRateUsed ?? this.exchangeRateUsed,
+    refundMethod: refundMethod ?? this.refundMethod,
+    cashUsd: cashUsd ?? this.cashUsd,
+    cashLbp: cashLbp ?? this.cashLbp,
+    reason: reason.present ? reason.value : this.reason,
+    returnPeriodOverridden:
+        returnPeriodOverridden ?? this.returnPeriodOverridden,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  LocalSaleRefund copyWithCompanion(LocalSaleRefundsCompanion data) {
+    return LocalSaleRefund(
+      id: data.id.present ? data.id.value : this.id,
+      businessId: data.businessId.present
+          ? data.businessId.value
+          : this.businessId,
+      saleId: data.saleId.present ? data.saleId.value : this.saleId,
+      inventoryId: data.inventoryId.present
+          ? data.inventoryId.value
+          : this.inventoryId,
+      totalUsd: data.totalUsd.present ? data.totalUsd.value : this.totalUsd,
+      exchangeRateUsed: data.exchangeRateUsed.present
+          ? data.exchangeRateUsed.value
+          : this.exchangeRateUsed,
+      refundMethod: data.refundMethod.present
+          ? data.refundMethod.value
+          : this.refundMethod,
+      cashUsd: data.cashUsd.present ? data.cashUsd.value : this.cashUsd,
+      cashLbp: data.cashLbp.present ? data.cashLbp.value : this.cashLbp,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      returnPeriodOverridden: data.returnPeriodOverridden.present
+          ? data.returnPeriodOverridden.value
+          : this.returnPeriodOverridden,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSaleRefund(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('saleId: $saleId, ')
+          ..write('inventoryId: $inventoryId, ')
+          ..write('totalUsd: $totalUsd, ')
+          ..write('exchangeRateUsed: $exchangeRateUsed, ')
+          ..write('refundMethod: $refundMethod, ')
+          ..write('cashUsd: $cashUsd, ')
+          ..write('cashLbp: $cashLbp, ')
+          ..write('reason: $reason, ')
+          ..write('returnPeriodOverridden: $returnPeriodOverridden, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    businessId,
+    saleId,
+    inventoryId,
+    totalUsd,
+    exchangeRateUsed,
+    refundMethod,
+    cashUsd,
+    cashLbp,
+    reason,
+    returnPeriodOverridden,
+    createdBy,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSaleRefund &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.saleId == this.saleId &&
+          other.inventoryId == this.inventoryId &&
+          other.totalUsd == this.totalUsd &&
+          other.exchangeRateUsed == this.exchangeRateUsed &&
+          other.refundMethod == this.refundMethod &&
+          other.cashUsd == this.cashUsd &&
+          other.cashLbp == this.cashLbp &&
+          other.reason == this.reason &&
+          other.returnPeriodOverridden == this.returnPeriodOverridden &&
+          other.createdBy == this.createdBy &&
+          other.createdAt == this.createdAt);
+}
+
+class LocalSaleRefundsCompanion extends UpdateCompanion<LocalSaleRefund> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String> saleId;
+  final Value<String?> inventoryId;
+  final Value<double> totalUsd;
+  final Value<double> exchangeRateUsed;
+  final Value<String> refundMethod;
+  final Value<double> cashUsd;
+  final Value<double> cashLbp;
+  final Value<String?> reason;
+  final Value<bool> returnPeriodOverridden;
+  final Value<String?> createdBy;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const LocalSaleRefundsCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.saleId = const Value.absent(),
+    this.inventoryId = const Value.absent(),
+    this.totalUsd = const Value.absent(),
+    this.exchangeRateUsed = const Value.absent(),
+    this.refundMethod = const Value.absent(),
+    this.cashUsd = const Value.absent(),
+    this.cashLbp = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.returnPeriodOverridden = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSaleRefundsCompanion.insert({
+    required String id,
+    required String businessId,
+    required String saleId,
+    this.inventoryId = const Value.absent(),
+    required double totalUsd,
+    required double exchangeRateUsed,
+    required String refundMethod,
+    this.cashUsd = const Value.absent(),
+    this.cashLbp = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.returnPeriodOverridden = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       businessId = Value(businessId),
+       saleId = Value(saleId),
+       totalUsd = Value(totalUsd),
+       exchangeRateUsed = Value(exchangeRateUsed),
+       refundMethod = Value(refundMethod),
+       createdAt = Value(createdAt);
+  static Insertable<LocalSaleRefund> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? saleId,
+    Expression<String>? inventoryId,
+    Expression<double>? totalUsd,
+    Expression<double>? exchangeRateUsed,
+    Expression<String>? refundMethod,
+    Expression<double>? cashUsd,
+    Expression<double>? cashLbp,
+    Expression<String>? reason,
+    Expression<bool>? returnPeriodOverridden,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (saleId != null) 'sale_id': saleId,
+      if (inventoryId != null) 'inventory_id': inventoryId,
+      if (totalUsd != null) 'total_usd': totalUsd,
+      if (exchangeRateUsed != null) 'exchange_rate_used': exchangeRateUsed,
+      if (refundMethod != null) 'refund_method': refundMethod,
+      if (cashUsd != null) 'cash_usd': cashUsd,
+      if (cashLbp != null) 'cash_lbp': cashLbp,
+      if (reason != null) 'reason': reason,
+      if (returnPeriodOverridden != null)
+        'return_period_overridden': returnPeriodOverridden,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSaleRefundsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? businessId,
+    Value<String>? saleId,
+    Value<String?>? inventoryId,
+    Value<double>? totalUsd,
+    Value<double>? exchangeRateUsed,
+    Value<String>? refundMethod,
+    Value<double>? cashUsd,
+    Value<double>? cashLbp,
+    Value<String?>? reason,
+    Value<bool>? returnPeriodOverridden,
+    Value<String?>? createdBy,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return LocalSaleRefundsCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      saleId: saleId ?? this.saleId,
+      inventoryId: inventoryId ?? this.inventoryId,
+      totalUsd: totalUsd ?? this.totalUsd,
+      exchangeRateUsed: exchangeRateUsed ?? this.exchangeRateUsed,
+      refundMethod: refundMethod ?? this.refundMethod,
+      cashUsd: cashUsd ?? this.cashUsd,
+      cashLbp: cashLbp ?? this.cashLbp,
+      reason: reason ?? this.reason,
+      returnPeriodOverridden:
+          returnPeriodOverridden ?? this.returnPeriodOverridden,
+      createdBy: createdBy ?? this.createdBy,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (saleId.present) {
+      map['sale_id'] = Variable<String>(saleId.value);
+    }
+    if (inventoryId.present) {
+      map['inventory_id'] = Variable<String>(inventoryId.value);
+    }
+    if (totalUsd.present) {
+      map['total_usd'] = Variable<double>(totalUsd.value);
+    }
+    if (exchangeRateUsed.present) {
+      map['exchange_rate_used'] = Variable<double>(exchangeRateUsed.value);
+    }
+    if (refundMethod.present) {
+      map['refund_method'] = Variable<String>(refundMethod.value);
+    }
+    if (cashUsd.present) {
+      map['cash_usd'] = Variable<double>(cashUsd.value);
+    }
+    if (cashLbp.present) {
+      map['cash_lbp'] = Variable<double>(cashLbp.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (returnPeriodOverridden.present) {
+      map['return_period_overridden'] = Variable<bool>(
+        returnPeriodOverridden.value,
+      );
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSaleRefundsCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('saleId: $saleId, ')
+          ..write('inventoryId: $inventoryId, ')
+          ..write('totalUsd: $totalUsd, ')
+          ..write('exchangeRateUsed: $exchangeRateUsed, ')
+          ..write('refundMethod: $refundMethod, ')
+          ..write('cashUsd: $cashUsd, ')
+          ..write('cashLbp: $cashLbp, ')
+          ..write('reason: $reason, ')
+          ..write('returnPeriodOverridden: $returnPeriodOverridden, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalSaleRefundItemsTable extends LocalSaleRefundItems
+    with TableInfo<$LocalSaleRefundItemsTable, LocalSaleRefundItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSaleRefundItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refundIdMeta = const VerificationMeta(
+    'refundId',
+  );
+  @override
+  late final GeneratedColumn<String> refundId = GeneratedColumn<String>(
+    'refund_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _saleItemIdMeta = const VerificationMeta(
+    'saleItemId',
+  );
+  @override
+  late final GeneratedColumn<String> saleItemId = GeneratedColumn<String>(
+    'sale_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _productNameSnapshotMeta =
+      const VerificationMeta('productNameSnapshot');
+  @override
+  late final GeneratedColumn<String> productNameSnapshot =
+      GeneratedColumn<String>(
+        'product_name_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<int> quantity = GeneratedColumn<int>(
+    'quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitPriceUsdMeta = const VerificationMeta(
+    'unitPriceUsd',
+  );
+  @override
+  late final GeneratedColumn<double> unitPriceUsd = GeneratedColumn<double>(
+    'unit_price_usd',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subtotalUsdMeta = const VerificationMeta(
+    'subtotalUsd',
+  );
+  @override
+  late final GeneratedColumn<double> subtotalUsd = GeneratedColumn<double>(
+    'subtotal_usd',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _costPriceUsdSnapshotMeta =
+      const VerificationMeta('costPriceUsdSnapshot');
+  @override
+  late final GeneratedColumn<double> costPriceUsdSnapshot =
+      GeneratedColumn<double>(
+        'cost_price_usd_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _restockedMeta = const VerificationMeta(
+    'restocked',
+  );
+  @override
+  late final GeneratedColumn<bool> restocked = GeneratedColumn<bool>(
+    'restocked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("restocked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    refundId,
+    saleItemId,
+    productId,
+    productNameSnapshot,
+    quantity,
+    unitPriceUsd,
+    subtotalUsd,
+    costPriceUsdSnapshot,
+    restocked,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_sale_refund_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalSaleRefundItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('refund_id')) {
+      context.handle(
+        _refundIdMeta,
+        refundId.isAcceptableOrUnknown(data['refund_id']!, _refundIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refundIdMeta);
+    }
+    if (data.containsKey('sale_item_id')) {
+      context.handle(
+        _saleItemIdMeta,
+        saleItemId.isAcceptableOrUnknown(
+          data['sale_item_id']!,
+          _saleItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_saleItemIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    }
+    if (data.containsKey('product_name_snapshot')) {
+      context.handle(
+        _productNameSnapshotMeta,
+        productNameSnapshot.isAcceptableOrUnknown(
+          data['product_name_snapshot']!,
+          _productNameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_productNameSnapshotMeta);
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityMeta);
+    }
+    if (data.containsKey('unit_price_usd')) {
+      context.handle(
+        _unitPriceUsdMeta,
+        unitPriceUsd.isAcceptableOrUnknown(
+          data['unit_price_usd']!,
+          _unitPriceUsdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitPriceUsdMeta);
+    }
+    if (data.containsKey('subtotal_usd')) {
+      context.handle(
+        _subtotalUsdMeta,
+        subtotalUsd.isAcceptableOrUnknown(
+          data['subtotal_usd']!,
+          _subtotalUsdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_subtotalUsdMeta);
+    }
+    if (data.containsKey('cost_price_usd_snapshot')) {
+      context.handle(
+        _costPriceUsdSnapshotMeta,
+        costPriceUsdSnapshot.isAcceptableOrUnknown(
+          data['cost_price_usd_snapshot']!,
+          _costPriceUsdSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('restocked')) {
+      context.handle(
+        _restockedMeta,
+        restocked.isAcceptableOrUnknown(data['restocked']!, _restockedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalSaleRefundItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSaleRefundItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      refundId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}refund_id'],
+      )!,
+      saleItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sale_item_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      ),
+      productNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_name_snapshot'],
+      )!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity'],
+      )!,
+      unitPriceUsd: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}unit_price_usd'],
+      )!,
+      subtotalUsd: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}subtotal_usd'],
+      )!,
+      costPriceUsdSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cost_price_usd_snapshot'],
+      ),
+      restocked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}restocked'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalSaleRefundItemsTable createAlias(String alias) {
+    return $LocalSaleRefundItemsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalSaleRefundItem extends DataClass
+    implements Insertable<LocalSaleRefundItem> {
+  final String id;
+  final String refundId;
+  final String saleItemId;
+  final String? productId;
+  final String productNameSnapshot;
+  final int quantity;
+  final double unitPriceUsd;
+  final double subtotalUsd;
+  final double? costPriceUsdSnapshot;
+  final bool restocked;
+  const LocalSaleRefundItem({
+    required this.id,
+    required this.refundId,
+    required this.saleItemId,
+    this.productId,
+    required this.productNameSnapshot,
+    required this.quantity,
+    required this.unitPriceUsd,
+    required this.subtotalUsd,
+    this.costPriceUsdSnapshot,
+    required this.restocked,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['refund_id'] = Variable<String>(refundId);
+    map['sale_item_id'] = Variable<String>(saleItemId);
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<String>(productId);
+    }
+    map['product_name_snapshot'] = Variable<String>(productNameSnapshot);
+    map['quantity'] = Variable<int>(quantity);
+    map['unit_price_usd'] = Variable<double>(unitPriceUsd);
+    map['subtotal_usd'] = Variable<double>(subtotalUsd);
+    if (!nullToAbsent || costPriceUsdSnapshot != null) {
+      map['cost_price_usd_snapshot'] = Variable<double>(costPriceUsdSnapshot);
+    }
+    map['restocked'] = Variable<bool>(restocked);
+    return map;
+  }
+
+  LocalSaleRefundItemsCompanion toCompanion(bool nullToAbsent) {
+    return LocalSaleRefundItemsCompanion(
+      id: Value(id),
+      refundId: Value(refundId),
+      saleItemId: Value(saleItemId),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
+      productNameSnapshot: Value(productNameSnapshot),
+      quantity: Value(quantity),
+      unitPriceUsd: Value(unitPriceUsd),
+      subtotalUsd: Value(subtotalUsd),
+      costPriceUsdSnapshot: costPriceUsdSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(costPriceUsdSnapshot),
+      restocked: Value(restocked),
+    );
+  }
+
+  factory LocalSaleRefundItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSaleRefundItem(
+      id: serializer.fromJson<String>(json['id']),
+      refundId: serializer.fromJson<String>(json['refundId']),
+      saleItemId: serializer.fromJson<String>(json['saleItemId']),
+      productId: serializer.fromJson<String?>(json['productId']),
+      productNameSnapshot: serializer.fromJson<String>(
+        json['productNameSnapshot'],
+      ),
+      quantity: serializer.fromJson<int>(json['quantity']),
+      unitPriceUsd: serializer.fromJson<double>(json['unitPriceUsd']),
+      subtotalUsd: serializer.fromJson<double>(json['subtotalUsd']),
+      costPriceUsdSnapshot: serializer.fromJson<double?>(
+        json['costPriceUsdSnapshot'],
+      ),
+      restocked: serializer.fromJson<bool>(json['restocked']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'refundId': serializer.toJson<String>(refundId),
+      'saleItemId': serializer.toJson<String>(saleItemId),
+      'productId': serializer.toJson<String?>(productId),
+      'productNameSnapshot': serializer.toJson<String>(productNameSnapshot),
+      'quantity': serializer.toJson<int>(quantity),
+      'unitPriceUsd': serializer.toJson<double>(unitPriceUsd),
+      'subtotalUsd': serializer.toJson<double>(subtotalUsd),
+      'costPriceUsdSnapshot': serializer.toJson<double?>(costPriceUsdSnapshot),
+      'restocked': serializer.toJson<bool>(restocked),
+    };
+  }
+
+  LocalSaleRefundItem copyWith({
+    String? id,
+    String? refundId,
+    String? saleItemId,
+    Value<String?> productId = const Value.absent(),
+    String? productNameSnapshot,
+    int? quantity,
+    double? unitPriceUsd,
+    double? subtotalUsd,
+    Value<double?> costPriceUsdSnapshot = const Value.absent(),
+    bool? restocked,
+  }) => LocalSaleRefundItem(
+    id: id ?? this.id,
+    refundId: refundId ?? this.refundId,
+    saleItemId: saleItemId ?? this.saleItemId,
+    productId: productId.present ? productId.value : this.productId,
+    productNameSnapshot: productNameSnapshot ?? this.productNameSnapshot,
+    quantity: quantity ?? this.quantity,
+    unitPriceUsd: unitPriceUsd ?? this.unitPriceUsd,
+    subtotalUsd: subtotalUsd ?? this.subtotalUsd,
+    costPriceUsdSnapshot: costPriceUsdSnapshot.present
+        ? costPriceUsdSnapshot.value
+        : this.costPriceUsdSnapshot,
+    restocked: restocked ?? this.restocked,
+  );
+  LocalSaleRefundItem copyWithCompanion(LocalSaleRefundItemsCompanion data) {
+    return LocalSaleRefundItem(
+      id: data.id.present ? data.id.value : this.id,
+      refundId: data.refundId.present ? data.refundId.value : this.refundId,
+      saleItemId: data.saleItemId.present
+          ? data.saleItemId.value
+          : this.saleItemId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      productNameSnapshot: data.productNameSnapshot.present
+          ? data.productNameSnapshot.value
+          : this.productNameSnapshot,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      unitPriceUsd: data.unitPriceUsd.present
+          ? data.unitPriceUsd.value
+          : this.unitPriceUsd,
+      subtotalUsd: data.subtotalUsd.present
+          ? data.subtotalUsd.value
+          : this.subtotalUsd,
+      costPriceUsdSnapshot: data.costPriceUsdSnapshot.present
+          ? data.costPriceUsdSnapshot.value
+          : this.costPriceUsdSnapshot,
+      restocked: data.restocked.present ? data.restocked.value : this.restocked,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSaleRefundItem(')
+          ..write('id: $id, ')
+          ..write('refundId: $refundId, ')
+          ..write('saleItemId: $saleItemId, ')
+          ..write('productId: $productId, ')
+          ..write('productNameSnapshot: $productNameSnapshot, ')
+          ..write('quantity: $quantity, ')
+          ..write('unitPriceUsd: $unitPriceUsd, ')
+          ..write('subtotalUsd: $subtotalUsd, ')
+          ..write('costPriceUsdSnapshot: $costPriceUsdSnapshot, ')
+          ..write('restocked: $restocked')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    refundId,
+    saleItemId,
+    productId,
+    productNameSnapshot,
+    quantity,
+    unitPriceUsd,
+    subtotalUsd,
+    costPriceUsdSnapshot,
+    restocked,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSaleRefundItem &&
+          other.id == this.id &&
+          other.refundId == this.refundId &&
+          other.saleItemId == this.saleItemId &&
+          other.productId == this.productId &&
+          other.productNameSnapshot == this.productNameSnapshot &&
+          other.quantity == this.quantity &&
+          other.unitPriceUsd == this.unitPriceUsd &&
+          other.subtotalUsd == this.subtotalUsd &&
+          other.costPriceUsdSnapshot == this.costPriceUsdSnapshot &&
+          other.restocked == this.restocked);
+}
+
+class LocalSaleRefundItemsCompanion
+    extends UpdateCompanion<LocalSaleRefundItem> {
+  final Value<String> id;
+  final Value<String> refundId;
+  final Value<String> saleItemId;
+  final Value<String?> productId;
+  final Value<String> productNameSnapshot;
+  final Value<int> quantity;
+  final Value<double> unitPriceUsd;
+  final Value<double> subtotalUsd;
+  final Value<double?> costPriceUsdSnapshot;
+  final Value<bool> restocked;
+  final Value<int> rowid;
+  const LocalSaleRefundItemsCompanion({
+    this.id = const Value.absent(),
+    this.refundId = const Value.absent(),
+    this.saleItemId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.productNameSnapshot = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.unitPriceUsd = const Value.absent(),
+    this.subtotalUsd = const Value.absent(),
+    this.costPriceUsdSnapshot = const Value.absent(),
+    this.restocked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSaleRefundItemsCompanion.insert({
+    required String id,
+    required String refundId,
+    required String saleItemId,
+    this.productId = const Value.absent(),
+    required String productNameSnapshot,
+    required int quantity,
+    required double unitPriceUsd,
+    required double subtotalUsd,
+    this.costPriceUsdSnapshot = const Value.absent(),
+    this.restocked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       refundId = Value(refundId),
+       saleItemId = Value(saleItemId),
+       productNameSnapshot = Value(productNameSnapshot),
+       quantity = Value(quantity),
+       unitPriceUsd = Value(unitPriceUsd),
+       subtotalUsd = Value(subtotalUsd);
+  static Insertable<LocalSaleRefundItem> custom({
+    Expression<String>? id,
+    Expression<String>? refundId,
+    Expression<String>? saleItemId,
+    Expression<String>? productId,
+    Expression<String>? productNameSnapshot,
+    Expression<int>? quantity,
+    Expression<double>? unitPriceUsd,
+    Expression<double>? subtotalUsd,
+    Expression<double>? costPriceUsdSnapshot,
+    Expression<bool>? restocked,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (refundId != null) 'refund_id': refundId,
+      if (saleItemId != null) 'sale_item_id': saleItemId,
+      if (productId != null) 'product_id': productId,
+      if (productNameSnapshot != null)
+        'product_name_snapshot': productNameSnapshot,
+      if (quantity != null) 'quantity': quantity,
+      if (unitPriceUsd != null) 'unit_price_usd': unitPriceUsd,
+      if (subtotalUsd != null) 'subtotal_usd': subtotalUsd,
+      if (costPriceUsdSnapshot != null)
+        'cost_price_usd_snapshot': costPriceUsdSnapshot,
+      if (restocked != null) 'restocked': restocked,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSaleRefundItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? refundId,
+    Value<String>? saleItemId,
+    Value<String?>? productId,
+    Value<String>? productNameSnapshot,
+    Value<int>? quantity,
+    Value<double>? unitPriceUsd,
+    Value<double>? subtotalUsd,
+    Value<double?>? costPriceUsdSnapshot,
+    Value<bool>? restocked,
+    Value<int>? rowid,
+  }) {
+    return LocalSaleRefundItemsCompanion(
+      id: id ?? this.id,
+      refundId: refundId ?? this.refundId,
+      saleItemId: saleItemId ?? this.saleItemId,
+      productId: productId ?? this.productId,
+      productNameSnapshot: productNameSnapshot ?? this.productNameSnapshot,
+      quantity: quantity ?? this.quantity,
+      unitPriceUsd: unitPriceUsd ?? this.unitPriceUsd,
+      subtotalUsd: subtotalUsd ?? this.subtotalUsd,
+      costPriceUsdSnapshot: costPriceUsdSnapshot ?? this.costPriceUsdSnapshot,
+      restocked: restocked ?? this.restocked,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (refundId.present) {
+      map['refund_id'] = Variable<String>(refundId.value);
+    }
+    if (saleItemId.present) {
+      map['sale_item_id'] = Variable<String>(saleItemId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (productNameSnapshot.present) {
+      map['product_name_snapshot'] = Variable<String>(
+        productNameSnapshot.value,
+      );
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<int>(quantity.value);
+    }
+    if (unitPriceUsd.present) {
+      map['unit_price_usd'] = Variable<double>(unitPriceUsd.value);
+    }
+    if (subtotalUsd.present) {
+      map['subtotal_usd'] = Variable<double>(subtotalUsd.value);
+    }
+    if (costPriceUsdSnapshot.present) {
+      map['cost_price_usd_snapshot'] = Variable<double>(
+        costPriceUsdSnapshot.value,
+      );
+    }
+    if (restocked.present) {
+      map['restocked'] = Variable<bool>(restocked.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSaleRefundItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('refundId: $refundId, ')
+          ..write('saleItemId: $saleItemId, ')
+          ..write('productId: $productId, ')
+          ..write('productNameSnapshot: $productNameSnapshot, ')
+          ..write('quantity: $quantity, ')
+          ..write('unitPriceUsd: $unitPriceUsd, ')
+          ..write('subtotalUsd: $subtotalUsd, ')
+          ..write('costPriceUsdSnapshot: $costPriceUsdSnapshot, ')
+          ..write('restocked: $restocked, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5056,6 +6534,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalCustomersTable localCustomers = $LocalCustomersTable(this);
   late final $LocalSalesTable localSales = $LocalSalesTable(this);
   late final $LocalSaleItemsTable localSaleItems = $LocalSaleItemsTable(this);
+  late final $LocalSaleRefundsTable localSaleRefunds = $LocalSaleRefundsTable(
+    this,
+  );
+  late final $LocalSaleRefundItemsTable localSaleRefundItems =
+      $LocalSaleRefundItemsTable(this);
   late final $LocalInventoriesTable localInventories = $LocalInventoriesTable(
     this,
   );
@@ -5081,6 +6564,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localCustomers,
     localSales,
     localSaleItems,
+    localSaleRefunds,
+    localSaleRefundItems,
     localInventories,
     localInventoryStock,
     localInventoryAccess,
@@ -5104,6 +6589,7 @@ typedef $$LocalProductsTableCreateCompanionBuilder =
       Value<int> lowStockThreshold,
       Value<DateTime?> updatedAt,
       Value<DateTime?> lastSyncedAt,
+      Value<int?> returnDays,
       Value<int> rowid,
     });
 typedef $$LocalProductsTableUpdateCompanionBuilder =
@@ -5119,6 +6605,7 @@ typedef $$LocalProductsTableUpdateCompanionBuilder =
       Value<int> lowStockThreshold,
       Value<DateTime?> updatedAt,
       Value<DateTime?> lastSyncedAt,
+      Value<int?> returnDays,
       Value<int> rowid,
     });
 
@@ -5183,6 +6670,11 @@ class $$LocalProductsTableFilterComposer
 
   ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
     column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get returnDays => $composableBuilder(
+    column: $table.returnDays,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5250,6 +6742,11 @@ class $$LocalProductsTableOrderingComposer
     column: $table.lastSyncedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get returnDays => $composableBuilder(
+    column: $table.returnDays,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalProductsTableAnnotationComposer
@@ -5303,6 +6800,11 @@ class $$LocalProductsTableAnnotationComposer
     column: $table.lastSyncedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get returnDays => $composableBuilder(
+    column: $table.returnDays,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalProductsTableTableManager
@@ -5347,6 +6849,7 @@ class $$LocalProductsTableTableManager
                 Value<int> lowStockThreshold = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<int?> returnDays = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalProductsCompanion(
                 id: id,
@@ -5360,6 +6863,7 @@ class $$LocalProductsTableTableManager
                 lowStockThreshold: lowStockThreshold,
                 updatedAt: updatedAt,
                 lastSyncedAt: lastSyncedAt,
+                returnDays: returnDays,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5375,6 +6879,7 @@ class $$LocalProductsTableTableManager
                 Value<int> lowStockThreshold = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<int?> returnDays = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalProductsCompanion.insert(
                 id: id,
@@ -5388,6 +6893,7 @@ class $$LocalProductsTableTableManager
                 lowStockThreshold: lowStockThreshold,
                 updatedAt: updatedAt,
                 lastSyncedAt: lastSyncedAt,
+                returnDays: returnDays,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6243,6 +7749,715 @@ typedef $$LocalSaleItemsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $LocalSaleItemsTable, LocalSaleItem>,
       ),
       LocalSaleItem,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalSaleRefundsTableCreateCompanionBuilder =
+    LocalSaleRefundsCompanion Function({
+      required String id,
+      required String businessId,
+      required String saleId,
+      Value<String?> inventoryId,
+      required double totalUsd,
+      required double exchangeRateUsed,
+      required String refundMethod,
+      Value<double> cashUsd,
+      Value<double> cashLbp,
+      Value<String?> reason,
+      Value<bool> returnPeriodOverridden,
+      Value<String?> createdBy,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$LocalSaleRefundsTableUpdateCompanionBuilder =
+    LocalSaleRefundsCompanion Function({
+      Value<String> id,
+      Value<String> businessId,
+      Value<String> saleId,
+      Value<String?> inventoryId,
+      Value<double> totalUsd,
+      Value<double> exchangeRateUsed,
+      Value<String> refundMethod,
+      Value<double> cashUsd,
+      Value<double> cashLbp,
+      Value<String?> reason,
+      Value<bool> returnPeriodOverridden,
+      Value<String?> createdBy,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$LocalSaleRefundsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalSaleRefundsTable> {
+  $$LocalSaleRefundsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessId => $composableBuilder(
+    column: $table.businessId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get saleId => $composableBuilder(
+    column: $table.saleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inventoryId => $composableBuilder(
+    column: $table.inventoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalUsd => $composableBuilder(
+    column: $table.totalUsd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get exchangeRateUsed => $composableBuilder(
+    column: $table.exchangeRateUsed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refundMethod => $composableBuilder(
+    column: $table.refundMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cashUsd => $composableBuilder(
+    column: $table.cashUsd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cashLbp => $composableBuilder(
+    column: $table.cashLbp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get returnPeriodOverridden => $composableBuilder(
+    column: $table.returnPeriodOverridden,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalSaleRefundsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalSaleRefundsTable> {
+  $$LocalSaleRefundsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessId => $composableBuilder(
+    column: $table.businessId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get saleId => $composableBuilder(
+    column: $table.saleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inventoryId => $composableBuilder(
+    column: $table.inventoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalUsd => $composableBuilder(
+    column: $table.totalUsd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get exchangeRateUsed => $composableBuilder(
+    column: $table.exchangeRateUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refundMethod => $composableBuilder(
+    column: $table.refundMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cashUsd => $composableBuilder(
+    column: $table.cashUsd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cashLbp => $composableBuilder(
+    column: $table.cashLbp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get returnPeriodOverridden => $composableBuilder(
+    column: $table.returnPeriodOverridden,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalSaleRefundsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalSaleRefundsTable> {
+  $$LocalSaleRefundsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get businessId => $composableBuilder(
+    column: $table.businessId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get saleId =>
+      $composableBuilder(column: $table.saleId, builder: (column) => column);
+
+  GeneratedColumn<String> get inventoryId => $composableBuilder(
+    column: $table.inventoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get totalUsd =>
+      $composableBuilder(column: $table.totalUsd, builder: (column) => column);
+
+  GeneratedColumn<double> get exchangeRateUsed => $composableBuilder(
+    column: $table.exchangeRateUsed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get refundMethod => $composableBuilder(
+    column: $table.refundMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get cashUsd =>
+      $composableBuilder(column: $table.cashUsd, builder: (column) => column);
+
+  GeneratedColumn<double> get cashLbp =>
+      $composableBuilder(column: $table.cashLbp, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<bool> get returnPeriodOverridden => $composableBuilder(
+    column: $table.returnPeriodOverridden,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$LocalSaleRefundsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalSaleRefundsTable,
+          LocalSaleRefund,
+          $$LocalSaleRefundsTableFilterComposer,
+          $$LocalSaleRefundsTableOrderingComposer,
+          $$LocalSaleRefundsTableAnnotationComposer,
+          $$LocalSaleRefundsTableCreateCompanionBuilder,
+          $$LocalSaleRefundsTableUpdateCompanionBuilder,
+          (
+            LocalSaleRefund,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalSaleRefundsTable,
+              LocalSaleRefund
+            >,
+          ),
+          LocalSaleRefund,
+          PrefetchHooks Function()
+        > {
+  $$LocalSaleRefundsTableTableManager(
+    _$AppDatabase db,
+    $LocalSaleRefundsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSaleRefundsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSaleRefundsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalSaleRefundsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> businessId = const Value.absent(),
+                Value<String> saleId = const Value.absent(),
+                Value<String?> inventoryId = const Value.absent(),
+                Value<double> totalUsd = const Value.absent(),
+                Value<double> exchangeRateUsed = const Value.absent(),
+                Value<String> refundMethod = const Value.absent(),
+                Value<double> cashUsd = const Value.absent(),
+                Value<double> cashLbp = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<bool> returnPeriodOverridden = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSaleRefundsCompanion(
+                id: id,
+                businessId: businessId,
+                saleId: saleId,
+                inventoryId: inventoryId,
+                totalUsd: totalUsd,
+                exchangeRateUsed: exchangeRateUsed,
+                refundMethod: refundMethod,
+                cashUsd: cashUsd,
+                cashLbp: cashLbp,
+                reason: reason,
+                returnPeriodOverridden: returnPeriodOverridden,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String businessId,
+                required String saleId,
+                Value<String?> inventoryId = const Value.absent(),
+                required double totalUsd,
+                required double exchangeRateUsed,
+                required String refundMethod,
+                Value<double> cashUsd = const Value.absent(),
+                Value<double> cashLbp = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<bool> returnPeriodOverridden = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSaleRefundsCompanion.insert(
+                id: id,
+                businessId: businessId,
+                saleId: saleId,
+                inventoryId: inventoryId,
+                totalUsd: totalUsd,
+                exchangeRateUsed: exchangeRateUsed,
+                refundMethod: refundMethod,
+                cashUsd: cashUsd,
+                cashLbp: cashLbp,
+                reason: reason,
+                returnPeriodOverridden: returnPeriodOverridden,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalSaleRefundsTable, LocalSaleRefund>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalSaleRefundsTable,
+                    LocalSaleRefund
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalSaleRefundsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalSaleRefundsTable,
+      LocalSaleRefund,
+      $$LocalSaleRefundsTableFilterComposer,
+      $$LocalSaleRefundsTableOrderingComposer,
+      $$LocalSaleRefundsTableAnnotationComposer,
+      $$LocalSaleRefundsTableCreateCompanionBuilder,
+      $$LocalSaleRefundsTableUpdateCompanionBuilder,
+      (
+        LocalSaleRefund,
+        BaseReferences<_$AppDatabase, $LocalSaleRefundsTable, LocalSaleRefund>,
+      ),
+      LocalSaleRefund,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalSaleRefundItemsTableCreateCompanionBuilder =
+    LocalSaleRefundItemsCompanion Function({
+      required String id,
+      required String refundId,
+      required String saleItemId,
+      Value<String?> productId,
+      required String productNameSnapshot,
+      required int quantity,
+      required double unitPriceUsd,
+      required double subtotalUsd,
+      Value<double?> costPriceUsdSnapshot,
+      Value<bool> restocked,
+      Value<int> rowid,
+    });
+typedef $$LocalSaleRefundItemsTableUpdateCompanionBuilder =
+    LocalSaleRefundItemsCompanion Function({
+      Value<String> id,
+      Value<String> refundId,
+      Value<String> saleItemId,
+      Value<String?> productId,
+      Value<String> productNameSnapshot,
+      Value<int> quantity,
+      Value<double> unitPriceUsd,
+      Value<double> subtotalUsd,
+      Value<double?> costPriceUsdSnapshot,
+      Value<bool> restocked,
+      Value<int> rowid,
+    });
+
+class $$LocalSaleRefundItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalSaleRefundItemsTable> {
+  $$LocalSaleRefundItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refundId => $composableBuilder(
+    column: $table.refundId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get saleItemId => $composableBuilder(
+    column: $table.saleItemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productNameSnapshot => $composableBuilder(
+    column: $table.productNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get unitPriceUsd => $composableBuilder(
+    column: $table.unitPriceUsd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get subtotalUsd => $composableBuilder(
+    column: $table.subtotalUsd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get costPriceUsdSnapshot => $composableBuilder(
+    column: $table.costPriceUsdSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get restocked => $composableBuilder(
+    column: $table.restocked,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalSaleRefundItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalSaleRefundItemsTable> {
+  $$LocalSaleRefundItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refundId => $composableBuilder(
+    column: $table.refundId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get saleItemId => $composableBuilder(
+    column: $table.saleItemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productNameSnapshot => $composableBuilder(
+    column: $table.productNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get unitPriceUsd => $composableBuilder(
+    column: $table.unitPriceUsd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get subtotalUsd => $composableBuilder(
+    column: $table.subtotalUsd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get costPriceUsdSnapshot => $composableBuilder(
+    column: $table.costPriceUsdSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get restocked => $composableBuilder(
+    column: $table.restocked,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalSaleRefundItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalSaleRefundItemsTable> {
+  $$LocalSaleRefundItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get refundId =>
+      $composableBuilder(column: $table.refundId, builder: (column) => column);
+
+  GeneratedColumn<String> get saleItemId => $composableBuilder(
+    column: $table.saleItemId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get productNameSnapshot => $composableBuilder(
+    column: $table.productNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<double> get unitPriceUsd => $composableBuilder(
+    column: $table.unitPriceUsd,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get subtotalUsd => $composableBuilder(
+    column: $table.subtotalUsd,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get costPriceUsdSnapshot => $composableBuilder(
+    column: $table.costPriceUsdSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get restocked =>
+      $composableBuilder(column: $table.restocked, builder: (column) => column);
+}
+
+class $$LocalSaleRefundItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalSaleRefundItemsTable,
+          LocalSaleRefundItem,
+          $$LocalSaleRefundItemsTableFilterComposer,
+          $$LocalSaleRefundItemsTableOrderingComposer,
+          $$LocalSaleRefundItemsTableAnnotationComposer,
+          $$LocalSaleRefundItemsTableCreateCompanionBuilder,
+          $$LocalSaleRefundItemsTableUpdateCompanionBuilder,
+          (
+            LocalSaleRefundItem,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalSaleRefundItemsTable,
+              LocalSaleRefundItem
+            >,
+          ),
+          LocalSaleRefundItem,
+          PrefetchHooks Function()
+        > {
+  $$LocalSaleRefundItemsTableTableManager(
+    _$AppDatabase db,
+    $LocalSaleRefundItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSaleRefundItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSaleRefundItemsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$LocalSaleRefundItemsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> refundId = const Value.absent(),
+                Value<String> saleItemId = const Value.absent(),
+                Value<String?> productId = const Value.absent(),
+                Value<String> productNameSnapshot = const Value.absent(),
+                Value<int> quantity = const Value.absent(),
+                Value<double> unitPriceUsd = const Value.absent(),
+                Value<double> subtotalUsd = const Value.absent(),
+                Value<double?> costPriceUsdSnapshot = const Value.absent(),
+                Value<bool> restocked = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSaleRefundItemsCompanion(
+                id: id,
+                refundId: refundId,
+                saleItemId: saleItemId,
+                productId: productId,
+                productNameSnapshot: productNameSnapshot,
+                quantity: quantity,
+                unitPriceUsd: unitPriceUsd,
+                subtotalUsd: subtotalUsd,
+                costPriceUsdSnapshot: costPriceUsdSnapshot,
+                restocked: restocked,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String refundId,
+                required String saleItemId,
+                Value<String?> productId = const Value.absent(),
+                required String productNameSnapshot,
+                required int quantity,
+                required double unitPriceUsd,
+                required double subtotalUsd,
+                Value<double?> costPriceUsdSnapshot = const Value.absent(),
+                Value<bool> restocked = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSaleRefundItemsCompanion.insert(
+                id: id,
+                refundId: refundId,
+                saleItemId: saleItemId,
+                productId: productId,
+                productNameSnapshot: productNameSnapshot,
+                quantity: quantity,
+                unitPriceUsd: unitPriceUsd,
+                subtotalUsd: subtotalUsd,
+                costPriceUsdSnapshot: costPriceUsdSnapshot,
+                restocked: restocked,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalSaleRefundItemsTable, LocalSaleRefundItem>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalSaleRefundItemsTable,
+                    LocalSaleRefundItem
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalSaleRefundItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalSaleRefundItemsTable,
+      LocalSaleRefundItem,
+      $$LocalSaleRefundItemsTableFilterComposer,
+      $$LocalSaleRefundItemsTableOrderingComposer,
+      $$LocalSaleRefundItemsTableAnnotationComposer,
+      $$LocalSaleRefundItemsTableCreateCompanionBuilder,
+      $$LocalSaleRefundItemsTableUpdateCompanionBuilder,
+      (
+        LocalSaleRefundItem,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalSaleRefundItemsTable,
+          LocalSaleRefundItem
+        >,
+      ),
+      LocalSaleRefundItem,
       PrefetchHooks Function()
     >;
 typedef $$LocalInventoriesTableCreateCompanionBuilder =
@@ -7912,6 +10127,10 @@ class $AppDatabaseManager {
       $$LocalSalesTableTableManager(_db, _db.localSales);
   $$LocalSaleItemsTableTableManager get localSaleItems =>
       $$LocalSaleItemsTableTableManager(_db, _db.localSaleItems);
+  $$LocalSaleRefundsTableTableManager get localSaleRefunds =>
+      $$LocalSaleRefundsTableTableManager(_db, _db.localSaleRefunds);
+  $$LocalSaleRefundItemsTableTableManager get localSaleRefundItems =>
+      $$LocalSaleRefundItemsTableTableManager(_db, _db.localSaleRefundItems);
   $$LocalInventoriesTableTableManager get localInventories =>
       $$LocalInventoriesTableTableManager(_db, _db.localInventories);
   $$LocalInventoryStockTableTableManager get localInventoryStock =>

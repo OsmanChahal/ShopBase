@@ -29,6 +29,8 @@ Future<void> _pumpDashboard(
     productName: 'Extra Large Premium Organic Product With A Long Name',
     totalQuantity: 12345,
   ),
+  TodaySnapshot today = const TodaySnapshot(totalUsd: 123456.78, count: 1234),
+  RangeSnapshot? range,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -36,9 +38,16 @@ Future<void> _pumpDashboard(
         currentBusinessProvider.overrideWithValue(_business),
         hasPermissionProvider.overrideWith((ref, key) => true),
         isOnlineProvider.overrideWith((ref) => online),
-        todaySnapshotProvider.overrideWith(
-          (ref) async => const TodaySnapshot(totalUsd: 123456.78, count: 1234),
-        ),
+        todaySnapshotProvider.overrideWith((ref) async => today),
+        if (range != null) ...[
+          selectedDateRangeProvider.overrideWith(
+            (ref) => DateTimeRange(
+              start: DateTime(2026, 12, 1),
+              end: DateTime(2026, 12, 9),
+            ),
+          ),
+          rangeSnapshotProvider.overrideWith((ref) async => range),
+        ],
         monthRevenueProvider.overrideWith((ref) async => 12345.67),
         recurringExpensesProvider.overrideWith((ref) async => 98765.43),
         oneOffExpensesProvider.overrideWith((ref) async => 54321.09),
@@ -70,6 +79,55 @@ void main() {
 
   testWidgets('offline never overflows (matrix)', (tester) async {
     await expectNoOverflow(tester, () => _pumpDashboard(tester, online: false));
+  });
+
+  testWidgets('refunds line and Refunds row never overflow (matrix)', (
+    tester,
+  ) async {
+    const today = TodaySnapshot(
+      totalUsd: 123456.78,
+      count: 1234,
+      refundedUsd: 98765.43,
+      refundCount: 321,
+    );
+    const range = RangeSnapshot(
+      revenueUsd: 123456.78,
+      salesCount: 1234,
+      expensesUsd: 54321.09,
+      sales: [],
+      refundedUsd: 98765.43,
+      refundCount: 321,
+    );
+    await expectNoOverflow(
+      tester,
+      () => _pumpDashboard(tester, today: today, range: range),
+    );
+
+    // Net figures, with the refunds shown separately (tall screen so the
+    // whole list is built).
+    setLayout(tester, size: const Size(800, 3000));
+    await _pumpDashboard(tester, today: today, range: range);
+    expect(find.text('\$24691.35'), findsWidgets); // today and range revenue
+    expect(
+      find.text('1234 sales completed today · 321 refunds −\$98765.43'),
+      findsOneWidget,
+    );
+    expect(find.text('−\$98765.43 (321)'), findsOneWidget);
+    expect(find.text('-\$29629.74'), findsOneWidget); // net capital
+  });
+
+  testWidgets('no refunds: no refunds line or row', (tester) async {
+    const range = RangeSnapshot(
+      revenueUsd: 100,
+      salesCount: 2,
+      expensesUsd: 0,
+      sales: [],
+    );
+    setLayout(tester, size: const Size(800, 3000));
+    await _pumpDashboard(tester, range: range);
+    expect(find.text('DATE RANGE INSIGHTS'), findsOneWidget);
+    expect(find.text('1234 sales completed today'), findsOneWidget);
+    expect(find.text('Refunds'), findsNothing);
   });
 
   testWidgets('shows the whole net-profit amount on a small phone', (

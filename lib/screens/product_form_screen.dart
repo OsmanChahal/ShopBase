@@ -29,6 +29,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   late final TextEditingController _sellPriceController;
   late final TextEditingController _quantityController;
   late final TextEditingController _lowStockController;
+  late final TextEditingController _returnDaysController;
 
   bool _isLoading = false;
   bool get _isEditing => widget.product != null;
@@ -60,6 +61,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     _lowStockController = TextEditingController(
       text: (p?.lowStockThreshold ?? 5).toString(),
     );
+    _returnDaysController = TextEditingController(
+      text: p?.returnDays?.toString() ?? '',
+    );
   }
 
   @override
@@ -71,6 +75,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     _sellPriceController.dispose();
     _quantityController.dispose();
     _lowStockController.dispose();
+    _returnDaysController.dispose();
     super.dispose();
   }
 
@@ -101,6 +106,23 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       return 'Enter a valid non-negative whole number';
     }
     return null;
+  }
+
+  /// Optional: empty means the default period (14 days).
+  String? _validateReturnDays(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    final days = int.tryParse(text);
+    if (days == null || days < 0 || days > 3650) {
+      return 'Enter 0 to 3650 days';
+    }
+    return null;
+  }
+
+  /// null when left empty (= 14 days).
+  int? get _returnDays {
+    final text = _returnDaysController.text.trim();
+    return text.isEmpty ? null : int.parse(text);
   }
 
   /// Resolves the final category value to save, handling the
@@ -148,6 +170,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           sellPriceUsd: double.parse(_sellPriceController.text.trim()),
           quantity: widget.product!.quantity, // preserve current stock
           lowStockThreshold: int.parse(_lowStockController.text.trim()),
+          returnDays: _returnDays,
         );
         await actions.updateProduct(product);
       } else {
@@ -164,6 +187,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           sellPriceUsd: double.parse(_sellPriceController.text.trim()),
           quantity: int.parse(_quantityController.text.trim()),
           lowStockThreshold: int.parse(_lowStockController.text.trim()),
+          returnDays: _returnDays,
         );
         await actions.addProduct(product);
       }
@@ -500,13 +524,40 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     controller: _lowStockController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    textInputAction: TextInputAction.done,
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Low Stock Threshold',
                       prefixIcon: Icon(Icons.warning_amber_outlined),
                     ),
                     validator: _validateNonNegativeInteger,
                   ),
+                ),
+                const SizedBox(height: 24),
+
+                // Returns section
+                Text(
+                  'RETURNS',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _returnDaysController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  textInputAction: TextInputAction.done,
+                  decoration: const InputDecoration(
+                    labelText: 'Return period (days)',
+                    hintText: '14',
+                    prefixIcon: Icon(Icons.assignment_return_outlined),
+                    helperText:
+                        "Leave empty for 14 days. 0 = can't be returned.",
+                    helperMaxLines: 2,
+                  ),
+                  validator: _validateReturnDays,
                 ),
                 const SizedBox(height: 32),
 

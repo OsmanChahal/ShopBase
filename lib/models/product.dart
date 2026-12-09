@@ -9,6 +9,10 @@ class Product {
   final double sellPriceUsd;
   final int quantity;
   final int lowStockThreshold;
+
+  /// Days a sale of this product can be returned. null = 14 days (the
+  /// default), 0 = not returnable.
+  final int? returnDays;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -23,6 +27,7 @@ class Product {
     required this.sellPriceUsd,
     required this.quantity,
     this.lowStockThreshold = 5,
+    this.returnDays,
     this.createdAt,
     this.updatedAt,
   });
@@ -44,6 +49,7 @@ class Product {
       sellPriceUsd: (json['sell_price_usd'] as num).toDouble(),
       quantity: json['quantity'] as int,
       lowStockThreshold: (json['low_stock_threshold'] as int?) ?? 5,
+      returnDays: json['return_days'] as int?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
@@ -64,6 +70,7 @@ class Product {
       'sell_price_usd': sellPriceUsd,
       'quantity': quantity,
       'low_stock_threshold': lowStockThreshold,
+      'return_days': returnDays,
       // created_at and updated_at are managed by the database
     };
   }
@@ -79,6 +86,7 @@ class Product {
     double? sellPriceUsd,
     int? quantity,
     int? lowStockThreshold,
+    int? returnDays,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -93,6 +101,7 @@ class Product {
       sellPriceUsd: sellPriceUsd ?? this.sellPriceUsd,
       quantity: quantity ?? this.quantity,
       lowStockThreshold: lowStockThreshold ?? this.lowStockThreshold,
+      returnDays: returnDays ?? this.returnDays,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

@@ -19,6 +19,7 @@ LocalProductsCompanion productFromRemote(
     sellPriceUsd: (j['sell_price_usd'] as num).toDouble(),
     quantity: j['quantity'] as int,
     lowStockThreshold: Value((j['low_stock_threshold'] as int?) ?? 5),
+    returnDays: Value(j['return_days'] as int?),
     updatedAt: Value(
       j['updated_at'] != null
           ? DateTime.parse(j['updated_at'] as String)
@@ -57,6 +58,43 @@ LocalSalesCompanion saleFromRemote(Map<String, dynamic> j) {
   );
 }
 
+LocalSaleRefundsCompanion refundFromRemote(Map<String, dynamic> j) {
+  return LocalSaleRefundsCompanion.insert(
+    id: j['id'] as String,
+    businessId: j['business_id'] as String,
+    saleId: j['sale_id'] as String,
+    inventoryId: Value(j['inventory_id'] as String?),
+    totalUsd: (j['total_usd'] as num).toDouble(),
+    exchangeRateUsed: (j['exchange_rate_used'] as num).toDouble(),
+    refundMethod: j['refund_method'] as String,
+    cashUsd: Value((j['cash_usd'] as num?)?.toDouble() ?? 0),
+    cashLbp: Value((j['cash_lbp'] as num?)?.toDouble() ?? 0),
+    reason: Value(j['reason'] as String?),
+    returnPeriodOverridden: Value(
+      j['return_period_overridden'] as bool? ?? false,
+    ),
+    createdBy: Value(j['created_by'] as String?),
+    createdAt: DateTime.parse(j['created_at'] as String),
+  );
+}
+
+LocalSaleRefundItemsCompanion refundItemFromRemote(Map<String, dynamic> j) {
+  return LocalSaleRefundItemsCompanion.insert(
+    id: j['id'] as String,
+    refundId: j['refund_id'] as String,
+    saleItemId: j['sale_item_id'] as String,
+    productId: Value(j['product_id'] as String?),
+    productNameSnapshot: j['product_name_snapshot'] as String,
+    quantity: j['quantity'] as int,
+    unitPriceUsd: (j['unit_price_usd'] as num).toDouble(),
+    subtotalUsd: (j['subtotal_usd'] as num).toDouble(),
+    costPriceUsdSnapshot: Value(
+      (j['cost_price_usd_snapshot'] as num?)?.toDouble(),
+    ),
+    restocked: Value(j['restocked'] as bool? ?? true),
+  );
+}
+
 LocalSaleItemsCompanion saleItemFromRemote(Map<String, dynamic> j) {
   return LocalSaleItemsCompanion.insert(
     id: j['id'] as String,
@@ -68,7 +106,7 @@ LocalSaleItemsCompanion saleItemFromRemote(Map<String, dynamic> j) {
     unitPriceUsd: (j['unit_price_usd'] as num).toDouble(),
     subtotalUsd: (j['subtotal_usd'] as num).toDouble(),
     costPriceUsdSnapshot: Value(
-      (j['cost_price_snapshot'] as num?)?.toDouble(),
+      (j['cost_price_usd_snapshot'] as num?)?.toDouble(),
     ),
   );
 }

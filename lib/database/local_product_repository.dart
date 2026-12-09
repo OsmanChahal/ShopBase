@@ -131,6 +131,7 @@ class LocalProductRepository {
     required double sellPriceUsd,
     required int quantity,
     int lowStockThreshold = 5,
+    int? returnDays, // null = 14 days, 0 = not returnable
     String? inventoryId, // NEW
   }) async {
     // Local write + sync_queue enqueue commit together, so a crash can't leave
@@ -154,6 +155,7 @@ class LocalProductRepository {
                 // legacy mirror column: only meaningful without inventories
                 quantity: inventoryId == null ? quantity : 0,
                 lowStockThreshold: Value(lowStockThreshold),
+                returnDays: Value(returnDays),
                 updatedAt: Value(now),
                 lastSyncedAt: const Value(null),
               ),
@@ -187,6 +189,7 @@ class LocalProductRepository {
           'cost_price_usd': costPriceUsd,
           'sell_price_usd': sellPriceUsd,
           'low_stock_threshold': lowStockThreshold,
+          'return_days': returnDays,
         }),
       );
 
@@ -232,6 +235,7 @@ class LocalProductRepository {
     required double costPriceUsd,
     required double sellPriceUsd,
     required int lowStockThreshold,
+    int? returnDays, // null = 14 days, 0 = not returnable
     String? inventoryId, // NEW
   }) async {
     // Local write + sync_queue enqueue commit together, so a crash can't leave
@@ -251,6 +255,7 @@ class LocalProductRepository {
             costPriceUsd: Value(costPriceUsd),
             sellPriceUsd: Value(sellPriceUsd),
             lowStockThreshold: Value(lowStockThreshold),
+            returnDays: Value(returnDays),
             updatedAt: Value(now),
           ),
         );
@@ -265,6 +270,7 @@ class LocalProductRepository {
             'cost_price_usd': costPriceUsd,
             'sell_price_usd': sellPriceUsd,
             'low_stock_threshold': lowStockThreshold,
+            'return_days': returnDays,
           }),
         );
         return;
@@ -278,6 +284,7 @@ class LocalProductRepository {
             name: Value(name),
             sku: Value(sku),
             category: Value(category),
+            returnDays: Value(returnDays),
             updatedAt: Value(now),
           ),
         );
@@ -302,6 +309,7 @@ class LocalProductRepository {
           'name': name,
           'sku': sku,
           'category': category,
+          'return_days': returnDays,
           'updated_at': now.toIso8601String(),
         }),
       );

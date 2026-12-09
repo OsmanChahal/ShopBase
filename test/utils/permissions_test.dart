@@ -9,6 +9,7 @@ void main() {
     expect(Permissions.viewInventory, 'view_inventory');
     expect(Permissions.editInventory, 'edit_inventory');
     expect(Permissions.usePos, 'use_pos');
+    expect(Permissions.processRefunds, 'process_refunds');
     expect(Permissions.manageExpenses, 'manage_expenses');
   });
 
@@ -22,6 +23,7 @@ void main() {
       'view_inventory',
       'edit_inventory',
       'use_pos',
+      'process_refunds',
       'manage_expenses',
     ]);
     expect(map.values.every((v) => v == false), isTrue);
@@ -35,5 +37,8 @@ void main() {
     expect(Permissions.shortLabels['use_pos'], 'Use POS');
     expect(Permissions.detailedLabels['use_pos'],
         'Use POS (Make sales/checkout)');
+    expect(Permissions.shortLabels['process_refunds'], 'Process Refunds');
+    expect(Permissions.detailedLabels['process_refunds'],
+        'Process Refunds (Return items and give money back)');
   });
 }

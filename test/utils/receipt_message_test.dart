@@ -100,6 +100,14 @@ void main() {
       expect(msg, contains('💳 Payment: Cash'));
       expect(msg, endsWith('Thank you for your purchase! 🙏'));
     });
+
+    test('names a credit sale as Credit, not Card', () {
+      final msg = buildReceiptMessage(
+        sale: sampleSale(items: twoItems, paymentType: 'credit'),
+        businessName: 'Shop',
+      );
+      expect(msg, contains('💳 Payment: Credit'));
+    });
   });
 
   test('formatDateDayMonYear', () {

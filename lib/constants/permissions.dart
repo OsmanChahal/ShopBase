@@ -10,6 +10,7 @@ abstract final class Permissions {
   static const viewInventory = 'view_inventory';
   static const editInventory = 'edit_inventory';
   static const usePos = 'use_pos';
+  static const processRefunds = 'process_refunds';
   static const manageExpenses = 'manage_expenses';
 
   /// Short labels, used by the edit-staff sheet. Key order is display order.
@@ -20,6 +21,7 @@ abstract final class Permissions {
     viewInventory: 'View Inventory',
     editInventory: 'Edit Inventory',
     usePos: 'Use POS',
+    processRefunds: 'Process Refunds',
     manageExpenses: 'Manage Expenses',
   };
 
@@ -31,6 +33,7 @@ abstract final class Permissions {
     viewInventory: 'View Inventory',
     editInventory: 'Edit Inventory (Add/Edit/Delete products, adjust stock)',
     usePos: 'Use POS (Make sales/checkout)',
+    processRefunds: 'Process Refunds (Return items and give money back)',
     manageExpenses: 'Manage Expenses',
   };
 

@@ -5,6 +5,8 @@ import 'dart:developer' as dev;
 import 'package:drift/drift.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../database/app_database.dart';
+import '../database/local_refund_repository.dart';
+import '../database/local_sale_repository.dart';
 import '../database/sync_queue_repository.dart';
 import 'remote_merge.dart';
 import 'supabase_paging.dart';
@@ -35,7 +37,15 @@ class SyncEngine {
   /// and uploaded later (their created_at is older than our last pull).
   DateTime? _lastSalesReconcileAt;
 
+  /// Refunds: same full id comparison as sales.
+  DateTime? _lastRefundsReconcileAt;
+
   late final RemoteMerge _merge = RemoteMerge(_db);
+  late final LocalSaleRepository _sales = LocalSaleRepository(_db, _queueRepo);
+  late final LocalRefundRepository _refunds = LocalRefundRepository(
+    _db,
+    _queueRepo,
+  );
 
   List<String> takeRejections() {
     final out = List<String>.from(_rejections);
@@ -108,6 +118,9 @@ class SyncEngine {
             break;
           case 'sale':
             await _handleSale(payload);
+            break;
+          case 'sale_refund':
+            await _handleSaleRefund(payload);
             break;
           case 'customer_upsert':
             await _handleCustomerUpsert(payload);
@@ -200,6 +213,13 @@ class SyncEngine {
       case 'inventory_archive':
         final id = (payload?['id'] ?? payload?['inventory_id']) as String?;
         if (id != null) await _restoreInventoryFromServer(id);
+        break;
+      case 'sale_refund':
+        // Remove the refused refund; re-reading stock from the server undoes
+        // the units it put back on this device.
+        final id = (payload?['refund'] as Map?)?['id'] as String?;
+        if (id != null) await _refunds.deleteRefund(id);
+        _needsStockReconcile = true;
         break;
       case 'product_upsert':
       case 'product_catalog_update':
@@ -387,6 +407,19 @@ class SyncEngine {
         );
       }
     }
+
+    // 4. Everything reached the server.
+    await _sales.markSaleSynced(saleData['id'] as String);
+  }
+
+  /// The server records the refund, its items and the restocked units in one
+  /// step (create_sale_refund). Its stock comes from the items, so the
+  /// payload's stock_deltas are not sent. Retries are no-ops on the server.
+  Future<void> _handleSaleRefund(Map<String, dynamic> payload) async {
+    await _supabase.rpc(
+      'create_sale_refund',
+      params: {'p_refund': payload['refund'], 'p_items': payload['items']},
+    );
   }
 
   Future<void> _handleCustomerUpsert(Map<String, dynamic> payload) async {
@@ -423,6 +456,8 @@ class SyncEngine {
     await _pullCustomers(businessId, overlapSince);
     await _pullRecentSales(businessId, lastPullAt);
     await _reconcileSalesIfDue(businessId, now);
+    await _pullRecentRefunds(businessId, lastPullAt);
+    await _reconcileRefundsIfDue(businessId, now);
 
     await _updateLastPullAt(businessId, now);
   }
@@ -492,6 +527,79 @@ class SyncEngine {
     }
     final added = await _merge.insertMissingSales(businessId, sales, items);
     dev.log('[SyncEngine Pull] Downloaded $added sale(s) from other devices.');
+  }
+
+  // ── Refunds from other devices (same approach as sales) ─────────────────
+
+  /// Fast path, every sync: refunds recorded recently on any device.
+  Future<void> _pullRecentRefunds(
+    String businessId,
+    DateTime? lastPullAt,
+  ) async {
+    if (lastPullAt == null) return; // first sync: the full check below runs
+    final since = lastPullAt.subtract(_recentSalesOverlap).toIso8601String();
+    final refunds = await fetchAllPages(
+      () => _supabase
+          .from('sale_refunds')
+          .select()
+          .eq('business_id', businessId)
+          .gte('created_at', since),
+      ['id'],
+    );
+    await _downloadRefunds(businessId, refunds);
+  }
+
+  /// Every [_reconcileInterval] (and on the first sync, which also fills a
+  /// newly set-up device): download any refund this device is missing.
+  Future<void> _reconcileRefundsIfDue(String businessId, DateTime now) async {
+    if (!_isDue(_lastRefundsReconcileAt, now)) return;
+    final serverIds = (await fetchAllPages(
+      () => _supabase
+          .from('sale_refunds')
+          .select('id')
+          .eq('business_id', businessId),
+      ['id'],
+    ))
+        .map((r) => r['id'] as String)
+        .toSet();
+    final missing =
+        serverIds.difference(await _merge.localRefundIds(businessId)).toList();
+    for (var i = 0; i < missing.length; i += 50) {
+      final batch = missing.sublist(i, (i + 50).clamp(0, missing.length));
+      final refunds = await fetchAllPages(
+        () => _supabase.from('sale_refunds').select().inFilter('id', batch),
+        ['id'],
+      );
+      await _downloadRefunds(businessId, refunds);
+    }
+    _lastRefundsReconcileAt = now;
+  }
+
+  /// Stores [refunds] (and their items) that aren't on this device yet.
+  Future<void> _downloadRefunds(
+    String businessId,
+    List<Map<String, dynamic>> refunds,
+  ) async {
+    if (refunds.isEmpty) return;
+    final local = await _merge.localRefundIds(businessId);
+    final newIds = refunds
+        .map((r) => r['id'] as String)
+        .where((id) => !local.contains(id))
+        .toList();
+    if (newIds.isEmpty) return;
+    final items = <Map<String, dynamic>>[];
+    for (var i = 0; i < newIds.length; i += 50) {
+      final batch = newIds.sublist(i, (i + 50).clamp(0, newIds.length));
+      items.addAll(await fetchAllPages(
+        () => _supabase
+            .from('sale_refund_items')
+            .select()
+            .inFilter('refund_id', batch),
+        ['id'],
+      ));
+    }
+    final added = await _merge.insertMissingRefunds(businessId, refunds, items);
+    dev.log('[SyncEngine Pull] Downloaded $added refund(s) from other devices.');
   }
 
   // ── Products & customers: deletes, edits, refused changes ────────────────
@@ -633,6 +741,7 @@ class SyncEngine {
                 lowStockThreshold: Value(
                   item['low_stock_threshold'] as int? ?? 5,
                 ),
+                returnDays: Value(item['return_days'] as int?),
                 updatedAt: Value(serverUpdatedAt),
                 lastSyncedAt: Value(DateTime.now().toUtc()),
               ),
@@ -667,6 +776,9 @@ class SyncEngine {
                 : const Value.absent(),
             lowStockThreshold: shouldUpdateNonQuantity
                 ? Value(item['low_stock_threshold'] as int? ?? 5)
+                : const Value.absent(),
+            returnDays: shouldUpdateNonQuantity
+                ? Value(item['return_days'] as int?)
                 : const Value.absent(),
             updatedAt: shouldUpdateNonQuantity
                 ? Value(serverUpdatedAt)

@@ -21,6 +21,9 @@ class LocalProducts extends Table {
   DateTimeColumn get updatedAt => dateTime().nullable()();
   DateTimeColumn get lastSyncedAt =>
       dateTime().nullable()(); // null = never synced
+  // Days a sale of this product can be returned. null = 14 days (default),
+  // 0 = not returnable.
+  IntColumn get returnDays => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -71,6 +74,47 @@ class LocalSaleItems extends Table {
   // NEW: cost price at the moment of sale, used for per-inventory profit.
   // Nullable: old rows have no snapshot (profit treats null as unknown).
   RealColumn get costPriceUsdSnapshot => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A refund (return) against a sale. Mirrors Supabase `sale_refunds`.
+/// Refunds are separate records: the original sale is never edited.
+@DataClassName('LocalSaleRefund')
+class LocalSaleRefunds extends Table {
+  TextColumn get id => text()(); // client-generated UUID (idempotency key)
+  TextColumn get businessId => text()();
+  TextColumn get saleId => text()();
+  TextColumn get inventoryId => text().nullable()(); // the sale's inventory
+  RealColumn get totalUsd => real()(); // value of the returned items
+  RealColumn get exchangeRateUsed => real()(); // the sale's rate
+  TextColumn get refundMethod => text()(); // 'cash' | 'whish'
+  RealColumn get cashUsd => real().withDefault(const Constant(0))();
+  RealColumn get cashLbp => real().withDefault(const Constant(0))();
+  TextColumn get reason => text().nullable()();
+  BoolColumn get returnPeriodOverridden =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get createdBy => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Returned lines of a refund. Mirrors Supabase `sale_refund_items`.
+@DataClassName('LocalSaleRefundItem')
+class LocalSaleRefundItems extends Table {
+  TextColumn get id => text()(); // UUID
+  TextColumn get refundId => text()();
+  TextColumn get saleItemId => text()();
+  TextColumn get productId => text().nullable()();
+  TextColumn get productNameSnapshot => text()();
+  IntColumn get quantity => integer()();
+  RealColumn get unitPriceUsd => real()();
+  RealColumn get subtotalUsd => real()();
+  RealColumn get costPriceUsdSnapshot => real().nullable()();
+  BoolColumn get restocked => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -191,6 +235,8 @@ class SyncMetadataEntries extends Table {
     LocalCustomers,
     LocalSales,
     LocalSaleItems,
+    LocalSaleRefunds,
+    LocalSaleRefundItems,
     // NEW: multi-inventory tables
     LocalInventories,
     LocalInventoryStock,
@@ -208,7 +254,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3; // CHANGED: was 2
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -229,6 +275,27 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(localSaleItems, localSaleItems.costPriceUsdSnapshot);
         await m.database.customStatement('DELETE FROM sync_metadata');
       }
+      // v3 -> v4 (refunds). Purely additive.
+      if (from < 4) {
+        await m.createTable(localSaleRefunds);
+        await m.createTable(localSaleRefundItems);
+        await m.addColumn(localProducts, localProducts.returnDays);
+        await markPushedSalesSynced();
+      }
     },
   );
+
+  /// Sets `synced` on sales that already reached the server: every sale
+  /// without a 'sale' queue entry still waiting (pending, failed or
+  /// rejected). Fixes rows from before sales were marked after their push.
+  Future<void> markPushedSalesSynced() async {
+    await customStatement('''
+      UPDATE local_sales SET synced = 1
+      WHERE synced = 0 AND id NOT IN (
+        SELECT json_extract(payload_json, '\$.sale.id') FROM sync_queue
+        WHERE operation_type = 'sale' AND status <> 'synced'
+          AND json_extract(payload_json, '\$.sale.id') IS NOT NULL
+      )
+    ''');
+  }
 }
