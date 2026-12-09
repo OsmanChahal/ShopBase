@@ -19,6 +19,7 @@ LocalProductsCompanion productFromRemote(
     sellPriceUsd: (j['sell_price_usd'] as num).toDouble(),
     quantity: j['quantity'] as int,
     lowStockThreshold: Value((j['low_stock_threshold'] as int?) ?? 5),
+    returnDays: Value(j['return_days'] as int?),
     updatedAt: Value(
       j['updated_at'] != null
           ? DateTime.parse(j['updated_at'] as String)

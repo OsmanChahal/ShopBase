@@ -741,6 +741,7 @@ class SyncEngine {
                 lowStockThreshold: Value(
                   item['low_stock_threshold'] as int? ?? 5,
                 ),
+                returnDays: Value(item['return_days'] as int?),
                 updatedAt: Value(serverUpdatedAt),
                 lastSyncedAt: Value(DateTime.now().toUtc()),
               ),
@@ -775,6 +776,9 @@ class SyncEngine {
                 : const Value.absent(),
             lowStockThreshold: shouldUpdateNonQuantity
                 ? Value(item['low_stock_threshold'] as int? ?? 5)
+                : const Value.absent(),
+            returnDays: shouldUpdateNonQuantity
+                ? Value(item['return_days'] as int?)
                 : const Value.absent(),
             updatedAt: shouldUpdateNonQuantity
                 ? Value(serverUpdatedAt)

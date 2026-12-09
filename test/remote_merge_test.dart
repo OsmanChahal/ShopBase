@@ -1,4 +1,5 @@
 import 'package:crm_pos/database/app_database.dart';
+import 'package:crm_pos/sync/remote_mappers.dart';
 import 'package:crm_pos/sync/remote_merge.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -191,6 +192,21 @@ void main() {
     test('nothing to add is a no-op', () async {
       expect(await merge.insertMissingRefunds('b', [], []), 0);
       expect(await db.select(db.localSaleRefunds).get(), isEmpty);
+    });
+  });
+
+  group('product return period from the server', () {
+    test('a set period is kept', () {
+      final row = productFromRemote(
+        {...remoteProduct('p1', 'Cola'), 'return_days': 7},
+        syncedAt: now,
+      );
+      expect(row.returnDays.value, 7);
+    });
+
+    test('no period (or an older server without the column) is empty', () {
+      final row = productFromRemote(remoteProduct('p1', 'Cola'), syncedAt: now);
+      expect(row.returnDays.value, isNull);
     });
   });
 

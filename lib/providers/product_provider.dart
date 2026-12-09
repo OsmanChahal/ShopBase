@@ -105,6 +105,7 @@ class ProductActions {
       sellPriceUsd: product.sellPriceUsd,
       quantity: product.quantity,
       lowStockThreshold: product.lowStockThreshold,
+      returnDays: product.returnDays,
       inventoryId: inventoryId,
     );
     ref.invalidate(productListProvider);
@@ -123,6 +124,7 @@ class ProductActions {
       costPriceUsd: product.costPriceUsd,
       sellPriceUsd: product.sellPriceUsd,
       lowStockThreshold: product.lowStockThreshold,
+      returnDays: product.returnDays,
       inventoryId: inventoryId,
     );
     ref.invalidate(productListProvider);
@@ -163,6 +165,7 @@ Product _localProductToModel(LocalProduct lp) {
     sellPriceUsd: lp.sellPriceUsd,
     quantity: lp.quantity,
     lowStockThreshold: lp.lowStockThreshold,
+    returnDays: lp.returnDays,
     updatedAt: lp.updatedAt,
   );
 }
@@ -180,6 +183,7 @@ Product _joinedToModel(ProductWithStock ps) {
     sellPriceUsd: ps.stock.sellPriceUsd,
     quantity: ps.stock.quantity,
     lowStockThreshold: ps.stock.lowStockThreshold,
+    returnDays: ps.product.returnDays,
     updatedAt: ps.stock.updatedAt ?? ps.product.updatedAt,
   );
 }
