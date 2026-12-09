@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../constants/permissions.dart';
 import '../models/sale.dart';
 import '../providers/auth_provider.dart';
+import '../providers/refund_provider.dart';
 import '../services/whatsapp_service.dart';
 import '../utils/formatters.dart';
 import '../utils/phone.dart';
 import '../utils/receipt_message.dart';
 import '../widgets/payment_type_chip.dart';
+import 'refund_screen.dart';
 
 class ReceiptScreen extends ConsumerStatefulWidget {
   final Sale sale;
@@ -84,6 +87,28 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       if (mounted) setState(() => _isOpening = false);
     }
     // After WhatsApp opens (or fails), owner stays on this screen.
+  }
+
+  /// Show "Refund / Return" only for a past sale on this phone that still
+  /// has something to return, to users allowed to refund.
+  bool _showRefundButton() {
+    if (widget.isFromCheckout) return false;
+    if (!ref.watch(hasPermissionProvider(Permissions.processRefunds))) {
+      return false;
+    }
+    final state = ref.watch(saleRefundStateProvider(widget.sale.id)).valueOrNull;
+    return state != null && !state.fullyRefunded;
+  }
+
+  Future<void> _openRefund() async {
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => RefundScreen(sale: widget.sale)),
+    );
+    if (id != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Refund recorded')),
+      );
+    }
   }
 
   /// A fixed-width receipt column cell (Qty / Price / Total). The text stays
@@ -340,6 +365,25 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
             ),
 
             const SizedBox(height: 16),
+
+            // Refund / Return (past sales only, with permission)
+            if (_showRefundButton()) ...[
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onPressed: _openRefund,
+                  icon: const Icon(Icons.assignment_return_outlined),
+                  label: const Text('Refund / Return'),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
 
             // ── WhatsApp Share button ──────────────────────────────────
             // Shown only when: fresh checkout + customer connected + has phone

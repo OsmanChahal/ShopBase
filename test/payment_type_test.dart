@@ -32,6 +32,8 @@ Future<void> _pump(WidgetTester tester, Widget screen, {List<Sale>? sales}) {
     ProviderScope(
       overrides: [
         currentBusinessProvider.overrideWithValue(_business),
+        // The receipt checks the refund permission; not under test here.
+        hasPermissionProvider.overrideWith((ref, key) => false),
         if (sales != null) salesListProvider.overrideWith((ref) async => sales),
       ],
       child: MaterialApp(home: screen),

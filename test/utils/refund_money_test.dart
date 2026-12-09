@@ -97,4 +97,25 @@ void main() {
       expect(mixedUsdError(10.01, 10), 'More than the refund total');
     });
   });
+
+  group('refundLinesTotal', () {
+    test('sums quantity times unit price', () {
+      expect(
+        refundLinesTotal([
+          (unitPriceUsd: 4.5, quantity: 2),
+          (unitPriceUsd: 2.0, quantity: 1),
+        ]),
+        11.0,
+      );
+    });
+
+    test('rounds each line to the cent, without floating dust', () {
+      expect(refundLinesTotal([(unitPriceUsd: 0.1, quantity: 3)]), 0.3);
+      expect(refundLinesTotal([(unitPriceUsd: 1.005, quantity: 1)]), 1.0);
+    });
+
+    test('no lines is zero', () {
+      expect(refundLinesTotal(const []), 0);
+    });
+  });
 }

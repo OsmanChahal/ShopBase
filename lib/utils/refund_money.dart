@@ -49,4 +49,14 @@ String? mixedUsdError(double? mixedUsd, double totalUsd) {
   return null;
 }
 
+/// Refund total for the chosen lines: each line rounded to the cent, as the
+/// refund is stored.
+double refundLinesTotal(Iterable<({double unitPriceUsd, int quantity})> lines) {
+  var total = 0.0;
+  for (final l in lines) {
+    total += _cents(l.unitPriceUsd * l.quantity);
+  }
+  return _cents(total);
+}
+
 double _cents(double usd) => (usd * 100).roundToDouble() / 100;
