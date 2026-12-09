@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../database/local_refund_repository.dart';
-import '../../models/refund.dart';
 import '../../providers/refund_provider.dart';
 import '../../utils/error_text.dart';
-import '../../utils/formatters.dart';
 import '../../utils/refund_money.dart';
 
 /// One returned item as shown on the review sheet.
@@ -36,18 +34,6 @@ class RefundDraft {
     required this.reason,
     required this.overridden,
   });
-}
-
-/// Money back as one line, e.g. "Cash: $10.00 + LBP 492,250".
-String refundMoneyLabel(String method, double totalUsd, CashSplit cash) {
-  if (method == RefundMethod.whish) {
-    return 'Whish: \$${totalUsd.toStringAsFixed(2)}';
-  }
-  final parts = [
-    if (cash.usd > 0 || cash.lbp == 0) '\$${cash.usd.toStringAsFixed(2)}',
-    if (cash.lbp > 0) 'LBP ${formatLbpFull(cash.lbp)}',
-  ];
-  return 'Cash: ${parts.join(' + ')}';
 }
 
 /// Shows the review sheet. Returns the new refund's id once recorded, or

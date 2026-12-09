@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:crm_pos/models/business.dart';
 import 'package:crm_pos/models/sale.dart';
 import 'package:crm_pos/providers/auth_provider.dart';
+import 'package:crm_pos/providers/refund_provider.dart';
 import 'package:crm_pos/providers/sale_provider.dart';
 import 'package:crm_pos/screens/receipt_screen.dart';
 import 'package:crm_pos/screens/sales_history_screen.dart';
@@ -34,6 +35,8 @@ Future<void> _pump(WidgetTester tester, Widget screen, {List<Sale>? sales}) {
         currentBusinessProvider.overrideWithValue(_business),
         // The receipt checks the refund permission; not under test here.
         hasPermissionProvider.overrideWith((ref, key) => false),
+        saleRefundStateProvider.overrideWith((ref, id) async => null),
+        refundSummariesProvider.overrideWith((ref) async => {}),
         if (sales != null) salesListProvider.overrideWith((ref) async => sales),
       ],
       child: MaterialApp(home: screen),

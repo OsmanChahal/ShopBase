@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/permissions.dart';
+import '../models/refund.dart';
 import '../models/sale.dart';
 import '../providers/auth_provider.dart';
 import '../providers/refund_provider.dart';
 import '../services/whatsapp_service.dart';
 import '../utils/formatters.dart';
 import '../utils/phone.dart';
+import '../utils/error_text.dart';
 import '../utils/receipt_message.dart';
+import '../utils/refund_message.dart';
+import '../utils/refund_money.dart';
 import '../widgets/payment_type_chip.dart';
 import 'refund_screen.dart';
+
+part 'refund/refund_receipt_screen.dart';
 
 class ReceiptScreen extends ConsumerStatefulWidget {
   final Sale sale;
@@ -100,45 +106,139 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     return state != null && !state.fullyRefunded;
   }
 
-  Future<void> _openRefund() async {
-    final id = await Navigator.of(context).push<String>(
+  /// Opens the refund screen; it shows its own refund receipt when done.
+  void _openRefund() {
+    Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => RefundScreen(sale: widget.sale)),
     );
-    if (id != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Refund recorded')),
-      );
-    }
   }
 
-  /// A fixed-width receipt column cell (Qty / Price / Total). The text stays
-  /// on one line and shrinks to fit with large text instead of wrapping.
-  Widget _numberCell(
-    String text,
-    double width,
-    ThemeData theme, {
-    bool header = false,
-    bool bold = false,
-    TextAlign align = TextAlign.right,
-  }) {
-    final style = header
-        ? theme.textTheme.labelSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-          )
-        : bold
-            ? theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)
-            : theme.textTheme.bodySmall;
-    return SizedBox(
-      width: width,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: align == TextAlign.center
-            ? Alignment.center
-            : AlignmentDirectional.centerEnd,
-        child: Text(text, textAlign: align, style: style),
+  void _openRefundReceipt(String refundId) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            RefundReceiptScreen(sale: widget.sale, refundId: refundId),
       ),
     );
+  }
+
+  /// Refunds of this sale and the net total, inside the receipt card.
+  /// Nothing when the sale has no refunds.
+  List<Widget> _refundsSection(ThemeData theme) {
+    // A sale that was just made has no refunds.
+    if (widget.isFromCheckout) return const [];
+    final state =
+        ref.watch(saleRefundStateProvider(widget.sale.id)).valueOrNull;
+    if (state == null || state.refunds.isEmpty) return const [];
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+    );
+    final netUsd = widget.sale.totalUsd - state.refundedUsd;
+    final netLbp =
+        widget.sale.totalLbp - state.refundedUsd * widget.sale.exchangeRateUsed;
+
+    return [
+      const SizedBox(height: 16),
+      _DashedDivider(color: theme.colorScheme.outlineVariant),
+      const SizedBox(height: 12),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          'REFUNDS',
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+            letterSpacing: 2,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      for (final r in state.refunds)
+        InkWell(
+          onTap: () => _openRefundReceipt(r.id),
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Refund · ${formatDateDayMonYear(r.createdAt.toLocal())} '
+                        '${formatTime12h(r.createdAt.toLocal())}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        [
+                          for (final i in r.items ?? const <SaleRefundItem>[])
+                            '${i.quantity} × ${i.productNameSnapshot}',
+                        ].join(', '),
+                        style: muted,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        refundMoneyLabel(
+                          r.refundMethod,
+                          r.totalUsd,
+                          CashSplit(usd: r.cashUsd, lbp: r.cashLbp),
+                        ),
+                        style: muted,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      '−\$${r.totalUsd.toStringAsFixed(2)}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
+                ),
+              ],
+            ),
+          ),
+        ),
+      const SizedBox(height: 8),
+      _TotalLine(
+        label: 'Net total (USD)',
+        labelStyle: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        value: '\$${netUsd.toStringAsFixed(2)}',
+        valueStyle: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+          color: theme.colorScheme.primary,
+        ),
+      ),
+      const SizedBox(height: 4),
+      _TotalLine(
+        label: 'Net total (LBP)',
+        labelStyle: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+        ),
+        value: 'LBP ${formatLbpFull(netLbp)}',
+        valueStyle: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+        ),
+      ),
+    ];
   }
 
   @override
@@ -322,6 +422,9 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                     ),
                   ),
 
+                  // Refunds and net total (only when refunded)
+                  ..._refundsSection(theme),
+
                   const SizedBox(height: 16),
                   _DashedDivider(color: theme.colorScheme.outlineVariant),
                   const SizedBox(height: 12),
@@ -447,6 +550,36 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       ),
     );
   }
+}
+
+/// A fixed-width receipt column cell (Qty / Price / Total). The text stays
+/// on one line and shrinks to fit with large text instead of wrapping.
+Widget _numberCell(
+  String text,
+  double width,
+  ThemeData theme, {
+  bool header = false,
+  bool bold = false,
+  TextAlign align = TextAlign.right,
+}) {
+  final style = header
+      ? theme.textTheme.labelSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+        )
+      : bold
+          ? theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)
+          : theme.textTheme.bodySmall;
+  return SizedBox(
+    width: width,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: align == TextAlign.center
+          ? Alignment.center
+          : AlignmentDirectional.centerEnd,
+      child: Text(text, textAlign: align, style: style),
+    ),
+  );
 }
 
 /// A simple dashed divider line.

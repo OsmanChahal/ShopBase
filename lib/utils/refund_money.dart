@@ -1,3 +1,6 @@
+import '../models/refund.dart';
+import 'formatters.dart';
+
 /// How cash is handed back for a refund.
 enum CashCurrency { usd, lbp, mixed }
 
@@ -57,6 +60,18 @@ double refundLinesTotal(Iterable<({double unitPriceUsd, int quantity})> lines) {
     total += _cents(l.unitPriceUsd * l.quantity);
   }
   return _cents(total);
+}
+
+/// Money back as one line, e.g. "Cash: $10.00 + LBP 492,250".
+String refundMoneyLabel(String method, double totalUsd, CashSplit cash) {
+  if (method == RefundMethod.whish) {
+    return 'Whish: \$${totalUsd.toStringAsFixed(2)}';
+  }
+  final parts = [
+    if (cash.usd > 0 || cash.lbp == 0) '\$${cash.usd.toStringAsFixed(2)}',
+    if (cash.lbp > 0) 'LBP ${formatLbpFull(cash.lbp)}',
+  ];
+  return 'Cash: ${parts.join(' + ')}';
 }
 
 double _cents(double usd) => (usd * 100).roundToDouble() / 100;

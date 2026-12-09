@@ -8,8 +8,10 @@ import 'package:crm_pos/models/refund.dart';
 import 'package:crm_pos/models/sale.dart';
 import 'package:crm_pos/providers/auth_provider.dart';
 import 'package:crm_pos/providers/refund_provider.dart';
+import 'package:crm_pos/screens/receipt_screen.dart';
 import 'package:crm_pos/screens/refund/refund_review_sheet.dart';
 import 'package:crm_pos/screens/refund_screen.dart';
+import 'package:crm_pos/screens/sales_history_screen.dart';
 import 'package:crm_pos/utils/refund_money.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -50,8 +52,19 @@ void main() {
   ];
 
   /// A credit sale of a long-named product (past its period) and a short one
-  /// (within it), with one unit already returned.
-  Future<Sale> seed() async {
+  /// (within it), with one unit already returned. The customer has a phone.
+  Future<Sale> seed({String paymentType = 'credit'}) async {
+    await db
+        .into(db.localCustomers)
+        .insert(
+          LocalCustomersCompanion.insert(
+            id: 'c1',
+            businessId: 'b',
+            name: 'Rami',
+            phone: const Value('+961 70 123 456'),
+            createdAt: DateTime.now(),
+          ),
+        );
     for (final (id, days) in [('long', 0), ('chips', null)]) {
       await db
           .into(db.localProducts)
@@ -74,7 +87,8 @@ void main() {
       totalUsd: 123456.78,
       totalLbp: 123456.78 * rate,
       exchangeRate: rate,
-      paymentType: 'credit',
+      paymentType: paymentType,
+      customerId: 'c1',
       items: [
         {
           'productId': 'long',
@@ -104,10 +118,11 @@ void main() {
     return Sale(
       id: id,
       businessId: 'b',
+      customerId: 'c1',
       totalUsd: 123456.78,
       totalLbp: 123456.78 * rate,
       exchangeRateUsed: rate,
-      paymentType: 'credit',
+      paymentType: paymentType,
       createdAt: now,
     );
   }
@@ -196,5 +211,70 @@ void main() {
       );
       await tester.pumpAndSettle();
     });
+  });
+
+  /// A big mixed-cash refund of the long-named item, overridden, with a long
+  /// reason and not restocked. Returns its id.
+  Future<String> bigRefund(Sale sale) async {
+    final queue = SyncQueueRepository(db);
+    final item = (await LocalSaleRepository(db, queue).getSaleItems(
+      sale.id,
+    )).firstWhere((i) => i.productNameSnapshot == longName);
+    return LocalRefundRepository(db, queue).createRefund(
+      saleId: sale.id,
+      lines: [
+        RefundLineInput(saleItemId: item.id, quantity: 998, restock: false),
+      ],
+      refundMethod: RefundMethod.cash,
+      cashUsd: 100000,
+      cashLbp: 2075100000,
+      reason: 'The customer said the cans were dented and leaking in the box',
+      returnPeriodOverridden: true,
+    );
+  }
+
+  Future<void> pumpHome(WidgetTester tester, Widget home) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides(),
+        child: MaterialApp(home: home),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('refund receipt just recorded, with WhatsApp', (tester) async {
+    final sale = await seed();
+    final id = await bigRefund(sale);
+    await expectNoOverflow(
+      tester,
+      () => pumpHome(
+        tester,
+        RefundReceiptScreen(sale: sale, refundId: id, justRecorded: true),
+      ),
+    );
+    expect(find.text('Share via WhatsApp'), findsOneWidget);
+  });
+
+  testWidgets('sale receipt with refunds', (tester) async {
+    final sale = await seed();
+    await bigRefund(sale);
+    await expectNoOverflow(
+      tester,
+      () => pumpHome(tester, ReceiptScreen(sale: sale)),
+    );
+    expect(find.text('REFUNDS'), findsOneWidget);
+  });
+
+  testWidgets('sales history with refunded rows', (tester) async {
+    // Cash: a Credit row already overflows at 320 px and 2x text without
+    // refunds (existing issue, reported separately).
+    final sale = await seed(paymentType: 'cash');
+    await bigRefund(sale);
+    await expectNoOverflow(
+      tester,
+      () => pumpHome(tester, const SalesHistoryScreen()),
+    );
+    expect(find.text('Part refunded'), findsOneWidget);
   });
 }

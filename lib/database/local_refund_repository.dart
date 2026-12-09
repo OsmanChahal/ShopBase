@@ -57,6 +57,61 @@ class LocalRefundRepository {
     };
   }
 
+  /// Refunded USD and whether every unit came back, for each sale of
+  /// [businessId] that has refunds.
+  Future<Map<String, ({double refundedUsd, bool full})>> refundSummaries(
+    String businessId,
+  ) async {
+    final refunds = _db.localSaleRefunds;
+    final refundItems = _db.localSaleRefundItems;
+    final saleItems = _db.localSaleItems;
+
+    final usd = refunds.totalUsd.sum();
+    final usdRows =
+        await (_db.selectOnly(refunds)
+              ..addColumns([refunds.saleId, usd])
+              ..where(refunds.businessId.equals(businessId))
+              ..groupBy([refunds.saleId]))
+            .get();
+    if (usdRows.isEmpty) return {};
+    final saleIds = [for (final r in usdRows) r.read(refunds.saleId)!];
+
+    final returned = refundItems.quantity.sum();
+    final returnedRows =
+        await (_db.selectOnly(refundItems).join([
+                innerJoin(refunds, refunds.id.equalsExp(refundItems.refundId)),
+              ])
+              ..addColumns([refunds.saleId, returned])
+              ..where(refunds.saleId.isIn(saleIds))
+              ..groupBy([refunds.saleId]))
+            .get();
+    final returnedBySale = {
+      for (final r in returnedRows)
+        r.read(refunds.saleId)!: r.read(returned) ?? 0,
+    };
+
+    final sold = saleItems.quantity.sum();
+    final soldRows =
+        await (_db.selectOnly(saleItems)
+              ..addColumns([saleItems.saleId, sold])
+              ..where(saleItems.saleId.isIn(saleIds))
+              ..groupBy([saleItems.saleId]))
+            .get();
+    final soldBySale = {
+      for (final r in soldRows) r.read(saleItems.saleId)!: r.read(sold) ?? 0,
+    };
+
+    return {
+      for (final r in usdRows)
+        r.read(refunds.saleId)!: (
+          refundedUsd: r.read(usd) ?? 0,
+          full:
+              (returnedBySale[r.read(refunds.saleId)] ?? 0) >=
+              (soldBySale[r.read(refunds.saleId)] ?? 0),
+        ),
+    };
+  }
+
   /// Refunds of a sale, oldest first.
   Future<List<LocalSaleRefund>> getRefundsForSale(String saleId) {
     return (_db.select(_db.localSaleRefunds)

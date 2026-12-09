@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/sale.dart';
+import '../providers/refund_provider.dart';
 import '../providers/sale_provider.dart';
 import 'receipt_screen.dart';
 import '../utils/formatters.dart';
@@ -14,6 +15,8 @@ class SalesHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final salesAsync = ref.watch(salesListProvider);
+    // Missing while loading or on error: rows then show the sale amount.
+    final refunds = ref.watch(refundSummariesProvider).valueOrNull ?? const {};
 
     return Scaffold(
       appBar: AppBar(
@@ -107,6 +110,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                 final sale = sales[index];
                 return _SaleHistoryTile(
                   sale: sale,
+                  refund: refunds[sale.id],
                   onTap: () => _viewSaleReceipt(context, ref, sale),
                 );
               },
@@ -177,17 +181,66 @@ class SalesHistoryScreen extends ConsumerWidget {
 /// A tile showing a single sale in the history list.
 class _SaleHistoryTile extends StatelessWidget {
   final Sale sale;
+
+  /// Refunds of this sale, or null when it has none.
+  final SaleRefundSummary? refund;
   final VoidCallback onTap;
 
   const _SaleHistoryTile({
     required this.sale,
+    required this.refund,
     required this.onTap,
   });
+
+  /// "was $15.50" and a Refunded / Part refunded badge.
+  Widget _refundLine(ThemeData theme, SaleRefundSummary refund) {
+    final full = refund.full;
+    final background = full
+        ? theme.colorScheme.errorContainer
+        : theme.colorScheme.tertiaryContainer;
+    final foreground = full
+        ? theme.colorScheme.onErrorContainer
+        : theme.colorScheme.onTertiaryContainer;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            'was \$${sale.totalUsd.toStringAsFixed(2)}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              decoration: TextDecoration.lineThrough,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              full ? 'Refunded' : 'Part refunded',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final localTime = sale.createdAt.toLocal();
+    final refunded = refund?.refundedUsd ?? 0;
+    final netUsd = sale.totalUsd - refunded;
+    final netLbp = sale.totalLbp - refunded * sale.exchangeRateUsed;
 
     return Card(
       child: InkWell(
@@ -248,7 +301,7 @@ class _SaleHistoryTile extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              '\$${sale.totalUsd.toStringAsFixed(2)}',
+                              '\$${netUsd.toStringAsFixed(2)}',
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -260,7 +313,7 @@ class _SaleHistoryTile extends StatelessWidget {
                         // Flexible lets them wrap instead of overflowing.
                         Flexible(
                           child: Text(
-                            'LBP ${formatLbpFull(sale.totalLbp)}',
+                            'LBP ${formatLbpFull(netLbp)}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurface
                                   .withValues(alpha: 0.5),
@@ -270,6 +323,7 @@ class _SaleHistoryTile extends StatelessWidget {
                       ],
                     ),
                     ),
+                    if (refund != null) _refundLine(theme, refund!),
                     const SizedBox(height: 4),
                     Text(
                       formatTime12h(localTime),

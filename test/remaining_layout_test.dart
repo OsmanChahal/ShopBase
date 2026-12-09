@@ -172,6 +172,7 @@ Future<void> _pump(
       overrides: [
         currentBusinessProvider.overrideWithValue(_business),
         isOnlineProvider.overrideWith((ref) => true),
+        refundSummariesProvider.overrideWith((ref) async => {}),
         productCategoryProvider.overrideWith(
           (ref) async => const ['Groceries', 'Household Cleaning Supplies'],
         ),

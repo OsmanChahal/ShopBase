@@ -87,6 +87,7 @@ class SessionActions {
     ref.invalidate(posInventoriesProvider);
     ref.invalidate(inventorySelectionActiveProvider);
     ref.invalidate(saleRefundStateProvider);
+    ref.invalidate(refundSummariesProvider);
     return const SignOutOutcome.done();
   }
 

@@ -9,6 +9,7 @@ import '../providers/refund_provider.dart';
 import '../utils/error_text.dart';
 import '../utils/formatters.dart';
 import '../utils/refund_money.dart';
+import 'receipt_screen.dart';
 import 'refund/refund_review_sheet.dart';
 
 /// Reasons offered as chips. 'Other' asks for text.
@@ -20,8 +21,8 @@ const refundReasons = [
   'Other',
 ];
 
-/// Return items of a sale and give money back. Pops with the new refund's
-/// id once recorded.
+/// Return items of a sale and give money back. Once recorded, it is replaced
+/// by the refund receipt.
 class RefundScreen extends ConsumerStatefulWidget {
   final Sale sale;
 
@@ -138,7 +139,16 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
       overridden: selected.any((l) => !l.withinPeriod),
     );
     final id = await showRefundReviewSheet(context, draft);
-    if (id != null && mounted) Navigator.of(context).pop(id);
+    if (id == null || !mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => RefundReceiptScreen(
+          sale: widget.sale,
+          refundId: id,
+          justRecorded: true,
+        ),
+      ),
+    );
   }
 
   @override

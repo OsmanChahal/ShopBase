@@ -377,8 +377,18 @@ void main() {
       expect(find.text('Damaged / faulty'), findsWidgets);
       await tapText(tester, 'Confirm refund');
 
+      // The refund screen is replaced by the refund receipt.
       expect(find.byType(RefundScreen), findsNothing);
+      expect(find.byType(RefundReceiptScreen), findsOneWidget);
       expect(find.text('Refund recorded'), findsOneWidget);
+
+      // Done goes back to the sale receipt, which now lists the refund.
+      await tapText(tester, 'Done');
+      expect(find.byType(RefundReceiptScreen), findsNothing);
+      expect(find.byType(ReceiptScreen), findsOneWidget);
+      expect(find.text('REFUNDS'), findsOneWidget);
+      expect(find.text('−\$9.00'), findsOneWidget);
+      expect(find.text('\$6.50'), findsOneWidget); // net total
 
       final refund = (await refunds.getRefundsForSale(sale.id)).single;
       expect(refund.refundMethod, 'cash');

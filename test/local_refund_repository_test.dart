@@ -446,4 +446,79 @@ void main() {
     expect(delta.containsKey('inventory_id'), isFalse);
     expect(delta['reason'], 'refund');
   });
+
+  group('refundSummaries', () {
+    setUp(() async {
+      await addProduct('cola', 10);
+      await addProduct('chips', 10);
+    });
+
+    test('no refunds gives an empty map', () async {
+      await sellColaAndChips(inventoryId: null);
+      expect(await refunds.refundSummaries('b'), isEmpty);
+    });
+
+    test('a partial refund: USD refunded, not full', () async {
+      final saleId = await sellColaAndChips(inventoryId: null);
+      final items = await itemsByName(saleId);
+      await refunds.createRefund(
+        saleId: saleId,
+        lines: [RefundLineInput(saleItemId: items['Cola']!.id, quantity: 2)],
+        refundMethod: RefundMethod.cash,
+      );
+
+      final summaries = await refunds.refundSummaries('b');
+      expect(summaries.keys, [saleId]);
+      expect(summaries[saleId]!.refundedUsd, 9.0);
+      expect(summaries[saleId]!.full, isFalse);
+    });
+
+    test('two refunds that return everything add up and are full', () async {
+      final saleId = await sellColaAndChips(inventoryId: null);
+      final items = await itemsByName(saleId);
+      await refunds.createRefund(
+        saleId: saleId,
+        lines: [RefundLineInput(saleItemId: items['Cola']!.id, quantity: 3)],
+        refundMethod: RefundMethod.cash,
+      );
+      await refunds.createRefund(
+        saleId: saleId,
+        lines: [RefundLineInput(saleItemId: items['Chips']!.id, quantity: 1)],
+        refundMethod: RefundMethod.whish,
+      );
+
+      final summary = (await refunds.refundSummaries('b'))[saleId]!;
+      expect(summary.refundedUsd, 15.5);
+      expect(summary.full, isTrue);
+    });
+
+    test('only sales with refunds, only for the business', () async {
+      final refunded = await sellColaAndChips(inventoryId: null);
+      await sellColaAndChips(inventoryId: null); // never refunded
+      final items = await itemsByName(refunded);
+      await refunds.createRefund(
+        saleId: refunded,
+        lines: [RefundLineInput(saleItemId: items['Chips']!.id, quantity: 1)],
+        refundMethod: RefundMethod.whish,
+      );
+      await db
+          .into(db.localSaleRefunds)
+          .insert(
+            LocalSaleRefundsCompanion.insert(
+              id: 'other-refund',
+              businessId: 'other',
+              saleId: 'other-sale',
+              totalUsd: 1,
+              exchangeRateUsed: rate,
+              refundMethod: 'cash',
+              createdAt: DateTime.now(),
+            ),
+          );
+
+      final summaries = await refunds.refundSummaries('b');
+      expect(summaries.keys, [refunded]);
+      expect(summaries[refunded]!.refundedUsd, 2.0);
+      expect(await refunds.refundSummaries('nobody'), isEmpty);
+    });
+  });
 }

@@ -6,6 +6,7 @@ import '../models/refund.dart';
 import '../models/sale.dart';
 import '../utils/refund_rules.dart';
 import 'auth_provider.dart';
+import 'customer_provider.dart';
 import 'product_provider.dart';
 import 'sale_provider.dart';
 
@@ -138,6 +139,49 @@ final saleRefundStateProvider = FutureProvider.family<SaleRefundState?, String>(
   },
 );
 
+/// What has been refunded on one sale, for lists.
+class SaleRefundSummary {
+  final double refundedUsd;
+
+  /// Every unit of the sale came back.
+  final bool full;
+
+  const SaleRefundSummary({required this.refundedUsd, required this.full});
+}
+
+/// Refund summaries of the current business's sales, keyed by sale id.
+/// Sales without refunds are absent.
+final refundSummariesProvider = FutureProvider<Map<String, SaleRefundSummary>>((
+  ref,
+) async {
+  final business = ref.watch(currentBusinessProvider);
+  if (business == null) return {};
+  final rows = await ref
+      .watch(localRefundRepositoryProvider)
+      .refundSummaries(business.id);
+  return {
+    for (final e in rows.entries)
+      e.key: SaleRefundSummary(
+        refundedUsd: e.value.refundedUsd,
+        full: e.value.full,
+      ),
+  };
+});
+
+/// Phone number of a sale's customer from this phone's database, or null
+/// when there is no customer or no phone.
+final saleCustomerPhoneProvider = FutureProvider.family<String?, String?>((
+  ref,
+  customerId,
+) async {
+  if (customerId == null) return null;
+  final customer = await ref
+      .watch(localCustomerRepositoryProvider)
+      .getCustomerById(customerId);
+  final phone = customer?.phone?.trim();
+  return phone == null || phone.isEmpty ? null : phone;
+});
+
 /// Refund actions used by the refund screens.
 class RefundActions {
   final Ref ref;
@@ -169,6 +213,7 @@ class RefundActions {
           createdBy: ref.read(currentMemberProvider)?.userId,
         );
     ref.invalidate(saleRefundStateProvider(saleId));
+    ref.invalidate(refundSummariesProvider);
     ref.invalidate(salesListProvider);
     ref.invalidate(productListProvider);
     return id;
