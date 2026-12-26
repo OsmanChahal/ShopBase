@@ -1,13 +1,20 @@
-part of '../settings_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../models/tag.dart';
+import '../../providers/tag_provider.dart';
+import '../../theme/app_colors.dart';
+import '../../utils/error_text.dart';
 
 // ── Manage Tags Section ───────────────────────────────────────────────────────
 
-class _ManageTagsSection extends ConsumerStatefulWidget {
+class ManageTagsSection extends ConsumerStatefulWidget {
+  const ManageTagsSection({super.key});
+
   @override
-  ConsumerState<_ManageTagsSection> createState() => _ManageTagsSectionState();
+  ConsumerState<ManageTagsSection> createState() => _ManageTagsSectionState();
 }
 
-class _ManageTagsSectionState extends ConsumerState<_ManageTagsSection> {
+class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
   /// Narrowest the tag name field may get beside the Add button, at normal
   /// text size.
   static const _minFieldWidth = 160.0;
