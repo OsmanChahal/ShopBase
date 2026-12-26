@@ -64,6 +64,78 @@ void main() {
     expect((await syncedById())[id], isFalse);
   });
 
+  group('payment details', () {
+    Future<Map<String, dynamic>> queuedSale() async {
+      final entry = await db.select(db.syncQueueEntries).getSingle();
+      final payload = jsonDecode(entry.payloadJson) as Map<String, dynamic>;
+      return payload['sale'] as Map<String, dynamic>;
+    }
+
+    test('are stored on the sale and sent in the queue payload', () async {
+      final id = await sales.createSale(
+        businessId: 'b',
+        totalUsd: 13.5,
+        totalLbp: 1208250,
+        exchangeRate: 89500,
+        paymentType: 'split',
+        items: const [],
+        stockDeltas: const [],
+        payment: const SalePaymentDetails(
+          cardUsd: 10,
+          cashReceivedUsd: 5,
+          cashReceivedLbp: 0,
+          changeUsd: 0,
+          changeLbp: 134250,
+        ),
+      );
+
+      final row = (await sales.getSale(id))!;
+      expect(row.cardUsd, 10);
+      expect(row.cashReceivedUsd, 5);
+      expect(row.cashReceivedLbp, 0);
+      expect(row.changeUsd, 0);
+      expect(row.changeLbp, 134250);
+
+      final sent = await queuedSale();
+      expect(sent['card_usd'], 10);
+      expect(sent['cash_received_usd'], 5);
+      expect(sent['cash_received_lbp'], 0);
+      expect(sent['change_usd'], 0);
+      expect(sent['change_lbp'], 134250);
+    });
+
+    test('are null when not given (as before)', () async {
+      final id = await sales.createSale(
+        businessId: 'b',
+        totalUsd: 10,
+        totalLbp: 895000,
+        exchangeRate: 89500,
+        paymentType: 'cash',
+        items: const [],
+        stockDeltas: const [],
+      );
+
+      final row = (await sales.getSale(id))!;
+      expect(row.cardUsd, isNull);
+      expect(row.cashReceivedUsd, isNull);
+      expect(row.cashReceivedLbp, isNull);
+      expect(row.changeUsd, isNull);
+      expect(row.changeLbp, isNull);
+
+      final sent = await queuedSale();
+      for (final key in [
+        'card_usd',
+        'cash_received_usd',
+        'cash_received_lbp',
+        'change_usd',
+        'change_lbp',
+      ]) {
+        expect(sent.containsKey(key), isTrue, reason: key);
+        expect(sent[key], isNull, reason: key);
+      }
+    });
+  });
+
   test('markSaleSynced marks only that sale', () async {
     await addSale('s1');
     await addSale('s2');

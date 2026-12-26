@@ -7,6 +7,10 @@ class Business {
   final DateTime? currencyRateUpdatedAt;
   final DateTime createdAt;
 
+  /// Step that LBP change is rounded down to: 1 (no rounding), 1000, 5000 or
+  /// 10000. Chosen by the owner in Settings; 1 until they pick one.
+  final int lbpChangeRounding;
+
   const Business({
     required this.id,
     required this.ownerId,
@@ -15,6 +19,7 @@ class Business {
     required this.currencyRate,
     this.currencyRateUpdatedAt,
     required this.createdAt,
+    this.lbpChangeRounding = 1,
   });
 
   factory Business.fromJson(Map<String, dynamic> json) {
@@ -28,6 +33,7 @@ class Business {
           ? DateTime.parse(json['currency_rate_updated_at'] as String)
           : null,
       createdAt: DateTime.parse(json['created_at'] as String),
+      lbpChangeRounding: (json['lbp_change_rounding'] as int?) ?? 1,
     );
   }
 
@@ -51,6 +57,7 @@ class Business {
     double? currencyRate,
     DateTime? currencyRateUpdatedAt,
     DateTime? createdAt,
+    int? lbpChangeRounding,
   }) {
     return Business(
       id: id ?? this.id,
@@ -58,8 +65,10 @@ class Business {
       name: name ?? this.name,
       businessType: businessType ?? this.businessType,
       currencyRate: currencyRate ?? this.currencyRate,
-      currencyRateUpdatedAt: currencyRateUpdatedAt ?? this.currencyRateUpdatedAt,
+      currencyRateUpdatedAt:
+          currencyRateUpdatedAt ?? this.currencyRateUpdatedAt,
       createdAt: createdAt ?? this.createdAt,
+      lbpChangeRounding: lbpChangeRounding ?? this.lbpChangeRounding,
     );
   }
 }

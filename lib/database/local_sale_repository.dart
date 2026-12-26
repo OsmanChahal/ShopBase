@@ -6,6 +6,29 @@ import 'sync_queue_repository.dart';
 
 const _uuid = Uuid();
 
+/// How a sale was paid, beyond its payment type. Every field is optional:
+/// null means "not recorded" (as on sales made before these existed).
+class SalePaymentDetails {
+  /// Card part in USD (card sale = total, split = the card part).
+  final double? cardUsd;
+
+  /// Notes the customer handed over, per currency.
+  final double? cashReceivedUsd;
+  final double? cashReceivedLbp;
+
+  /// Change given back, per currency.
+  final double? changeUsd;
+  final double? changeLbp;
+
+  const SalePaymentDetails({
+    this.cardUsd,
+    this.cashReceivedUsd,
+    this.cashReceivedLbp,
+    this.changeUsd,
+    this.changeLbp,
+  });
+}
+
 /// Repository for sales against the local SQLite database.
 /// Creating a sale also decrements stock and enqueues a single 'sale' operation.
 class LocalSaleRepository {
@@ -64,6 +87,7 @@ class LocalSaleRepository {
     required List<Map<String, dynamic>> items,
     required List<Map<String, dynamic>> stockDeltas,
     String? inventoryId, // NEW (null = legacy fallback)
+    SalePaymentDetails? payment,
   }) async {
     // Local write + sync_queue enqueue commit together, so a crash can't leave
     // a change saved locally but never queued for sync.
@@ -132,6 +156,11 @@ class LocalSaleRepository {
                 paymentType: paymentType,
                 createdAt: now,
                 inventoryId: Value(inventoryId), // NEW
+                cardUsd: Value(payment?.cardUsd),
+                cashReceivedUsd: Value(payment?.cashReceivedUsd),
+                cashReceivedLbp: Value(payment?.cashReceivedLbp),
+                changeUsd: Value(payment?.changeUsd),
+                changeLbp: Value(payment?.changeLbp),
               ),
             );
 
@@ -197,6 +226,11 @@ class LocalSaleRepository {
             'total_lbp': totalLbp,
             'exchange_rate_used': exchangeRate,
             'payment_type': paymentType,
+            'card_usd': payment?.cardUsd,
+            'cash_received_usd': payment?.cashReceivedUsd,
+            'cash_received_lbp': payment?.cashReceivedLbp,
+            'change_usd': payment?.changeUsd,
+            'change_lbp': payment?.changeLbp,
             'created_at': now.toIso8601String(),
           },
           'items': itemsPayload,

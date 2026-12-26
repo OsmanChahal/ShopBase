@@ -48,6 +48,7 @@ class SaleActions {
     final localItems = await _saleRepo.getSaleItems(saleId);
     return localItems.map(localSaleItemToModel).toList();
   }
+
   LocalProductRepository get _productRepo =>
       ref.read(localProductRepositoryProvider);
 
@@ -199,5 +200,10 @@ Sale _localSaleToModel(LocalSale ls) {
     exchangeRateUsed: ls.exchangeRateUsed,
     paymentType: ls.paymentType,
     createdAt: ls.createdAt,
+    cardUsd: ls.cardUsd,
+    cashReceivedUsd: ls.cashReceivedUsd,
+    cashReceivedLbp: ls.cashReceivedLbp,
+    changeUsd: ls.changeUsd,
+    changeLbp: ls.changeLbp,
   );
 }
