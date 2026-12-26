@@ -8,6 +8,7 @@ import '../providers/auth_provider.dart';
 import '../providers/refund_provider.dart';
 import '../services/whatsapp_service.dart';
 import '../utils/formatters.dart';
+import '../utils/payment_labels.dart';
 import '../utils/phone.dart';
 import '../utils/error_text.dart';
 import '../utils/receipt_message.dart';
@@ -463,6 +464,23 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                       ),
                     ],
                   ),
+
+                  // How it was paid: card/cash parts, received and change
+                  for (final line in paymentDetailLines(widget.sale)) ...[
+                    const SizedBox(height: 6),
+                    _TotalLine(
+                      label: line.label,
+                      labelStyle: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
+                      ),
+                      value: line.value,
+                      valueStyle: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

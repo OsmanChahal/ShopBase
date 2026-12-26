@@ -57,6 +57,15 @@ class LocalSales extends Table {
   // NEW: which inventory this sale was made from. Nullable so rows created
   // before this version stay valid (null = legacy / Main).
   TextColumn get inventoryId => text().nullable()();
+  // How the sale was paid (v5). Nullable: older sales don't have them.
+  // Card part in USD (card sale = total, split = the card part).
+  RealColumn get cardUsd => real().nullable()();
+  // Notes the customer handed over, per currency.
+  RealColumn get cashReceivedUsd => real().nullable()();
+  RealColumn get cashReceivedLbp => real().nullable()();
+  // Change given back, per currency.
+  RealColumn get changeUsd => real().nullable()();
+  RealColumn get changeLbp => real().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -254,7 +263,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -281,6 +290,14 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localSaleRefundItems);
         await m.addColumn(localProducts, localProducts.returnDays);
         await markPushedSalesSynced();
+      }
+      // v4 -> v5 (cash received / change / split). Purely additive.
+      if (from < 5) {
+        await m.addColumn(localSales, localSales.cardUsd);
+        await m.addColumn(localSales, localSales.cashReceivedUsd);
+        await m.addColumn(localSales, localSales.cashReceivedLbp);
+        await m.addColumn(localSales, localSales.changeUsd);
+        await m.addColumn(localSales, localSales.changeLbp);
       }
     },
   );

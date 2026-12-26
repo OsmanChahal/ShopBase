@@ -10,6 +10,19 @@ class Sale {
   final DateTime createdAt;
   final List<SaleItem>? items; // Loaded separately when viewing details
 
+  /// How the sale was paid. All null on sales made before cash received and
+  /// change were recorded.
+  /// Card part in USD (card sale = total, split = the card part).
+  final double? cardUsd;
+
+  /// Notes the customer handed over, per currency.
+  final double? cashReceivedUsd;
+  final double? cashReceivedLbp;
+
+  /// Change given back, per currency.
+  final double? changeUsd;
+  final double? changeLbp;
+
   const Sale({
     required this.id,
     required this.businessId,
@@ -20,6 +33,11 @@ class Sale {
     required this.paymentType,
     required this.createdAt,
     this.items,
+    this.cardUsd,
+    this.cashReceivedUsd,
+    this.cashReceivedLbp,
+    this.changeUsd,
+    this.changeLbp,
   });
 
   factory Sale.fromJson(Map<String, dynamic> json) {
@@ -32,6 +50,11 @@ class Sale {
       exchangeRateUsed: (json['exchange_rate_used'] as num).toDouble(),
       paymentType: json['payment_type'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
+      cardUsd: (json['card_usd'] as num?)?.toDouble(),
+      cashReceivedUsd: (json['cash_received_usd'] as num?)?.toDouble(),
+      cashReceivedLbp: (json['cash_received_lbp'] as num?)?.toDouble(),
+      changeUsd: (json['change_usd'] as num?)?.toDouble(),
+      changeLbp: (json['change_lbp'] as num?)?.toDouble(),
     );
   }
 
@@ -57,6 +80,11 @@ class Sale {
       paymentType: paymentType,
       createdAt: createdAt,
       items: items ?? this.items,
+      cardUsd: cardUsd,
+      cashReceivedUsd: cashReceivedUsd,
+      cashReceivedLbp: cashReceivedLbp,
+      changeUsd: changeUsd,
+      changeLbp: changeLbp,
     );
   }
 }

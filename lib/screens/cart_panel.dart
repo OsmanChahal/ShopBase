@@ -15,12 +15,16 @@ import '../sync/sync_provider.dart';
 import '../widgets/loading_overlay.dart';
 import '../widgets/tag_picker_sheet.dart';
 import 'receipt_screen.dart';
+import '../utils/cash_payment.dart';
 import '../utils/formatters.dart';
 import '../utils/error_text.dart';
+import '../utils/payment_labels.dart';
 
 part 'cart_panel/cart_item_row.dart';
+part 'cart_panel/cash_payment_sheet.dart';
 part 'cart_panel/customer_picker.dart';
 part 'cart_panel/inline_customer_tags.dart';
+part 'cart_panel/payment_summary.dart';
 
 class CartPanel extends ConsumerStatefulWidget {
   const CartPanel({super.key});
@@ -33,9 +37,9 @@ class _CartPanelState extends ConsumerState<CartPanel> {
   /// Most of the body the checkout panel may take, so the items keep a part.
   static const _maxPanelFraction = 0.6;
 
-  /// Width the "Payment:" label and the Cash/Card buttons need side by side
-  /// at normal text size.
-  static const _paymentRowMinWidth = 260.0;
+  /// Width the "Payment:" label and the Cash/Card/Split buttons need side by
+  /// side at normal text size.
+  static const _paymentRowMinWidth = 340.0;
 
   bool _isCheckingOut = false;
 
@@ -70,9 +74,17 @@ class _CartPanelState extends ConsumerState<CartPanel> {
             paymentType: paymentType,
             businessId: business.id,
             customerId: customerId,
+            payment: CheckoutPayment(
+              cardUsd: ref.read(cardAmountProvider),
+              tender: ref.read(cashTenderProvider),
+              exactInLbp: ref.read(currencyDisplayProvider) == 'LBP',
+              changeMode: ref.read(changeModeProvider),
+              lbpStep: business.lbpChangeRounding,
+            ),
           );
 
-      // Clear cart on success
+      // Clear cart on success (this also resets the amount received and the
+      // card part, see cart_provider.dart).
       ref.read(cartProvider.notifier).clear();
       ref.read(paymentTypeProvider.notifier).state = 'cash';
       ref.read(selectedCustomerIdProvider.notifier).state = null;
@@ -136,6 +148,15 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     );
   }
 
+  void _openPaymentSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: false,
+      builder: (_) => const _CashPaymentSheet(),
+    );
+  }
+
   void _showPriceOverrideDialog(CartItem item) {
     showDialog(
       context: context,
@@ -151,6 +172,9 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     final totalLbp = ref.watch(cartTotalLbpProvider);
     final currencyDisplay = ref.watch(currencyDisplayProvider);
     final paymentType = ref.watch(paymentTypeProvider);
+    final canCheckout = ref.watch(
+      cartPaymentProvider.select((p) => p.canCheckout),
+    );
     final business = ref.watch(currentBusinessProvider);
     final rate = business?.currencyRate ?? 0;
 
@@ -318,7 +342,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                                             theme.colorScheme.primary,
                                       ),
                                     ),
-                                    const SizedBox(height: 12),
+                                    const SizedBox(height: 8),
 
                                     // Totals
                                     _TotalRow(
@@ -351,26 +375,37 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                                       ),
                                     ),
 
-                                    const SizedBox(height: 16),
+                                    const SizedBox(height: 8),
 
                                     // Payment type
                                     _paymentRow(theme, paymentType),
 
+                                    // How the cash (and card part) is paid
+                                    if (paymentType != 'card') ...[
+                                      const SizedBox(height: 8),
+                                      _PaymentSummary(
+                                        onTap: _openPaymentSheet,
+                                      ),
+                                    ],
+
                                     // Connect with Customer section (Always visible, optional)
-                                    const SizedBox(height: 12),
+                                    const SizedBox(height: 8),
                                     _CustomerPickerSection(theme: theme),
                                   ],
                                 ),
                               ),
                             ),
 
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 12),
 
                             // Checkout button: always visible.
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
-                                onPressed: cart.isEmpty || _isCheckingOut
+                                onPressed:
+                                    cart.isEmpty ||
+                                        _isCheckingOut ||
+                                        !canCheckout
                                     ? null
                                     : _checkout,
                                 icon: const Icon(Icons.check_circle_outline),
@@ -425,10 +460,17 @@ class _CartPanelState extends ConsumerState<CartPanel> {
           label: Text('Card'),
           icon: Icon(Icons.credit_card, size: 18),
         ),
+        ButtonSegment(
+          value: 'split',
+          label: Text('Split'),
+          icon: Icon(Icons.call_split, size: 18),
+        ),
       ],
       selected: {paymentType},
       onSelectionChanged: (val) {
         ref.read(paymentTypeProvider.notifier).state = val.first;
+        // A split needs the card amount straight away.
+        if (val.first == 'split') _openPaymentSheet();
       },
       style: SegmentedButton.styleFrom(
         selectedBackgroundColor:

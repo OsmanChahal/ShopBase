@@ -55,6 +55,11 @@ LocalSalesCompanion saleFromRemote(Map<String, dynamic> j) {
     createdAt: DateTime.parse(j['created_at'] as String),
     synced: const Value(true), // already exists on the server
     inventoryId: Value(j['inventory_id'] as String?),
+    cardUsd: Value((j['card_usd'] as num?)?.toDouble()),
+    cashReceivedUsd: Value((j['cash_received_usd'] as num?)?.toDouble()),
+    cashReceivedLbp: Value((j['cash_received_lbp'] as num?)?.toDouble()),
+    changeUsd: Value((j['change_usd'] as num?)?.toDouble()),
+    changeLbp: Value((j['change_lbp'] as num?)?.toDouble()),
   );
 }
 

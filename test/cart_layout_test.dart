@@ -13,6 +13,7 @@ import 'package:crm_pos/providers/customer_provider.dart';
 import 'package:crm_pos/providers/tag_provider.dart';
 import 'package:crm_pos/screens/cart_panel.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
+import 'package:crm_pos/utils/cash_payment.dart';
 
 import 'helpers/layout_harness.dart';
 
@@ -68,6 +69,9 @@ Future<void> _pumpCart(
   int items = 3,
   bool withCustomer = false,
   Future<List<Customer>> Function()? customers,
+  String paymentType = 'cash',
+  CashTender? tender,
+  double? cardUsd,
 }) async {
   // Start from a clean tree so an open dialog or sheet from the previous
   // case doesn't linger.
@@ -82,6 +86,9 @@ Future<void> _pumpCart(
           (ref) => (customers ?? () async => _customers)(),
         ),
         customerTagsProvider.overrideWith((ref, id) async => _tags),
+        paymentTypeProvider.overrideWith((ref) => paymentType),
+        if (tender != null) cashTenderProvider.overrideWith((ref) => tender),
+        if (cardUsd != null) cardAmountProvider.overrideWith((ref) => cardUsd),
         if (withCustomer) ...[
           selectedCustomerIdProvider.overrideWith((ref) => 'c1'),
           selectedCustomerNameProvider.overrideWith(
@@ -134,6 +141,37 @@ void main() {
 
     testWidgets('20 items', (tester) async {
       await expectNoOverflow(tester, () => _pumpCart(tester, items: 20));
+    });
+
+    testWidgets('cash received with change in both currencies', (tester) async {
+      await expectNoOverflow(
+        tester,
+        () => _pumpCart(
+          tester,
+          tender: const CashTender(usd: 9999999, lbp: 999999999),
+        ),
+      );
+    });
+
+    testWidgets('cash short (Still due)', (tester) async {
+      await expectNoOverflow(
+        tester,
+        () => _pumpCart(tester, tender: const CashTender(usd: 1)),
+      );
+    });
+
+    testWidgets('split without a card amount', (tester) async {
+      await expectNoOverflow(
+        tester,
+        () => _pumpCart(tester, paymentType: 'split'),
+      );
+    });
+
+    testWidgets('card (no payment summary)', (tester) async {
+      await expectNoOverflow(
+        tester,
+        () => _pumpCart(tester, paymentType: 'card'),
+      );
     });
   });
 
@@ -188,6 +226,33 @@ void main() {
           customers: () => Completer<List<Customer>>().future,
         ),
       );
+    });
+
+    testWidgets('cash payment sheet with change', (tester) async {
+      await expectNoOverflow(tester, () async {
+        await _pumpCart(
+          tester,
+          tender: const CashTender(usd: 9999999, lbp: 999999999),
+        );
+        await _tapVisible(tester, find.byKey(const Key('payment-summary')));
+        expect(find.text('Cash payment'), findsOneWidget);
+      });
+    });
+
+    testWidgets('cash payment sheet, still due', (tester) async {
+      await expectNoOverflow(tester, () async {
+        await _pumpCart(tester, tender: const CashTender(usd: 1));
+        await _tapVisible(tester, find.byKey(const Key('payment-summary')));
+        expect(find.byKey(const Key('payment-result')), findsOneWidget);
+      });
+    });
+
+    testWidgets('split payment sheet with a card amount error', (tester) async {
+      await expectNoOverflow(tester, () async {
+        await _pumpCart(tester, paymentType: 'split', cardUsd: 99999999);
+        await _tapVisible(tester, find.byKey(const Key('payment-summary')));
+        expect(find.text('Must be less than the total'), findsWidgets);
+      });
     });
 
     testWidgets('customer search sheet, error', (tester) async {

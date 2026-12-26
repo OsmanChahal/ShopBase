@@ -233,6 +233,28 @@ void main() {
       );
     });
 
+    testWidgets('receipt of a huge split sale with change', (tester) async {
+      final sale = Sale(
+        id: 's1',
+        businessId: 'b1',
+        totalUsd: _bigSale.totalUsd,
+        totalLbp: _bigSale.totalLbp,
+        exchangeRateUsed: 89500,
+        paymentType: 'split',
+        createdAt: _bigSale.createdAt,
+        items: _bigSale.items,
+        cardUsd: 9999.99,
+        cashReceivedUsd: 99999,
+        cashReceivedLbp: 999999999,
+        changeUsd: 99999,
+        changeLbp: 999999999,
+      );
+      await expectNoOverflow(
+        tester,
+        () => _pump(tester, ReceiptScreen(sale: sale), overrides: _refundable),
+      );
+    });
+
     testWidgets('receipt from checkout with the share button', (tester) async {
       await expectNoOverflow(
         tester,

@@ -68,6 +68,7 @@ String paymentTypeLabel(String paymentType) => switch (paymentType) {
       'cash' => 'Cash',
       'card' => 'Card',
       'credit' => 'Credit',
+      'split' => 'Split',
       '' => 'Unknown',
       _ => paymentType[0].toUpperCase() + paymentType.substring(1),
     };
