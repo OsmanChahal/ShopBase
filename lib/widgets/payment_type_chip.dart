@@ -8,6 +8,7 @@ IconData paymentTypeIcon(String paymentType) => switch (paymentType) {
   'cash' => Icons.payments_outlined,
   'card' => Icons.credit_card,
   'credit' => Icons.person_outline,
+  'split' => Icons.call_split,
   _ => Icons.receipt_long_outlined,
 };
 
@@ -25,6 +26,12 @@ IconData paymentTypeIcon(String paymentType) => switch (paymentType) {
       'credit' => (
         background: AppColors.primaryPurple.withValues(alpha: 0.08),
         foreground: AppColors.primaryPurple,
+      ),
+      // Blue, so split stands apart from cash green, card amber and credit
+      // purple; #1D4ED8 on #EFF6FF is about 6:1 (WCAG AA).
+      'split' => (
+        background: const Color(0xFFEFF6FF),
+        foreground: const Color(0xFF1D4ED8),
       ),
       _ => (background: AppColors.dividerLight, foreground: AppColors.textGray),
     };

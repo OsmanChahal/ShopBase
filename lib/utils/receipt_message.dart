@@ -1,5 +1,6 @@
 import '../models/sale.dart';
 import 'formatters.dart';
+import 'payment_labels.dart';
 
 /// Plain-text receipt sent over WhatsApp after checkout.
 ///
@@ -33,6 +34,13 @@ String buildReceiptMessage({
   buffer.writeln(
       '💵 *Total: \$${sale.totalUsd.toStringAsFixed(2)}*  (LBP ${formatLbpFull(sale.totalLbp)})');
   buffer.writeln('💳 Payment: $paymentLabel');
+  // Card/cash parts, then received/change, two per line.
+  final details = paymentDetailLines(sale);
+  for (var i = 0; i < details.length; i += 2) {
+    buffer.writeln(
+      '   ${details.skip(i).take(2).map((d) => '${d.label}: ${d.value}').join(' · ')}',
+    );
+  }
   buffer.writeln();
   buffer.write('Thank you for your purchase! 🙏');
 

@@ -108,6 +108,63 @@ void main() {
       );
       expect(msg, contains('💳 Payment: Credit'));
     });
+
+    test('split sale with change lists the parts, received and change', () {
+      final msg = buildReceiptMessage(
+        sale: Sale(
+          id: 's1',
+          businessId: 'b1',
+          totalUsd: 13.5,
+          totalLbp: 1208250,
+          exchangeRateUsed: 89500,
+          paymentType: 'split',
+          createdAt: DateTime.utc(2026, 3, 5, 14, 7),
+          items: twoItems,
+          cardUsd: 10,
+          cashReceivedUsd: 5,
+          cashReceivedLbp: 0,
+          changeUsd: 1.5,
+          changeLbp: 0,
+        ),
+        businessName: 'Shop',
+      );
+      expect(
+        msg,
+        contains(
+          '💳 Payment: Split\n'
+          '   Card: \$10.00 · Cash: \$3.50\n'
+          '   Received: \$5.00 · Change: \$1.50\n',
+        ),
+      );
+    });
+
+    test('cash sale with change adds received and change', () {
+      final msg = buildReceiptMessage(
+        sale: Sale(
+          id: 's1',
+          businessId: 'b1',
+          totalUsd: 13.5,
+          totalLbp: 1208250,
+          exchangeRateUsed: 89500,
+          paymentType: 'cash',
+          createdAt: DateTime.utc(2026, 3, 5, 14, 7),
+          items: twoItems,
+          cardUsd: 0,
+          cashReceivedUsd: 20,
+          cashReceivedLbp: 0,
+          changeUsd: 0,
+          changeLbp: 580000,
+        ),
+        businessName: 'Shop',
+      );
+      expect(
+        msg,
+        contains(
+          '💳 Payment: Cash\n'
+          '   Received: \$20.00 · Change: LBP 580,000\n',
+        ),
+      );
+    });
   });
 
   test('formatDateDayMonYear', () {

@@ -235,12 +235,7 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
                 ],
 
                 const SizedBox(height: 16),
-                _ResultBox(
-                  payment: p,
-                  tender: tender,
-                  mode: mode,
-                  display: display,
-                ),
+                _ResultBox(payment: p, tender: tender, display: display),
               ],
 
               const SizedBox(height: 20),
@@ -263,13 +258,11 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
 class _ResultBox extends StatelessWidget {
   final CartPayment payment;
   final CashTender? tender;
-  final ChangeMode mode;
   final String display;
 
   const _ResultBox({
     required this.payment,
     required this.tender,
-    required this.mode,
     required this.display,
   });
 
@@ -286,7 +279,7 @@ class _ResultBox extends StatelessWidget {
       text = _stillDueLabel(payment);
       color = theme.colorScheme.error;
     } else {
-      final change = _changeLabel(cash, mode);
+      final change = _changeLabel(cash);
       text = change.isEmpty ? 'No change' : 'Change: $change';
       // Darker than AppColors.statusSuccess so the text keeps 4.5:1
       // contrast on its light tint (WCAG AA).

@@ -18,6 +18,7 @@ import 'receipt_screen.dart';
 import '../utils/cash_payment.dart';
 import '../utils/formatters.dart';
 import '../utils/error_text.dart';
+import '../utils/payment_labels.dart';
 
 part 'cart_panel/cart_item_row.dart';
 part 'cart_panel/cash_payment_sheet.dart';

@@ -7,18 +7,12 @@ String _usdLabel(double usd, {bool whole = false}) =>
     : '\$${usd.toStringAsFixed(2)}';
 
 /// Notes handed over, e.g. "$10.00 + LBP 400,000".
-String _receivedLabel(CashResult cash) => [
-  if (cash.receivedUsd > 0 || cash.receivedLbp == 0)
-    _usdLabel(cash.receivedUsd),
-  if (cash.receivedLbp > 0) 'LBP ${formatLbpFull(cash.receivedLbp)}',
-].join(' + ');
+String _receivedLabel(CashResult cash) =>
+    receivedLabel(cash.receivedUsd, cash.receivedLbp);
 
 /// Change given, e.g. "LBP 580,000", "$6.50" or "$6 + LBP 44,000".
-String _changeLabel(CashResult cash, ChangeMode mode) => [
-  if (cash.changeUsd > 0)
-    _usdLabel(cash.changeUsd, whole: mode == ChangeMode.mixed),
-  if (cash.changeLbp > 0) 'LBP ${formatLbpFull(cash.changeLbp)}',
-].join(' + ');
+String _changeLabel(CashResult cash) =>
+    changeLabel(cash.changeUsd, cash.changeLbp);
 
 /// "Still due $3.50 · LBP 313,250".
 String _stillDueLabel(CartPayment p) =>
@@ -30,12 +24,11 @@ String _stillDueLabel(CartPayment p) =>
 (String, bool) _cashLine(
   CartPayment p,
   CashTender? tender,
-  ChangeMode mode,
   String displayCurrency,
 ) {
   if (tender == null) return ('Exact amount ($displayCurrency)', false);
   if (p.cash.isShort) return (_stillDueLabel(p), true);
-  final change = _changeLabel(p.cash, mode);
+  final change = _changeLabel(p.cash);
   if (change.isNotEmpty) return ('Change $change', false);
   if (p.cash.keptLbp > 0) {
     return ('No change (LBP ${formatLbpFull(p.cash.keptLbp)} kept)', false);
@@ -55,7 +48,6 @@ class _PaymentSummary extends ConsumerWidget {
     final theme = Theme.of(context);
     final p = ref.watch(cartPaymentProvider);
     final tender = ref.watch(cashTenderProvider);
-    final mode = ref.watch(changeModeProvider);
     final display = ref.watch(currencyDisplayProvider);
     final card = ref.watch(cardAmountProvider);
 
@@ -67,7 +59,7 @@ class _PaymentSummary extends ConsumerWidget {
       subtitle = p.splitError!;
       isError = true;
     } else {
-      final (line, error) = _cashLine(p, tender, mode, display);
+      final (line, error) = _cashLine(p, tender, display);
       isError = error;
       if (p.paymentType == 'split') {
         title =
