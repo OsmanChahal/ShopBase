@@ -211,6 +211,16 @@ class AuthNotifier extends StateNotifier<AuthBusinessState> {
     }
   }
 
+  /// Update the LBP change rounding step for the current business.
+  Future<void> updateLbpRounding(int step) async {
+    final business = state.business;
+    if (business == null) {
+      throw Exception('No business loaded.');
+    }
+    final updated = await _authService.updateLbpRounding(business.id, step);
+    state = AuthBusinessState.authenticated(updated, state.member);
+  }
+
   /// Update the name of the current business.
   Future<void> updateBusinessName(String name) async {
     final business = state.business;

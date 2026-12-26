@@ -3,6 +3,11 @@ import '../models/business.dart';
 import '../models/business_member.dart';
 import 'package:uuid/uuid.dart';
 
+/// Allowed LBP change rounding steps (1 = no rounding). Must match the
+/// `businesses_lbp_change_rounding_check` constraint in
+/// supabase/migrations/20261226_sale_payments.sql.
+const kLbpRoundingSteps = [1, 1000, 5000, 10000];
+
 class AuthService {
   final SupabaseClient _client;
   static const _uuid = Uuid();
@@ -268,6 +273,25 @@ class AuthService {
       return Business.fromJson(response);
     } catch (e) {
       throw Exception('Failed to update exchange rate. Please try again.');
+    }
+  }
+
+  /// Update the step LBP change is rounded down to (see [kLbpRoundingSteps]).
+  Future<Business> updateLbpRounding(String businessId, int step) async {
+    if (!kLbpRoundingSteps.contains(step)) {
+      throw Exception('Invalid rounding step.');
+    }
+    try {
+      final response = await _client
+          .from('businesses')
+          .update({'lbp_change_rounding': step})
+          .eq('id', businessId)
+          .select()
+          .single();
+
+      return Business.fromJson(response);
+    } catch (e) {
+      throw Exception('Failed to update change rounding. Please try again.');
     }
   }
 }
