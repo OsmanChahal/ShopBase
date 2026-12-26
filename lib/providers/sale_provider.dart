@@ -7,6 +7,7 @@ import '../database/local_sale_repository.dart';
 import '../models/cart_item.dart';
 import '../models/sale.dart';
 import '../services/sale_service.dart';
+import '../utils/cash_payment.dart';
 import 'auth_provider.dart';
 import 'customer_provider.dart';
 import 'product_provider.dart';
@@ -34,6 +35,81 @@ final salesListProvider = FutureProvider<List<Sale>>((ref) async {
 
   return localSales.map(_localSaleToModel).toList();
 });
+
+/// What the cashier chose at checkout. Checkout recomputes the money from its
+/// own total, so a stale screen can't save a wrong amount.
+class CheckoutPayment {
+  /// Card part in USD; only used for 'split' sales.
+  final double? cardUsd;
+
+  /// Notes the customer handed over; null = "Exact".
+  final CashTender? tender;
+
+  /// For "Exact": the cash was received in LBP (the cart shows LBP).
+  final bool exactInLbp;
+
+  /// Currency the change is given in.
+  final ChangeMode changeMode;
+
+  /// The business's LBP change rounding (1 = none).
+  final int lbpStep;
+
+  const CheckoutPayment({
+    this.cardUsd,
+    this.tender,
+    this.exactInLbp = false,
+    this.changeMode = ChangeMode.lbp,
+    this.lbpStep = 1,
+  });
+}
+
+/// Turns the cashier's [payment] into what is stored on the sale. Throws,
+/// before anything is saved, when a split's card part is invalid or the cash
+/// received is short.
+SalePaymentDetails salePaymentDetails({
+  required CheckoutPayment payment,
+  required String paymentType,
+  required double totalUsd,
+  required double exchangeRate,
+}) {
+  if (paymentType == 'card') {
+    return SalePaymentDetails(cardUsd: (totalUsd * 100).roundToDouble() / 100);
+  }
+
+  double cardUsd = 0;
+  if (paymentType == 'split') {
+    final error = splitCardError(payment.cardUsd, totalUsd);
+    if (error != null) throw Exception(error);
+    cardUsd = (payment.cardUsd! * 100).roundToDouble() / 100;
+  }
+
+  final cash = computeCash(
+    cashDueUsd: cashDueUsd(
+      totalUsd: totalUsd,
+      paymentType: paymentType,
+      cardUsd: cardUsd,
+    ),
+    rate: exchangeRate,
+    lbpStep: payment.lbpStep,
+    tender: payment.tender,
+    exactInLbp: payment.exactInLbp,
+    mode: payment.changeMode,
+  );
+  if (cash.isShort) {
+    throw Exception(
+      'Cash received is short by '
+      '\$${cash.shortUsd(exchangeRate).toStringAsFixed(2)}',
+    );
+  }
+
+  return SalePaymentDetails(
+    cardUsd: cardUsd,
+    cashReceivedUsd: cash.receivedUsd,
+    cashReceivedLbp: cash.receivedLbp,
+    changeUsd: cash.changeUsd,
+    changeLbp: cash.changeLbp,
+  );
+}
 
 /// Helper class for sale/checkout actions using the local database.
 class SaleActions {
@@ -65,6 +141,7 @@ class SaleActions {
     required String paymentType,
     required String businessId,
     String? customerId,
+    CheckoutPayment? payment,
   }) async {
     if (cartItems.isEmpty) {
       throw Exception('Cart is empty');
@@ -107,6 +184,17 @@ class SaleActions {
     final totalUsd = cartItems.fold(0.0, (sum, item) => sum + item.subtotalUsd);
     final totalLbp = totalUsd * exchangeRate;
 
+    // How it was paid (cash received, change, card part). Throws before
+    // anything is saved if the payment doesn't cover the total.
+    final details = payment == null
+        ? null
+        : salePaymentDetails(
+            payment: payment,
+            paymentType: paymentType,
+            totalUsd: totalUsd,
+            exchangeRate: exchangeRate,
+          );
+
     // 3. Build items and stock deltas
     final items = cartItems.map((item) {
       return {
@@ -133,6 +221,7 @@ class SaleActions {
       items: items,
       stockDeltas: stockDeltas,
       inventoryId: inventoryId,
+      payment: details,
     );
 
     // 5. Invalidate providers to refresh UI
@@ -165,6 +254,11 @@ class SaleActions {
       paymentType: paymentType,
       createdAt: DateTime.now().toUtc(),
       items: saleItems,
+      cardUsd: details?.cardUsd,
+      cashReceivedUsd: details?.cashReceivedUsd,
+      cashReceivedLbp: details?.cashReceivedLbp,
+      changeUsd: details?.changeUsd,
+      changeLbp: details?.changeLbp,
     );
 
     return sale;
