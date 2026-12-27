@@ -300,7 +300,10 @@ void main() {
           tester,
           screen: const EditLocationScreen(inventoryId: 'inv1'),
         );
-        await _scrollTo(tester, find.text('Archive Location'));
+        await _scrollTo(
+          tester,
+          find.text(l10nOf(tester).locationEditArchiveButton),
+        );
       });
     });
 

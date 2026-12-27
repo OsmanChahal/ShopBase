@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/app_database.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/inventory_actions_provider.dart';
 import '../providers/inventory_provider.dart';
@@ -19,9 +20,16 @@ class ManageLocationsScreen extends ConsumerWidget {
     LocalInventory inv,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
     try {
       await ref.read(inventoryActionsProvider).unarchive(inv.id);
-      messenger.showSnackBar(SnackBar(content: Text('"${inv.name}" restored')));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l.locationManageRestored(inv.name),
+          ),
+        ),
+      );
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text(errorText(e))),
@@ -35,21 +43,22 @@ class ManageLocationsScreen extends ConsumerWidget {
     final active = ref.watch(inventorySummariesProvider).valueOrNull ?? [];
     final archived = ref.watch(archivedInventoriesProvider).valueOrNull ?? [];
     final primaryId = ref.watch(primaryInventoryIdProvider).valueOrNull;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: LocDesign.surface,
       appBar: locAppBar(
         context,
-        title: 'Manage Locations',
-        subtitle: 'WAREHOUSES & BRANCHES',
+        title: l.locationManageTitle,
+        subtitle: l.locationManageSubtitle,
         subtitleColor: LocDesign.purple,
       ),
       body: !isAdmin
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(32),
+                padding: const EdgeInsets.all(32),
                 child: Text(
-                  'Only the owner or an admin can manage locations.',
+                  l.locationManageAdminOnly,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -110,8 +119,8 @@ class ManageLocationsScreen extends ConsumerWidget {
                                       ),
                                       if (s.inventory.id == primaryId) ...[
                                         const SizedBox(width: 8),
-                                        const LocBadge(
-                                          'PRIMARY',
+                                        LocBadge(
+                                          l.locationSwitchPrimary,
                                           bg: LocDesign.purple,
                                           fg: Colors.white,
                                         ),
@@ -120,7 +129,8 @@ class ManageLocationsScreen extends ConsumerWidget {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    '${s.products} Products • ${s.units} Units',
+                                    '${l.locationSwitchProducts(s.products)}'
+                                    ' • ${l.locationSwitchUnits(s.units)}',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: LocDesign.muted,
@@ -140,11 +150,14 @@ class ManageLocationsScreen extends ConsumerWidget {
                   ),
                 if (archived.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  const Padding(
-                    padding: EdgeInsetsDirectional.only(start: 4, bottom: 8),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 4,
+                      bottom: 8,
+                    ),
                     child: Text(
-                      'ARCHIVED',
-                      style: TextStyle(
+                      l.locationManageArchived,
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
@@ -180,7 +193,7 @@ class ManageLocationsScreen extends ConsumerWidget {
                             ),
                             TextButton(
                               onPressed: () => _restore(context, ref, inv),
-                              child: const Text('Restore'),
+                              child: Text(l.locationManageRestore),
                             ),
                           ],
                         ),
@@ -200,7 +213,7 @@ class ManageLocationsScreen extends ConsumerWidget {
               child: SafeArea(
                 top: false,
                 child: LocPrimaryButton(
-                  label: 'Add New Warehouse / Branch',
+                  label: l.locationSwitchAdd,
                   icon: Icons.add_rounded,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(

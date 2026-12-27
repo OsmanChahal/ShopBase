@@ -9,6 +9,8 @@ import 'package:crm_pos/screens/add_location_screen.dart';
 import 'package:crm_pos/screens/edit_location_screen.dart';
 import 'package:crm_pos/widgets/location_form_widgets.dart';
 
+import 'helpers/l10n.dart';
+
 final _main = LocalInventory(
   id: 'inv0',
   businessId: 'b1',
@@ -37,7 +39,11 @@ Future<void> _pump(WidgetTester tester, Widget screen) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: _overrides,
-      child: MaterialApp(home: screen),
+      child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: screen,
+      ),
     ),
   );
   await tester.pump();

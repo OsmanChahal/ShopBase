@@ -1691,4 +1691,414 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get locationFormFacilitySoon => 'Facility type — coming soon';
+
+  @override
+  String get locationFormMapSoon => 'Map pin — coming soon';
+
+  @override
+  String get locationFormAddressSoon => 'Address & contact — coming soon';
+
+  @override
+  String get locationFormStaffAccess => 'Staff Access';
+
+  @override
+  String locationFormUnitsBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count units',
+      one: '1 unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationAddTitle => 'Add Warehouse / Branch';
+
+  @override
+  String get locationAddSubtitle => 'LOCATION SETUP';
+
+  @override
+  String get locationAddAdminOnly =>
+      'Only the owner or an admin can add locations.';
+
+  @override
+  String get locationAddGeneral => 'General Information';
+
+  @override
+  String get locationAddRequired => 'Required';
+
+  @override
+  String get locationAddName => 'Location / Branch Name';
+
+  @override
+  String get locationAddNameHint => 'e.g., North Apiary Hub, Mall Branch POS';
+
+  @override
+  String get locationAddSystemId => 'Auto-generated System ID';
+
+  @override
+  String get locationAddFacilityType => 'Facility Type';
+
+  @override
+  String get locationAddTypeHub => 'Central Hub';
+
+  @override
+  String get locationAddTypeHubSub => 'Main Warehouse';
+
+  @override
+  String get locationAddTypeKiosk => 'Retail Kiosk';
+
+  @override
+  String get locationAddTypeKioskSub => 'Storefront / Mall';
+
+  @override
+  String get locationAddTypeFarm => 'Apiary Farm';
+
+  @override
+  String get locationAddTypeFarmSub => 'Harvest & Bulk';
+
+  @override
+  String get locationAddTypeFulfillment => 'Fulfillment';
+
+  @override
+  String get locationAddTypeFulfillmentSub => 'E-Commerce hub';
+
+  @override
+  String get locationAddAddressSection => 'Address & Branch Lead';
+
+  @override
+  String get locationAddPinOnMap => 'Pin on Map';
+
+  @override
+  String get locationAddStreet => 'Street Address';
+
+  @override
+  String get locationAddStreetHint => 'Building No, Street name, District';
+
+  @override
+  String get locationAddCity => 'City / Municipality';
+
+  @override
+  String get locationAddCityHint => 'e.g. Beirut';
+
+  @override
+  String get locationAddPostal => 'Postal Code';
+
+  @override
+  String get locationAddPostalHint => 'e.g. 11564';
+
+  @override
+  String get locationAddManager => 'Responsible Manager / Contact';
+
+  @override
+  String get locationAddManagerHint => 'Manager\'s full name';
+
+  @override
+  String get locationAddPhone => 'Phone Number';
+
+  @override
+  String get locationAddSettings => 'Inventory & POS Settings';
+
+  @override
+  String get locationAddPos => 'Enable Point of Sale (POS)';
+
+  @override
+  String get locationAddPosSub =>
+      'Allow direct sales and checkout from this branch';
+
+  @override
+  String get locationAddThreshold => 'Low Stock Alert Threshold';
+
+  @override
+  String get locationAddThresholdSub =>
+      'Trigger warning tags when stock dips below';
+
+  @override
+  String get locationAddPrimary => 'Set as Primary Warehouse';
+
+  @override
+  String get locationAddPrimarySub =>
+      'New purchases default to this hub unless chosen otherwise';
+
+  @override
+  String get locationAddNextStep => 'Next Step: Product Allocation';
+
+  @override
+  String locationAddNextStepBody(String location) {
+    return 'Once saved, you can immediately transfer products from $location.';
+  }
+
+  @override
+  String get locationAddAnotherLocation => 'another location';
+
+  @override
+  String get locationAddSave => 'Save & Add Location';
+
+  @override
+  String get locationAddDiscardBack => 'Discard & Go Back';
+
+  @override
+  String locationAddAccessFailed(int count) {
+    return 'Location created, but $count staff access setting(s) could not be saved. Set them from Manage Locations.';
+  }
+
+  @override
+  String locationAddCreated(String name) {
+    return '\"$name\" created';
+  }
+
+  @override
+  String get locationAddCreatedBody =>
+      'It is empty for now. You can switch to it, or move stock in from another location.';
+
+  @override
+  String get locationAddDone => 'Done';
+
+  @override
+  String get locationAddTransferIn => 'Transfer stock in';
+
+  @override
+  String get locationAddSwitchTo => 'Switch to it';
+
+  @override
+  String get locationAddDiscardTitle => 'Discard this location?';
+
+  @override
+  String get locationAddDiscardBody => 'What you typed will be lost.';
+
+  @override
+  String get locationAddKeepEditing => 'Keep editing';
+
+  @override
+  String get locationAddDiscard => 'Discard';
+
+  @override
+  String get locationNameRequired => 'Name is required';
+
+  @override
+  String get locationNameTooLong => 'Keep the name under 40 characters';
+
+  @override
+  String get locationNameDuplicate =>
+      'A location with this name already exists';
+
+  @override
+  String get locationArchivePrimary =>
+      'The primary location can\'t be archived.';
+
+  @override
+  String get locationArchiveLast =>
+      'You can\'t archive your last active location.';
+
+  @override
+  String locationArchiveAllocated(int count) {
+    return 'Cannot archive while $count units are allocated. Transfer the remaining stock out first.';
+  }
+
+  @override
+  String get locationEditTitle => 'Edit Location';
+
+  @override
+  String get locationEditSubtitle => 'WAREHOUSE SETTINGS';
+
+  @override
+  String get locationEditGone => 'This location is no longer available.';
+
+  @override
+  String get locationEditRenamed => 'Location renamed';
+
+  @override
+  String locationEditArchiveTitle(String name) {
+    return 'Archive \"$name\"?';
+  }
+
+  @override
+  String get locationEditArchiveBody =>
+      'It disappears from the POS, the switcher and transfers. Past sales and history are kept, and you can restore it later from Manage.';
+
+  @override
+  String get locationEditArchive => 'Archive';
+
+  @override
+  String locationEditArchived(String name) {
+    return '\"$name\" archived';
+  }
+
+  @override
+  String locationEditTotalUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Total Units',
+      one: '1 Total Unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationEditNeedsAttention => 'Needs attention';
+
+  @override
+  String locationEditAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Alerts',
+      one: '1 Alert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationEditProfile => 'Location Profile';
+
+  @override
+  String get locationEditQuickRename => 'Quick Rename';
+
+  @override
+  String get locationEditNameLabel => 'Warehouse / Location Name';
+
+  @override
+  String get locationEditNameHint => 'Location name';
+
+  @override
+  String get locationEditType => 'Type';
+
+  @override
+  String get locationEditCode => 'Identifier Code';
+
+  @override
+  String get locationEditAddress => 'Address & Operations';
+
+  @override
+  String get locationEditStorage => 'Physical Storage Details';
+
+  @override
+  String get locationEditStorageHint => 'Address, aisle, sector...';
+
+  @override
+  String get locationEditOpsManager => 'Operations Manager';
+
+  @override
+  String get locationEditOpsManagerHint => 'Manager name and phone';
+
+  @override
+  String get locationEditRules => 'Inventory Rules & Alerts';
+
+  @override
+  String get locationEditDefaultAlert => 'Default Low Stock Alert';
+
+  @override
+  String get locationEditDefaultAlertSub =>
+      'Triggers reorder badge on products';
+
+  @override
+  String get locationEditPosTerminal => 'Active POS Cashier Terminal';
+
+  @override
+  String get locationEditPosTerminalSub =>
+      'Enable direct checkouts at this facility';
+
+  @override
+  String get locationEditRestock => 'Restock Notifications';
+
+  @override
+  String get locationEditRestockSub =>
+      'Send push alerts when items fall under threshold';
+
+  @override
+  String get locationEditGovernance => 'Location Governance';
+
+  @override
+  String get locationEditArchiveHeader => 'Deactivate or Archive Location';
+
+  @override
+  String get locationEditArchiveHint =>
+      'Archiving hides this location from the POS and transfers. History is kept and you can restore it from Manage.';
+
+  @override
+  String get locationEditTransferFirst => 'Transfer Stock First';
+
+  @override
+  String get locationEditArchiveButton => 'Archive Location';
+
+  @override
+  String get locationEditSave => 'Save Changes';
+
+  @override
+  String locationEditTransferOut(String name) {
+    return 'Transfer Stock Out of $name';
+  }
+
+  @override
+  String get locationManageTitle => 'Manage Locations';
+
+  @override
+  String get locationManageSubtitle => 'WAREHOUSES & BRANCHES';
+
+  @override
+  String get locationManageAdminOnly =>
+      'Only the owner or an admin can manage locations.';
+
+  @override
+  String get locationManageArchived => 'ARCHIVED';
+
+  @override
+  String get locationManageRestore => 'Restore';
+
+  @override
+  String locationManageRestored(String name) {
+    return '\"$name\" restored';
+  }
+
+  @override
+  String get inventoryAccessNeedsPos =>
+      'Selling also needs the \'Use POS\' permission';
+
+  @override
+  String get inventoryAccessNeedsEdit =>
+      'Editing also needs the \'Edit Inventory\' permission';
+
+  @override
+  String get inventoryAccessNeedsView =>
+      'Viewing needs \'View Inventory\', \'Use POS\' or \'View Dashboard\'';
+
+  @override
+  String inventoryAccessNote(String extra) {
+    return 'Owners and admins always have full access. Sell = use the POS, View = see stock and sales, Edit = change stock and prices and move stock. $extra';
+  }
+
+  @override
+  String get inventoryAccessSell => 'Sell';
+
+  @override
+  String get inventoryAccessView => 'View';
+
+  @override
+  String get inventoryAccessEdit => 'Edit';
+
+  @override
+  String get inventoryAccessOffline =>
+      'Connect to the internet to load your staff list.';
+
+  @override
+  String get inventoryAccessNoStaff =>
+      'No active staff yet. Invite people from Manage Staff, then choose their access here.';
+
+  @override
+  String get inventoryAccessStaffMember => 'Staff member';
+
+  @override
+  String get inventoryAccessSavesInstantly => 'Changes save instantly.';
+
+  @override
+  String get inventoryAccessDraft =>
+      'Applied when you save. Leave everyone off to keep the location private to owners and admins.';
+
+  @override
+  String get inventoryAccessNoLocations => 'No locations yet.';
 }

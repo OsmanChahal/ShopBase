@@ -1736,4 +1736,443 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get locationFormFacilitySoon => 'نوع المنشأة — قريباً';
+
+  @override
+  String get locationFormMapSoon => 'الموقع على الخريطة — قريباً';
+
+  @override
+  String get locationFormAddressSoon => 'العنوان والتواصل — قريباً';
+
+  @override
+  String get locationFormStaffAccess => 'صلاحيات الموظفين';
+
+  @override
+  String locationFormUnitsBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وحدة',
+      many: '$count وحدة',
+      few: '$count وحدات',
+      two: 'وحدتان',
+      one: 'وحدة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationAddTitle => 'إضافة مستودع / فرع';
+
+  @override
+  String get locationAddSubtitle => 'إعداد الفرع';
+
+  @override
+  String get locationAddAdminOnly => 'فقط المالك أو المسؤول يمكنه إضافة فروع.';
+
+  @override
+  String get locationAddGeneral => 'معلومات عامة';
+
+  @override
+  String get locationAddRequired => 'مطلوب';
+
+  @override
+  String get locationAddName => 'اسم الفرع';
+
+  @override
+  String get locationAddNameHint => 'مثلاً: مستودع الشمال، فرع المول';
+
+  @override
+  String get locationAddSystemId => 'رقم النظام التلقائي';
+
+  @override
+  String get locationAddFacilityType => 'نوع المنشأة';
+
+  @override
+  String get locationAddTypeHub => 'مركز رئيسي';
+
+  @override
+  String get locationAddTypeHubSub => 'المستودع الرئيسي';
+
+  @override
+  String get locationAddTypeKiosk => 'كشك بيع';
+
+  @override
+  String get locationAddTypeKioskSub => 'واجهة محل / مول';
+
+  @override
+  String get locationAddTypeFarm => 'منحل';
+
+  @override
+  String get locationAddTypeFarmSub => 'حصاد وكميات كبيرة';
+
+  @override
+  String get locationAddTypeFulfillment => 'تجهيز الطلبات';
+
+  @override
+  String get locationAddTypeFulfillmentSub => 'مركز التجارة الإلكترونية';
+
+  @override
+  String get locationAddAddressSection => 'العنوان ومسؤول الفرع';
+
+  @override
+  String get locationAddPinOnMap => 'تحديد على الخريطة';
+
+  @override
+  String get locationAddStreet => 'عنوان الشارع';
+
+  @override
+  String get locationAddStreetHint => 'رقم المبنى، اسم الشارع، المنطقة';
+
+  @override
+  String get locationAddCity => 'المدينة / البلدية';
+
+  @override
+  String get locationAddCityHint => 'مثلاً: بيروت';
+
+  @override
+  String get locationAddPostal => 'الرمز البريدي';
+
+  @override
+  String get locationAddPostalHint => 'مثلاً: 11564';
+
+  @override
+  String get locationAddManager => 'المدير المسؤول / جهة التواصل';
+
+  @override
+  String get locationAddManagerHint => 'الاسم الكامل للمدير';
+
+  @override
+  String get locationAddPhone => 'رقم الهاتف';
+
+  @override
+  String get locationAddSettings => 'إعدادات المخزون ونقطة البيع';
+
+  @override
+  String get locationAddPos => 'تفعيل نقطة البيع';
+
+  @override
+  String get locationAddPosSub => 'السماح بالبيع والدفع مباشرة من هذا الفرع';
+
+  @override
+  String get locationAddThreshold => 'حد تنبيه المخزون المنخفض';
+
+  @override
+  String get locationAddThresholdSub =>
+      'إظهار شارات تنبيه عندما ينخفض المخزون عن';
+
+  @override
+  String get locationAddPrimary => 'تعيين كمستودع رئيسي';
+
+  @override
+  String get locationAddPrimarySub =>
+      'المشتريات الجديدة تذهب إلى هذا المستودع ما لم يُختر غيره';
+
+  @override
+  String get locationAddNextStep => 'الخطوة التالية: توزيع المنتجات';
+
+  @override
+  String locationAddNextStepBody(String location) {
+    return 'بعد الحفظ، يمكنك فوراً نقل منتجات من $location.';
+  }
+
+  @override
+  String get locationAddAnotherLocation => 'فرع آخر';
+
+  @override
+  String get locationAddSave => 'حفظ وإضافة الفرع';
+
+  @override
+  String get locationAddDiscardBack => 'تجاهل والرجوع';
+
+  @override
+  String locationAddAccessFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تم إنشاء الفرع، لكن تعذّر حفظ $count إعداد من صلاحيات الموظفين. اضبطها من إدارة الفروع.',
+      many:
+          'تم إنشاء الفرع، لكن تعذّر حفظ $count إعدادًا من صلاحيات الموظفين. اضبطها من إدارة الفروع.',
+      few:
+          'تم إنشاء الفرع، لكن تعذّر حفظ $count إعدادات من صلاحيات الموظفين. اضبطها من إدارة الفروع.',
+      two:
+          'تم إنشاء الفرع، لكن تعذّر حفظ إعدادين من صلاحيات الموظفين. اضبطهما من إدارة الفروع.',
+      one:
+          'تم إنشاء الفرع، لكن تعذّر حفظ إعداد واحد من صلاحيات الموظفين. اضبطه من إدارة الفروع.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String locationAddCreated(String name) {
+    return 'تم إنشاء \"$name\"';
+  }
+
+  @override
+  String get locationAddCreatedBody =>
+      'الفرع فارغ حالياً. يمكنك التبديل إليه، أو نقل بضاعة إليه من فرع آخر.';
+
+  @override
+  String get locationAddDone => 'تم';
+
+  @override
+  String get locationAddTransferIn => 'نقل بضاعة إليه';
+
+  @override
+  String get locationAddSwitchTo => 'التبديل إليه';
+
+  @override
+  String get locationAddDiscardTitle => 'تجاهل هذا الفرع؟';
+
+  @override
+  String get locationAddDiscardBody => 'سيضيع ما كتبته.';
+
+  @override
+  String get locationAddKeepEditing => 'متابعة التعديل';
+
+  @override
+  String get locationAddDiscard => 'تجاهل';
+
+  @override
+  String get locationNameRequired => 'الاسم مطلوب';
+
+  @override
+  String get locationNameTooLong => 'اجعل الاسم أقل من 40 حرفاً';
+
+  @override
+  String get locationNameDuplicate => 'يوجد فرع بهذا الاسم مسبقاً';
+
+  @override
+  String get locationArchivePrimary => 'لا يمكن أرشفة الفرع الرئيسي.';
+
+  @override
+  String get locationArchiveLast => 'لا يمكنك أرشفة آخر فرع نشط لديك.';
+
+  @override
+  String locationArchiveAllocated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لا يمكن الأرشفة وما زالت فيه $count وحدة. انقل البضاعة المتبقية أولاً.',
+      many:
+          'لا يمكن الأرشفة وما زالت فيه $count وحدة. انقل البضاعة المتبقية أولاً.',
+      few:
+          'لا يمكن الأرشفة وما زالت فيه $count وحدات. انقل البضاعة المتبقية أولاً.',
+      two: 'لا يمكن الأرشفة وما زالت فيه وحدتان. انقل البضاعة المتبقية أولاً.',
+      one:
+          'لا يمكن الأرشفة وما زالت فيه وحدة واحدة. انقل البضاعة المتبقية أولاً.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationEditTitle => 'تعديل الفرع';
+
+  @override
+  String get locationEditSubtitle => 'إعدادات المستودع';
+
+  @override
+  String get locationEditGone => 'هذا الفرع لم يعد متاحاً.';
+
+  @override
+  String get locationEditRenamed => 'تمت إعادة تسمية الفرع';
+
+  @override
+  String locationEditArchiveTitle(String name) {
+    return 'أرشفة \"$name\"؟';
+  }
+
+  @override
+  String get locationEditArchiveBody =>
+      'سيختفي من نقطة البيع وقائمة الفروع وعمليات النقل. تبقى المبيعات السابقة والسجل محفوظة، ويمكنك استعادته لاحقاً من الإدارة.';
+
+  @override
+  String get locationEditArchive => 'أرشفة';
+
+  @override
+  String locationEditArchived(String name) {
+    return 'تمت أرشفة \"$name\"';
+  }
+
+  @override
+  String locationEditTotalUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وحدة إجمالاً',
+      many: '$count وحدة إجمالاً',
+      few: '$count وحدات إجمالاً',
+      two: 'وحدتان إجمالاً',
+      one: 'وحدة واحدة إجمالاً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationEditNeedsAttention => 'يحتاج انتباهاً';
+
+  @override
+  String locationEditAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تنبيهًا',
+      many: '$count تنبيهًا',
+      few: '$count تنبيهات',
+      two: 'تنبيهان',
+      one: 'تنبيه واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationEditProfile => 'بيانات الفرع';
+
+  @override
+  String get locationEditQuickRename => 'إعادة تسمية سريعة';
+
+  @override
+  String get locationEditNameLabel => 'اسم المستودع / الفرع';
+
+  @override
+  String get locationEditNameHint => 'اسم الفرع';
+
+  @override
+  String get locationEditType => 'النوع';
+
+  @override
+  String get locationEditCode => 'رمز التعريف';
+
+  @override
+  String get locationEditAddress => 'العنوان والعمليات';
+
+  @override
+  String get locationEditStorage => 'تفاصيل مكان التخزين';
+
+  @override
+  String get locationEditStorageHint => 'العنوان، الممر، القسم...';
+
+  @override
+  String get locationEditOpsManager => 'مدير العمليات';
+
+  @override
+  String get locationEditOpsManagerHint => 'اسم المدير ورقم هاتفه';
+
+  @override
+  String get locationEditRules => 'قواعد المخزون والتنبيهات';
+
+  @override
+  String get locationEditDefaultAlert => 'تنبيه المخزون المنخفض الافتراضي';
+
+  @override
+  String get locationEditDefaultAlertSub =>
+      'يُظهر شارة إعادة الطلب على المنتجات';
+
+  @override
+  String get locationEditPosTerminal => 'نقطة بيع نشطة';
+
+  @override
+  String get locationEditPosTerminalSub => 'تفعيل الدفع المباشر في هذه المنشأة';
+
+  @override
+  String get locationEditRestock => 'إشعارات إعادة التعبئة';
+
+  @override
+  String get locationEditRestockSub =>
+      'إرسال إشعارات عندما تنخفض الأصناف عن الحد';
+
+  @override
+  String get locationEditGovernance => 'إدارة الفرع';
+
+  @override
+  String get locationEditArchiveHeader => 'إيقاف الفرع أو أرشفته';
+
+  @override
+  String get locationEditArchiveHint =>
+      'الأرشفة تُخفي هذا الفرع من نقطة البيع وعمليات النقل. يبقى السجل محفوظاً ويمكنك استعادته من الإدارة.';
+
+  @override
+  String get locationEditTransferFirst => 'انقل البضاعة أولاً';
+
+  @override
+  String get locationEditArchiveButton => 'أرشفة الفرع';
+
+  @override
+  String get locationEditSave => 'حفظ التغييرات';
+
+  @override
+  String locationEditTransferOut(String name) {
+    return 'نقل البضاعة من $name';
+  }
+
+  @override
+  String get locationManageTitle => 'إدارة الفروع';
+
+  @override
+  String get locationManageSubtitle => 'المستودعات والفروع';
+
+  @override
+  String get locationManageAdminOnly =>
+      'فقط المالك أو المسؤول يمكنه إدارة الفروع.';
+
+  @override
+  String get locationManageArchived => 'مؤرشفة';
+
+  @override
+  String get locationManageRestore => 'استعادة';
+
+  @override
+  String locationManageRestored(String name) {
+    return 'تمت استعادة \"$name\"';
+  }
+
+  @override
+  String get inventoryAccessNeedsPos =>
+      'البيع يحتاج أيضاً صلاحية \"استخدام نقطة البيع\"';
+
+  @override
+  String get inventoryAccessNeedsEdit =>
+      'التعديل يحتاج أيضاً صلاحية \"تعديل المخزون\"';
+
+  @override
+  String get inventoryAccessNeedsView =>
+      'العرض يحتاج صلاحية \"عرض المخزون\" أو \"استخدام نقطة البيع\" أو \"عرض لوحة التحكم\"';
+
+  @override
+  String inventoryAccessNote(String extra) {
+    return 'المالكون والمسؤولون لديهم صلاحية كاملة دائماً. بيع = استخدام نقطة البيع، عرض = رؤية المخزون والمبيعات، تعديل = تغيير المخزون والأسعار ونقل البضاعة. $extra';
+  }
+
+  @override
+  String get inventoryAccessSell => 'بيع';
+
+  @override
+  String get inventoryAccessView => 'عرض';
+
+  @override
+  String get inventoryAccessEdit => 'تعديل';
+
+  @override
+  String get inventoryAccessOffline => 'اتصل بالإنترنت لتحميل قائمة الموظفين.';
+
+  @override
+  String get inventoryAccessNoStaff =>
+      'لا موظفين نشطين بعد. ادعُ موظفين من إدارة الموظفين، ثم اختر صلاحياتهم هنا.';
+
+  @override
+  String get inventoryAccessStaffMember => 'موظف';
+
+  @override
+  String get inventoryAccessSavesInstantly => 'تُحفظ التغييرات فوراً.';
+
+  @override
+  String get inventoryAccessDraft =>
+      'تُطبَّق عند الحفظ. اترك الجميع دون صلاحية ليبقى الفرع خاصاً بالمالكين والمسؤولين.';
+
+  @override
+  String get inventoryAccessNoLocations => 'لا فروع بعد.';
 }

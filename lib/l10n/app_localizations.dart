@@ -2977,6 +2977,702 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 Unit} other{{count} Units}}'**
   String locationSwitchUnits(int count);
+
+  /// No description provided for @locationFormFacilitySoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Facility type — coming soon'**
+  String get locationFormFacilitySoon;
+
+  /// No description provided for @locationFormMapSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Map pin — coming soon'**
+  String get locationFormMapSoon;
+
+  /// No description provided for @locationFormAddressSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Address & contact — coming soon'**
+  String get locationFormAddressSoon;
+
+  /// No description provided for @locationFormStaffAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Access'**
+  String get locationFormStaffAccess;
+
+  /// Placeholder badge for a stock threshold
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unit} other{{count} units}}'**
+  String locationFormUnitsBadge(int count);
+
+  /// No description provided for @locationAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Warehouse / Branch'**
+  String get locationAddTitle;
+
+  /// No description provided for @locationAddSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCATION SETUP'**
+  String get locationAddSubtitle;
+
+  /// No description provided for @locationAddAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner or an admin can add locations.'**
+  String get locationAddAdminOnly;
+
+  /// No description provided for @locationAddGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General Information'**
+  String get locationAddGeneral;
+
+  /// No description provided for @locationAddRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get locationAddRequired;
+
+  /// No description provided for @locationAddName.
+  ///
+  /// In en, this message translates to:
+  /// **'Location / Branch Name'**
+  String get locationAddName;
+
+  /// No description provided for @locationAddNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., North Apiary Hub, Mall Branch POS'**
+  String get locationAddNameHint;
+
+  /// No description provided for @locationAddSystemId.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-generated System ID'**
+  String get locationAddSystemId;
+
+  /// No description provided for @locationAddFacilityType.
+  ///
+  /// In en, this message translates to:
+  /// **'Facility Type'**
+  String get locationAddFacilityType;
+
+  /// No description provided for @locationAddTypeHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Central Hub'**
+  String get locationAddTypeHub;
+
+  /// No description provided for @locationAddTypeHubSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Main Warehouse'**
+  String get locationAddTypeHubSub;
+
+  /// No description provided for @locationAddTypeKiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail Kiosk'**
+  String get locationAddTypeKiosk;
+
+  /// No description provided for @locationAddTypeKioskSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Storefront / Mall'**
+  String get locationAddTypeKioskSub;
+
+  /// No description provided for @locationAddTypeFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Apiary Farm'**
+  String get locationAddTypeFarm;
+
+  /// No description provided for @locationAddTypeFarmSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest & Bulk'**
+  String get locationAddTypeFarmSub;
+
+  /// No description provided for @locationAddTypeFulfillment.
+  ///
+  /// In en, this message translates to:
+  /// **'Fulfillment'**
+  String get locationAddTypeFulfillment;
+
+  /// No description provided for @locationAddTypeFulfillmentSub.
+  ///
+  /// In en, this message translates to:
+  /// **'E-Commerce hub'**
+  String get locationAddTypeFulfillmentSub;
+
+  /// No description provided for @locationAddAddressSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Address & Branch Lead'**
+  String get locationAddAddressSection;
+
+  /// No description provided for @locationAddPinOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin on Map'**
+  String get locationAddPinOnMap;
+
+  /// No description provided for @locationAddStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street Address'**
+  String get locationAddStreet;
+
+  /// No description provided for @locationAddStreetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Building No, Street name, District'**
+  String get locationAddStreetHint;
+
+  /// No description provided for @locationAddCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City / Municipality'**
+  String get locationAddCity;
+
+  /// No description provided for @locationAddCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Beirut'**
+  String get locationAddCityHint;
+
+  /// No description provided for @locationAddPostal.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal Code'**
+  String get locationAddPostal;
+
+  /// No description provided for @locationAddPostalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 11564'**
+  String get locationAddPostalHint;
+
+  /// No description provided for @locationAddManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible Manager / Contact'**
+  String get locationAddManager;
+
+  /// No description provided for @locationAddManagerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager\'s full name'**
+  String get locationAddManagerHint;
+
+  /// No description provided for @locationAddPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get locationAddPhone;
+
+  /// No description provided for @locationAddSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory & POS Settings'**
+  String get locationAddSettings;
+
+  /// No description provided for @locationAddPos.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Point of Sale (POS)'**
+  String get locationAddPos;
+
+  /// No description provided for @locationAddPosSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow direct sales and checkout from this branch'**
+  String get locationAddPosSub;
+
+  /// No description provided for @locationAddThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Alert Threshold'**
+  String get locationAddThreshold;
+
+  /// No description provided for @locationAddThresholdSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger warning tags when stock dips below'**
+  String get locationAddThresholdSub;
+
+  /// No description provided for @locationAddPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as Primary Warehouse'**
+  String get locationAddPrimary;
+
+  /// No description provided for @locationAddPrimarySub.
+  ///
+  /// In en, this message translates to:
+  /// **'New purchases default to this hub unless chosen otherwise'**
+  String get locationAddPrimarySub;
+
+  /// No description provided for @locationAddNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Step: Product Allocation'**
+  String get locationAddNextStep;
+
+  /// No description provided for @locationAddNextStepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once saved, you can immediately transfer products from {location}.'**
+  String locationAddNextStepBody(String location);
+
+  /// Used in locationAddNextStepBody when no location is selected
+  ///
+  /// In en, this message translates to:
+  /// **'another location'**
+  String get locationAddAnotherLocation;
+
+  /// No description provided for @locationAddSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Add Location'**
+  String get locationAddSave;
+
+  /// No description provided for @locationAddDiscardBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard & Go Back'**
+  String get locationAddDiscardBack;
+
+  /// No description provided for @locationAddAccessFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Location created, but {count} staff access setting(s) could not be saved. Set them from Manage Locations.'**
+  String locationAddAccessFailed(int count);
+
+  /// No description provided for @locationAddCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" created'**
+  String locationAddCreated(String name);
+
+  /// No description provided for @locationAddCreatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is empty for now. You can switch to it, or move stock in from another location.'**
+  String get locationAddCreatedBody;
+
+  /// No description provided for @locationAddDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get locationAddDone;
+
+  /// No description provided for @locationAddTransferIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer stock in'**
+  String get locationAddTransferIn;
+
+  /// No description provided for @locationAddSwitchTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to it'**
+  String get locationAddSwitchTo;
+
+  /// No description provided for @locationAddDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this location?'**
+  String get locationAddDiscardTitle;
+
+  /// No description provided for @locationAddDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed will be lost.'**
+  String get locationAddDiscardBody;
+
+  /// No description provided for @locationAddKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get locationAddKeepEditing;
+
+  /// No description provided for @locationAddDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get locationAddDiscard;
+
+  /// No description provided for @locationNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get locationNameRequired;
+
+  /// No description provided for @locationNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the name under 40 characters'**
+  String get locationNameTooLong;
+
+  /// No description provided for @locationNameDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A location with this name already exists'**
+  String get locationNameDuplicate;
+
+  /// No description provided for @locationArchivePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'The primary location can\'t be archived.'**
+  String get locationArchivePrimary;
+
+  /// No description provided for @locationArchiveLast.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t archive your last active location.'**
+  String get locationArchiveLast;
+
+  /// No description provided for @locationArchiveAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot archive while {count} units are allocated. Transfer the remaining stock out first.'**
+  String locationArchiveAllocated(int count);
+
+  /// No description provided for @locationEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Location'**
+  String get locationEditTitle;
+
+  /// No description provided for @locationEditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WAREHOUSE SETTINGS'**
+  String get locationEditSubtitle;
+
+  /// No description provided for @locationEditGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This location is no longer available.'**
+  String get locationEditGone;
+
+  /// No description provided for @locationEditRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Location renamed'**
+  String get locationEditRenamed;
+
+  /// No description provided for @locationEditArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive \"{name}\"?'**
+  String locationEditArchiveTitle(String name);
+
+  /// No description provided for @locationEditArchiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from the POS, the switcher and transfers. Past sales and history are kept, and you can restore it later from Manage.'**
+  String get locationEditArchiveBody;
+
+  /// No description provided for @locationEditArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get locationEditArchive;
+
+  /// No description provided for @locationEditArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" archived'**
+  String locationEditArchived(String name);
+
+  /// No description provided for @locationEditTotalUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Total Unit} other{{count} Total Units}}'**
+  String locationEditTotalUnits(int count);
+
+  /// No description provided for @locationEditNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get locationEditNeedsAttention;
+
+  /// No description provided for @locationEditAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Alert} other{{count} Alerts}}'**
+  String locationEditAlerts(int count);
+
+  /// No description provided for @locationEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Profile'**
+  String get locationEditProfile;
+
+  /// No description provided for @locationEditQuickRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Rename'**
+  String get locationEditQuickRename;
+
+  /// No description provided for @locationEditNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse / Location Name'**
+  String get locationEditNameLabel;
+
+  /// No description provided for @locationEditNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Location name'**
+  String get locationEditNameHint;
+
+  /// No description provided for @locationEditType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get locationEditType;
+
+  /// No description provided for @locationEditCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Identifier Code'**
+  String get locationEditCode;
+
+  /// No description provided for @locationEditAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address & Operations'**
+  String get locationEditAddress;
+
+  /// No description provided for @locationEditStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical Storage Details'**
+  String get locationEditStorage;
+
+  /// No description provided for @locationEditStorageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, aisle, sector...'**
+  String get locationEditStorageHint;
+
+  /// No description provided for @locationEditOpsManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations Manager'**
+  String get locationEditOpsManager;
+
+  /// No description provided for @locationEditOpsManagerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager name and phone'**
+  String get locationEditOpsManagerHint;
+
+  /// No description provided for @locationEditRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Rules & Alerts'**
+  String get locationEditRules;
+
+  /// No description provided for @locationEditDefaultAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Low Stock Alert'**
+  String get locationEditDefaultAlert;
+
+  /// No description provided for @locationEditDefaultAlertSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Triggers reorder badge on products'**
+  String get locationEditDefaultAlertSub;
+
+  /// No description provided for @locationEditPosTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Active POS Cashier Terminal'**
+  String get locationEditPosTerminal;
+
+  /// No description provided for @locationEditPosTerminalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable direct checkouts at this facility'**
+  String get locationEditPosTerminalSub;
+
+  /// No description provided for @locationEditRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock Notifications'**
+  String get locationEditRestock;
+
+  /// No description provided for @locationEditRestockSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Send push alerts when items fall under threshold'**
+  String get locationEditRestockSub;
+
+  /// No description provided for @locationEditGovernance.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Governance'**
+  String get locationEditGovernance;
+
+  /// No description provided for @locationEditArchiveHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate or Archive Location'**
+  String get locationEditArchiveHeader;
+
+  /// No description provided for @locationEditArchiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Archiving hides this location from the POS and transfers. History is kept and you can restore it from Manage.'**
+  String get locationEditArchiveHint;
+
+  /// No description provided for @locationEditTransferFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Stock First'**
+  String get locationEditTransferFirst;
+
+  /// No description provided for @locationEditArchiveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Location'**
+  String get locationEditArchiveButton;
+
+  /// No description provided for @locationEditSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get locationEditSave;
+
+  /// No description provided for @locationEditTransferOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Stock Out of {name}'**
+  String locationEditTransferOut(String name);
+
+  /// No description provided for @locationManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Locations'**
+  String get locationManageTitle;
+
+  /// No description provided for @locationManageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WAREHOUSES & BRANCHES'**
+  String get locationManageSubtitle;
+
+  /// No description provided for @locationManageAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner or an admin can manage locations.'**
+  String get locationManageAdminOnly;
+
+  /// No description provided for @locationManageArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'ARCHIVED'**
+  String get locationManageArchived;
+
+  /// No description provided for @locationManageRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get locationManageRestore;
+
+  /// No description provided for @locationManageRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" restored'**
+  String locationManageRestored(String name);
+
+  /// No description provided for @inventoryAccessNeedsPos.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling also needs the \'Use POS\' permission'**
+  String get inventoryAccessNeedsPos;
+
+  /// No description provided for @inventoryAccessNeedsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing also needs the \'Edit Inventory\' permission'**
+  String get inventoryAccessNeedsEdit;
+
+  /// No description provided for @inventoryAccessNeedsView.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing needs \'View Inventory\', \'Use POS\' or \'View Dashboard\''**
+  String get inventoryAccessNeedsView;
+
+  /// No description provided for @inventoryAccessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners and admins always have full access. Sell = use the POS, View = see stock and sales, Edit = change stock and prices and move stock. {extra}'**
+  String inventoryAccessNote(String extra);
+
+  /// No description provided for @inventoryAccessSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get inventoryAccessSell;
+
+  /// No description provided for @inventoryAccessView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get inventoryAccessView;
+
+  /// No description provided for @inventoryAccessEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get inventoryAccessEdit;
+
+  /// No description provided for @inventoryAccessOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to load your staff list.'**
+  String get inventoryAccessOffline;
+
+  /// No description provided for @inventoryAccessNoStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'No active staff yet. Invite people from Manage Staff, then choose their access here.'**
+  String get inventoryAccessNoStaff;
+
+  /// No description provided for @inventoryAccessStaffMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff member'**
+  String get inventoryAccessStaffMember;
+
+  /// No description provided for @inventoryAccessSavesInstantly.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes save instantly.'**
+  String get inventoryAccessSavesInstantly;
+
+  /// No description provided for @inventoryAccessDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied when you save. Leave everyone off to keep the location private to owners and admins.'**
+  String get inventoryAccessDraft;
+
+  /// No description provided for @inventoryAccessNoLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'No locations yet.'**
+  String get inventoryAccessNoLocations;
 }
 
 class _AppLocalizationsDelegate
