@@ -719,4 +719,321 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagsNewHint => 'New tag name…';
+
+  @override
+  String get currencyUsd => 'USD';
+
+  @override
+  String get currencyLbp => 'LBP';
+
+  @override
+  String get posTitle => 'Point of Sale';
+
+  @override
+  String get posSalesHistory => 'Sales history';
+
+  @override
+  String get posSyncing => 'Syncing…';
+
+  @override
+  String get posSyncNow => 'Sync now';
+
+  @override
+  String get posCantSellHere => 'You can\'t sell from this location';
+
+  @override
+  String posAddedToCart(String product) {
+    return '$product added to cart';
+  }
+
+  @override
+  String get posOffline => 'You are offline. Changes sync when you reconnect.';
+
+  @override
+  String get posSellFrom => 'Sell from';
+
+  @override
+  String get posLocationChanged => 'Location changed. Cart cleared.';
+
+  @override
+  String get posTerminalsSoon => 'Terminals — coming soon';
+
+  @override
+  String get posTerminalActive => 'Terminal #— Active';
+
+  @override
+  String get posNoLocation =>
+      'You have no location assigned for sales. Ask the owner to give you POS access.';
+
+  @override
+  String posCantSellFrom(String location) {
+    return 'You can\'t sell from $location. Switch to a location you can sell from.';
+  }
+
+  @override
+  String get posThisLocation => 'this location';
+
+  @override
+  String get posSwitch => 'Switch';
+
+  @override
+  String get posSearchHint => 'Search products or SKU...';
+
+  @override
+  String get posBarcodeSoon => 'Barcode scan — coming soon';
+
+  @override
+  String get posAllItems => 'All Items';
+
+  @override
+  String get posLoadFailed => 'Failed to load products';
+
+  @override
+  String get posNoMatches => 'No products match your filters';
+
+  @override
+  String posNoProductsIn(String location) {
+    return 'No products in $location';
+  }
+
+  @override
+  String get posAddStockHint =>
+      'Add or transfer stock in the Inventory tab first';
+
+  @override
+  String posCartBar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cart • $count items',
+      one: 'Cart • 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get posCheckout => 'Checkout';
+
+  @override
+  String get posOutOfStock => 'Out of stock';
+
+  @override
+  String posStockLow(int count) {
+    return '$count left (Low)';
+  }
+
+  @override
+  String posInStock(int count) {
+    return '$count in stock';
+  }
+
+  @override
+  String get cartTitle => 'Cart';
+
+  @override
+  String get cartClear => 'Clear';
+
+  @override
+  String get cartEmpty => 'Your cart is empty';
+
+  @override
+  String get cartEmptyHint => 'Tap products on the POS screen to add them';
+
+  @override
+  String get cartTotalUsd => 'Total (USD)';
+
+  @override
+  String get cartTotalLbp => 'Total (LBP)';
+
+  @override
+  String cartRate(String rate) {
+    return 'Rate: $rate LBP/USD';
+  }
+
+  @override
+  String get cartPayment => 'Payment:';
+
+  @override
+  String get cartProcessing => 'Processing...';
+
+  @override
+  String get cartCreditNeedsCustomer =>
+      'Please select a customer for credit sales';
+
+  @override
+  String cartPriceBelowCost(String cost) {
+    return 'Price below cost ($cost)';
+  }
+
+  @override
+  String cartEditPrice(String product) {
+    return 'Edit Price — $product';
+  }
+
+  @override
+  String cartOriginalPrice(String price) {
+    return 'Original price: $price';
+  }
+
+  @override
+  String cartCostPrice(String price) {
+    return 'Cost price: $price';
+  }
+
+  @override
+  String get cartNewPrice => 'New price (USD)';
+
+  @override
+  String get cartReset => 'Reset';
+
+  @override
+  String get cartApply => 'Apply';
+
+  @override
+  String get paymentCash => 'Cash';
+
+  @override
+  String get paymentCard => 'Card';
+
+  @override
+  String get paymentSplit => 'Split';
+
+  @override
+  String get paymentReceived => 'Received';
+
+  @override
+  String get paymentChange => 'Change';
+
+  @override
+  String get checkoutSplitTitle => 'Split payment';
+
+  @override
+  String get checkoutCashTitle => 'Cash payment';
+
+  @override
+  String get checkoutCardAmount => 'Card amount';
+
+  @override
+  String get checkoutCardAmountMissing => 'Enter the card amount';
+
+  @override
+  String get checkoutCardAmountTooHigh => 'Must be less than the total';
+
+  @override
+  String checkoutCashDue(String usd, String lbp) {
+    return 'Cash due: $usd · $lbp';
+  }
+
+  @override
+  String get checkoutCustomerPaid => 'Customer paid';
+
+  @override
+  String get checkoutLbpPrefix => 'LBP ';
+
+  @override
+  String get checkoutGiveChangeIn => 'Give change in';
+
+  @override
+  String get checkoutMixed => 'Mixed';
+
+  @override
+  String get checkoutDone => 'Done';
+
+  @override
+  String checkoutExact(String currency) {
+    return 'Exact amount ($currency)';
+  }
+
+  @override
+  String get checkoutNoChange => 'No change';
+
+  @override
+  String checkoutChangeIs(String amount) {
+    return 'Change: $amount';
+  }
+
+  @override
+  String checkoutChange(String amount) {
+    return 'Change $amount';
+  }
+
+  @override
+  String checkoutNoChangeKept(String amount) {
+    return 'No change ($amount kept)';
+  }
+
+  @override
+  String checkoutKeptFromRounding(String amount) {
+    return '$amount kept from rounding';
+  }
+
+  @override
+  String checkoutStillDue(String usd, String lbp) {
+    return 'Still due $usd · $lbp';
+  }
+
+  @override
+  String checkoutSplitSummary(String card, String cash) {
+    return 'Card $card · Cash $cash';
+  }
+
+  @override
+  String checkoutReceivedLine(String amount) {
+    return 'Received $amount';
+  }
+
+  @override
+  String get checkoutCashReceived => 'Cash received';
+
+  @override
+  String get checkoutEditPayment => 'Edit payment';
+
+  @override
+  String get customerPickerConnect => 'Connect with Customer (Optional)';
+
+  @override
+  String get customerPickerChange => 'Change';
+
+  @override
+  String get customerPickerConnectButton => 'Connect Customer';
+
+  @override
+  String get customerPickerTitle => 'Select Customer';
+
+  @override
+  String get customerPickerAddNew => 'Add New';
+
+  @override
+  String get customerPickerSearchHint => 'Search by name or phone...';
+
+  @override
+  String customerPickerLoadFailed(String error) {
+    return 'Failed to load customers: $error';
+  }
+
+  @override
+  String get customerPickerNoneFound => 'No customers found';
+
+  @override
+  String get customerPickerCreate => 'Create New Customer';
+
+  @override
+  String get customerPickerAddTitle => 'Add Customer';
+
+  @override
+  String get customerPickerName => 'Name *';
+
+  @override
+  String get customerPickerPhone => 'Phone (optional)';
+
+  @override
+  String get customerPickerInvalidPhone => 'Enter a valid phone number';
+
+  @override
+  String customerPickerMaxTags(int count) {
+    return 'Max $count';
+  }
+
+  @override
+  String get customerPickerAddTag => '+ Tag';
 }

@@ -155,8 +155,8 @@ class CartPayment {
   final String paymentType;
   final double cashDueUsd;
 
-  /// Error for the card part of a split sale; null otherwise.
-  final String? splitError;
+  /// What is wrong with the card part of a split sale; null otherwise.
+  final SplitCardError? splitError;
   final CashResult cash;
   final double rate;
 

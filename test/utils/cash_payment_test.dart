@@ -1,4 +1,6 @@
+import 'package:crm_pos/l10n/app_localizations.dart';
 import 'package:crm_pos/utils/cash_payment.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const rate = 89500.0;
@@ -27,19 +29,40 @@ void main() {
 
   group('splitCardError', () {
     test('missing, zero or negative card amount', () {
-      expect(splitCardError(null, 10), 'Enter the card amount');
-      expect(splitCardError(0, 10), 'Enter the card amount');
-      expect(splitCardError(-1, 10), 'Enter the card amount');
+      expect(splitCardError(null, 10), SplitCardError.missing);
+      expect(splitCardError(0, 10), SplitCardError.missing);
+      expect(splitCardError(-1, 10), SplitCardError.missing);
     });
 
     test('card amount equal to or above the total', () {
-      expect(splitCardError(10, 10), 'Must be less than the total');
-      expect(splitCardError(12, 10), 'Must be less than the total');
+      expect(splitCardError(10, 10), SplitCardError.notLessThanTotal);
+      expect(splitCardError(12, 10), SplitCardError.notLessThanTotal);
     });
 
     test('valid card amounts', () {
       expect(splitCardError(0.01, 10), isNull);
       expect(splitCardError(9.99, 10), isNull);
+    });
+
+    test('each error has words in both languages', () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final ar = lookupAppLocalizations(const Locale('ar'));
+      expect(
+        splitCardErrorText(en, SplitCardError.missing),
+        'Enter the card amount',
+      );
+      expect(
+        splitCardErrorText(en, SplitCardError.notLessThanTotal),
+        'Must be less than the total',
+      );
+      expect(
+        splitCardErrorText(ar, SplitCardError.missing),
+        'أدخل مبلغ البطاقة',
+      );
+      expect(
+        splitCardErrorText(ar, SplitCardError.notLessThanTotal),
+        'يجب أن يكون أقل من المجموع',
+      );
     });
   });
 

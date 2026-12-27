@@ -79,7 +79,8 @@ SalePaymentDetails salePaymentDetails({
   double cardUsd = 0;
   if (paymentType == 'split') {
     final error = splitCardError(payment.cardUsd, totalUsd);
-    if (error != null) throw Exception(error);
+    // The cart disables Checkout first, so this is only a safety net.
+    if (error != null) throw StateError('split card: ${error.name}');
     cardUsd = (payment.cardUsd! * 100).roundToDouble() / 100;
   }
 

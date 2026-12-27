@@ -81,7 +81,8 @@ class _InlineCustomerTags extends ConsumerWidget {
               // Add tag / max reached
               if (atMax)
                 Chip(
-                  label: const Text('Max $kMaxTagsPerCustomer'),
+                  label: Text(AppLocalizations.of(context)
+                      .customerPickerMaxTags(kMaxTagsPerCustomer)),
                   labelStyle: TextStyle(
                     fontSize: 11,
                     color: theme.colorScheme.onSurface
@@ -101,7 +102,8 @@ class _InlineCustomerTags extends ConsumerWidget {
                 )
               else
                 ActionChip(
-                  label: const Text('+ Tag'),
+                  label:
+                      Text(AppLocalizations.of(context).customerPickerAddTag),
                   onPressed: () => _showTagPicker(context, tags),
                   labelStyle: TextStyle(
                     color: theme.colorScheme.primary,

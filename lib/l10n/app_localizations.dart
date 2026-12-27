@@ -1339,6 +1339,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New tag name…'**
   String get tagsNewHint;
+
+  /// Currency word on toggles and labels (not before an amount)
+  ///
+  /// In en, this message translates to:
+  /// **'USD'**
+  String get currencyUsd;
+
+  /// Currency word on toggles and labels (not before an amount)
+  ///
+  /// In en, this message translates to:
+  /// **'LBP'**
+  String get currencyLbp;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Point of Sale'**
+  String get posTitle;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Sales history'**
+  String get posSalesHistory;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get posSyncing;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get posSyncNow;
+
+  /// No description provided for @posCantSellHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t sell from this location'**
+  String get posCantSellHere;
+
+  /// No description provided for @posAddedToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'{product} added to cart'**
+  String posAddedToCart(String product);
+
+  /// No description provided for @posOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Changes sync when you reconnect.'**
+  String get posOffline;
+
+  /// Location picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Sell from'**
+  String get posSellFrom;
+
+  /// No description provided for @posLocationChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Location changed. Cart cleared.'**
+  String get posLocationChanged;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Terminals — coming soon'**
+  String get posTerminalsSoon;
+
+  /// No description provided for @posTerminalActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal #— Active'**
+  String get posTerminalActive;
+
+  /// No description provided for @posNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no location assigned for sales. Ask the owner to give you POS access.'**
+  String get posNoLocation;
+
+  /// No description provided for @posCantSellFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t sell from {location}. Switch to a location you can sell from.'**
+  String posCantSellFrom(String location);
+
+  /// Used when the location has no name
+  ///
+  /// In en, this message translates to:
+  /// **'this location'**
+  String get posThisLocation;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get posSwitch;
+
+  /// No description provided for @posSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products or SKU...'**
+  String get posSearchHint;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode scan — coming soon'**
+  String get posBarcodeSoon;
+
+  /// Category chip
+  ///
+  /// In en, this message translates to:
+  /// **'All Items'**
+  String get posAllItems;
+
+  /// No description provided for @posLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load products'**
+  String get posLoadFailed;
+
+  /// No description provided for @posNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match your filters'**
+  String get posNoMatches;
+
+  /// No description provided for @posNoProductsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No products in {location}'**
+  String posNoProductsIn(String location);
+
+  /// No description provided for @posAddStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or transfer stock in the Inventory tab first'**
+  String get posAddStockHint;
+
+  /// No description provided for @posCartBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cart • 1 item} other{Cart • {count} items}}'**
+  String posCartBar(int count);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get posCheckout;
+
+  /// No description provided for @posOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get posOutOfStock;
+
+  /// No description provided for @posStockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left (Low)'**
+  String posStockLow(int count);
+
+  /// No description provided for @posInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String posInStock(int count);
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get cartTitle;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get cartClear;
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get cartEmpty;
+
+  /// No description provided for @cartEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap products on the POS screen to add them'**
+  String get cartEmptyHint;
+
+  /// No description provided for @cartTotalUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Total (USD)'**
+  String get cartTotalUsd;
+
+  /// No description provided for @cartTotalLbp.
+  ///
+  /// In en, this message translates to:
+  /// **'Total (LBP)'**
+  String get cartTotalLbp;
+
+  /// No description provided for @cartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate: {rate} LBP/USD'**
+  String cartRate(String rate);
+
+  /// No description provided for @cartPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment:'**
+  String get cartPayment;
+
+  /// On the Checkout button
+  ///
+  /// In en, this message translates to:
+  /// **'Processing...'**
+  String get cartProcessing;
+
+  /// No description provided for @cartCreditNeedsCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a customer for credit sales'**
+  String get cartCreditNeedsCustomer;
+
+  /// No description provided for @cartPriceBelowCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Price below cost ({cost})'**
+  String cartPriceBelowCost(String cost);
+
+  /// No description provided for @cartEditPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Price — {product}'**
+  String cartEditPrice(String product);
+
+  /// No description provided for @cartOriginalPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Original price: {price}'**
+  String cartOriginalPrice(String price);
+
+  /// No description provided for @cartCostPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost price: {price}'**
+  String cartCostPrice(String price);
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'New price (USD)'**
+  String get cartNewPrice;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get cartReset;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get cartApply;
+
+  /// Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentCash;
+
+  /// Payment type
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get paymentCard;
+
+  /// Payment type: part card, part cash
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get paymentSplit;
+
+  /// Receipt line: notes handed over
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get paymentReceived;
+
+  /// Receipt line: change given back
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get paymentChange;
+
+  /// No description provided for @checkoutSplitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split payment'**
+  String get checkoutSplitTitle;
+
+  /// No description provided for @checkoutCashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash payment'**
+  String get checkoutCashTitle;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Card amount'**
+  String get checkoutCardAmount;
+
+  /// No description provided for @checkoutCardAmountMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the card amount'**
+  String get checkoutCardAmountMissing;
+
+  /// No description provided for @checkoutCardAmountTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be less than the total'**
+  String get checkoutCardAmountTooHigh;
+
+  /// No description provided for @checkoutCashDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash due: {usd} · {lbp}'**
+  String checkoutCashDue(String usd, String lbp);
+
+  /// No description provided for @checkoutCustomerPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer paid'**
+  String get checkoutCustomerPaid;
+
+  /// Before the amount in the LBP field; keep the trailing space
+  ///
+  /// In en, this message translates to:
+  /// **'LBP '**
+  String get checkoutLbpPrefix;
+
+  /// No description provided for @checkoutGiveChangeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Give change in'**
+  String get checkoutGiveChangeIn;
+
+  /// Change in both currencies
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get checkoutMixed;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get checkoutDone;
+
+  /// currency is currencyUsd or currencyLbp
+  ///
+  /// In en, this message translates to:
+  /// **'Exact amount ({currency})'**
+  String checkoutExact(String currency);
+
+  /// No description provided for @checkoutNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get checkoutNoChange;
+
+  /// No description provided for @checkoutChangeIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Change: {amount}'**
+  String checkoutChangeIs(String amount);
+
+  /// No description provided for @checkoutChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {amount}'**
+  String checkoutChange(String amount);
+
+  /// No description provided for @checkoutNoChangeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'No change ({amount} kept)'**
+  String checkoutNoChangeKept(String amount);
+
+  /// No description provided for @checkoutKeptFromRounding.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} kept from rounding'**
+  String checkoutKeptFromRounding(String amount);
+
+  /// No description provided for @checkoutStillDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Still due {usd} · {lbp}'**
+  String checkoutStillDue(String usd, String lbp);
+
+  /// No description provided for @checkoutSplitSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {card} · Cash {cash}'**
+  String checkoutSplitSummary(String card, String cash);
+
+  /// No description provided for @checkoutReceivedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {amount}'**
+  String checkoutReceivedLine(String amount);
+
+  /// No description provided for @checkoutCashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get checkoutCashReceived;
+
+  /// Screen-reader hint on the payment row
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment'**
+  String get checkoutEditPayment;
+
+  /// No description provided for @customerPickerConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with Customer (Optional)'**
+  String get customerPickerConnect;
+
+  /// Button: pick another customer
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get customerPickerChange;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Customer'**
+  String get customerPickerConnectButton;
+
+  /// No description provided for @customerPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Customer'**
+  String get customerPickerTitle;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add New'**
+  String get customerPickerAddNew;
+
+  /// No description provided for @customerPickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or phone...'**
+  String get customerPickerSearchHint;
+
+  /// No description provided for @customerPickerLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load customers: {error}'**
+  String customerPickerLoadFailed(String error);
+
+  /// No description provided for @customerPickerNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers found'**
+  String get customerPickerNoneFound;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Customer'**
+  String get customerPickerCreate;
+
+  /// Dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Add Customer'**
+  String get customerPickerAddTitle;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Name *'**
+  String get customerPickerName;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get customerPickerPhone;
+
+  /// No description provided for @customerPickerInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get customerPickerInvalidPhone;
+
+  /// Shown when a customer has the most tags allowed
+  ///
+  /// In en, this message translates to:
+  /// **'Max {count}'**
+  String customerPickerMaxTags(int count);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'+ Tag'**
+  String get customerPickerAddTag;
 }
 
 class _AppLocalizationsDelegate

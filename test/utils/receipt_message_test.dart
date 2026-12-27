@@ -1,7 +1,9 @@
+import 'package:crm_pos/l10n/app_localizations.dart';
 import 'package:crm_pos/models/sale.dart';
 import 'package:crm_pos/services/whatsapp_service.dart';
 import 'package:crm_pos/utils/formatters.dart';
 import 'package:crm_pos/utils/receipt_message.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Verbatim copy of ReceiptScreen._buildReceiptMessage before extraction
@@ -73,6 +75,9 @@ const twoItems = [
   ),
 ];
 
+final _en = lookupAppLocalizations(const Locale('en'));
+final _ar = lookupAppLocalizations(const Locale('ar'));
+
 void main() {
   group('buildReceiptMessage', () {
     test('matches the legacy screen implementation', () {
@@ -83,7 +88,7 @@ void main() {
         sampleSale(),
       ]) {
         expect(
-          buildReceiptMessage(sale: sale, businessName: 'Shop'),
+          buildReceiptMessage(l: _en, sale: sale, businessName: 'Shop'),
           legacyReceiptMessage(sale, 'Shop'),
         );
       }
@@ -91,6 +96,7 @@ void main() {
 
     test('contains the expected lines', () {
       final msg = buildReceiptMessage(
+        l: _en,
         sale: sampleSale(items: twoItems),
         businessName: 'Shop',
       );
@@ -103,6 +109,7 @@ void main() {
 
     test('names a credit sale as Credit, not Card', () {
       final msg = buildReceiptMessage(
+        l: _en,
         sale: sampleSale(items: twoItems, paymentType: 'credit'),
         businessName: 'Shop',
       );
@@ -111,6 +118,7 @@ void main() {
 
     test('split sale with change lists the parts, received and change', () {
       final msg = buildReceiptMessage(
+        l: _en,
         sale: Sale(
           id: 's1',
           businessId: 'b1',
@@ -140,6 +148,7 @@ void main() {
 
     test('cash sale with change adds received and change', () {
       final msg = buildReceiptMessage(
+        l: _en,
         sale: Sale(
           id: 's1',
           businessId: 'b1',
@@ -185,6 +194,29 @@ void main() {
       expect(buildWhatsAppUri('96170123456', text: text), legacy);
       expect(buildWhatsAppUri('96170123456', text: text).toString(),
           legacy.toString());
+    });
+
+    test('in Arabic, the payment detail lines are in Arabic', () {
+      final msg = buildReceiptMessage(
+        l: _ar,
+        sale: Sale(
+          id: 's1',
+          businessId: 'b1',
+          totalUsd: 13.5,
+          totalLbp: 1208250,
+          exchangeRateUsed: 89500,
+          paymentType: 'cash',
+          createdAt: DateTime.utc(2026, 3, 5, 14, 7),
+          items: twoItems,
+          cardUsd: 0,
+          cashReceivedUsd: 20,
+          cashReceivedLbp: 0,
+          changeUsd: 0,
+          changeLbp: 580000,
+        ),
+        businessName: 'Shop',
+      );
+      expect(msg, contains('   المستلم: \$20.00 · الباقي: 580,000 ل.ل.\n'));
     });
   });
 }

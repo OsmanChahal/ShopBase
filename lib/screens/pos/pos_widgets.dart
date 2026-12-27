@@ -207,9 +207,10 @@ class _PosProductCard extends StatelessWidget {
     final out = product.isOutOfStock;
     final low = product.isLowStock && !out;
     final badgeColor = out ? AppColors.statusError : (low ? _amber : _emerald);
+    final l = AppLocalizations.of(context);
     final badgeText = out
-        ? 'Out of stock'
-        : (low ? '$q left (Low)' : '$q in stock');
+        ? l.posOutOfStock
+        : (low ? l.posStockLow(q) : l.posInStock(q));
     final cat = product.category?.trim();
 
     return Opacity(
@@ -334,7 +335,7 @@ class _PosProductCard extends StatelessWidget {
                 ),
                 const SizedBox(height: _cardNameGap),
                 if (stacked) ...[
-                  _prices(),
+                  _prices(l),
                   if (!out) ...[
                     const SizedBox(height: _cardControlGap),
                     Align(
@@ -350,7 +351,7 @@ class _PosProductCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Expanded(child: _prices()),
+                      Expanded(child: _prices(l)),
                       if (!out) _control(),
                     ],
                   ),
@@ -362,7 +363,7 @@ class _PosProductCard extends StatelessWidget {
     );
   }
 
-  Widget _prices() {
+  Widget _prices(AppLocalizations l) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -378,7 +379,7 @@ class _PosProductCard extends StatelessWidget {
         ),
         if (rate > 0)
           Text(
-            'LBP ${formatLbpRounded(product.sellPriceUsd * rate)}',
+            l.lbpAmount(formatLbpRounded(product.sellPriceUsd * rate)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: _lbpStyle,

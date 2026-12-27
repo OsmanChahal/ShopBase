@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/permissions.dart';
+import '../l10n/app_localizations.dart';
 import '../models/refund.dart';
 import '../models/sale.dart';
 import '../providers/auth_provider.dart';
@@ -63,6 +64,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   String _buildReceiptMessage() {
     final business = ref.read(currentBusinessProvider);
     return buildReceiptMessage(
+      l: AppLocalizations.of(context),
       sale: widget.sale,
       businessName: widget.businessName ?? business?.name ?? 'Our Store',
     );
@@ -467,7 +469,10 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   ),
 
                   // How it was paid: card/cash parts, received and change
-                  for (final line in paymentDetailLines(widget.sale)) ...[
+                  for (final line in paymentDetailLines(
+                    AppLocalizations.of(context),
+                    widget.sale,
+                  )) ...[
                     const SizedBox(height: 6),
                     _TotalLine(
                       label: line.label,

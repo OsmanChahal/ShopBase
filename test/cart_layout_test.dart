@@ -124,7 +124,10 @@ Future<void> _openCustomerSheet(
   Future<List<Customer>> Function()? customers,
 }) async {
   await _pumpCart(tester, customers: customers);
-  await _tapVisible(tester, find.text('Connect Customer'));
+  await _tapVisible(
+    tester,
+    find.text(l10nOf(tester).customerPickerConnectButton),
+  );
 }
 
 void main() {
@@ -185,22 +188,28 @@ void main() {
       await expectNoOverflow(tester, () async {
         await _pumpCart(tester);
         await _tapVisible(tester, find.byIcon(Icons.edit).first);
-        expect(find.text('Apply'), findsOneWidget);
+        expect(find.text(l10nOf(tester).cartApply), findsOneWidget);
       });
     });
 
     testWidgets('add customer dialog', (tester) async {
       await expectNoOverflow(tester, () async {
         await _openCustomerSheet(tester);
-        await _tapVisible(tester, find.text('Add New'));
-        expect(find.text('Add Customer'), findsOneWidget);
+        await _tapVisible(
+          tester,
+          find.text(l10nOf(tester).customerPickerAddNew),
+        );
+        expect(
+          find.text(l10nOf(tester).customerPickerAddTitle),
+          findsOneWidget,
+        );
       });
     });
 
     testWidgets('customer search sheet with results', (tester) async {
       await expectNoOverflow(tester, () async {
         await _openCustomerSheet(tester);
-        expect(find.text('Select Customer'), findsOneWidget);
+        expect(find.text(l10nOf(tester).customerPickerTitle), findsOneWidget);
       });
     });
 
@@ -212,7 +221,10 @@ void main() {
           'nobody is called like this',
         );
         await tester.pump();
-        expect(find.text('No customers found'), findsOneWidget);
+        expect(
+          find.text(l10nOf(tester).customerPickerNoneFound),
+          findsOneWidget,
+        );
       });
     });
 
@@ -240,7 +252,7 @@ void main() {
           tender: const CashTender(usd: 9999999, lbp: 999999999),
         );
         await _tapVisible(tester, find.byKey(const Key('payment-summary')));
-        expect(find.text('Cash payment'), findsOneWidget);
+        expect(find.text(l10nOf(tester).checkoutCashTitle), findsOneWidget);
       });
     });
 
@@ -256,7 +268,10 @@ void main() {
       await expectNoOverflow(tester, () async {
         await _pumpCart(tester, paymentType: 'split', cardUsd: 99999999);
         await _tapVisible(tester, find.byKey(const Key('payment-summary')));
-        expect(find.text('Must be less than the total'), findsWidgets);
+        expect(
+          find.text(l10nOf(tester).checkoutCardAmountTooHigh),
+          findsWidgets,
+        );
       });
     });
 

@@ -159,10 +159,10 @@ void main() {
     await expectLater(
       checkout('split', const CheckoutPayment(cardUsd: 13.5)),
       throwsA(
-        isA<Exception>().having(
-          (e) => e.toString(),
+        isA<StateError>().having(
+          (e) => e.message,
           'message',
-          contains('Must be less than the total'),
+          contains('notLessThanTotal'),
         ),
       ),
     );

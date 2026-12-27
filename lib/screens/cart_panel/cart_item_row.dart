@@ -174,7 +174,8 @@ class _CartItemRow extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        'Price below cost (\$${item.costPriceUsd.toStringAsFixed(2)})',
+                        AppLocalizations.of(context).cartPriceBelowCost(
+                            '\$${item.costPriceUsd.toStringAsFixed(2)}'),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.error,
                           fontWeight: FontWeight.w600,

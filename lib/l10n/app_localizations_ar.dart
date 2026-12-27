@@ -752,4 +752,323 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tagsNewHint => 'اسم وسم جديد…';
+
+  @override
+  String get currencyUsd => 'دولار';
+
+  @override
+  String get currencyLbp => 'ليرة';
+
+  @override
+  String get posTitle => 'نقطة البيع';
+
+  @override
+  String get posSalesHistory => 'سجل المبيعات';
+
+  @override
+  String get posSyncing => 'جارٍ المزامنة…';
+
+  @override
+  String get posSyncNow => 'مزامنة الآن';
+
+  @override
+  String get posCantSellHere => 'لا يمكنك البيع من هذا الفرع';
+
+  @override
+  String posAddedToCart(String product) {
+    return 'تمت إضافة $product إلى السلة';
+  }
+
+  @override
+  String get posOffline =>
+      'أنت غير متصل. ستتم مزامنة التغييرات عند عودة الاتصال.';
+
+  @override
+  String get posSellFrom => 'البيع من';
+
+  @override
+  String get posLocationChanged => 'تغيّر الفرع. تم إفراغ السلة.';
+
+  @override
+  String get posTerminalsSoon => 'الأجهزة — قريباً';
+
+  @override
+  String get posTerminalActive => 'الجهاز #— نشط';
+
+  @override
+  String get posNoLocation =>
+      'لا يوجد فرع مخصّص لك للبيع. اطلب من صاحب المتجر منحك صلاحية نقطة البيع.';
+
+  @override
+  String posCantSellFrom(String location) {
+    return 'لا يمكنك البيع من $location. انتقل إلى فرع يمكنك البيع منه.';
+  }
+
+  @override
+  String get posThisLocation => 'هذا الفرع';
+
+  @override
+  String get posSwitch => 'تبديل';
+
+  @override
+  String get posSearchHint => 'ابحث عن منتج أو رمز SKU...';
+
+  @override
+  String get posBarcodeSoon => 'مسح الباركود — قريباً';
+
+  @override
+  String get posAllItems => 'كل الأصناف';
+
+  @override
+  String get posLoadFailed => 'تعذّر تحميل المنتجات';
+
+  @override
+  String get posNoMatches => 'لا منتجات تطابق البحث';
+
+  @override
+  String posNoProductsIn(String location) {
+    return 'لا منتجات في $location';
+  }
+
+  @override
+  String get posAddStockHint => 'أضف بضاعة أو انقلها من تبويب المخزون أولاً';
+
+  @override
+  String posCartBar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'السلة • $count صنف',
+      many: 'السلة • $count صنفًا',
+      few: 'السلة • $count أصناف',
+      two: 'السلة • صنفان',
+      one: 'السلة • صنف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get posCheckout => 'إتمام البيع';
+
+  @override
+  String get posOutOfStock => 'نفد المخزون';
+
+  @override
+  String posStockLow(int count) {
+    return 'بقي $count (قليل)';
+  }
+
+  @override
+  String posInStock(int count) {
+    return '$count في المخزون';
+  }
+
+  @override
+  String get cartTitle => 'السلة';
+
+  @override
+  String get cartClear => 'إفراغ';
+
+  @override
+  String get cartEmpty => 'سلتك فارغة';
+
+  @override
+  String get cartEmptyHint => 'اضغط على المنتجات في شاشة البيع لإضافتها';
+
+  @override
+  String get cartTotalUsd => 'المجموع (دولار)';
+
+  @override
+  String get cartTotalLbp => 'المجموع (ليرة)';
+
+  @override
+  String cartRate(String rate) {
+    return 'السعر: $rate ليرة للدولار';
+  }
+
+  @override
+  String get cartPayment => 'الدفع:';
+
+  @override
+  String get cartProcessing => 'جارٍ التنفيذ...';
+
+  @override
+  String get cartCreditNeedsCustomer => 'يرجى اختيار زبون لبيع الدين';
+
+  @override
+  String cartPriceBelowCost(String cost) {
+    return 'السعر أقل من الكلفة ($cost)';
+  }
+
+  @override
+  String cartEditPrice(String product) {
+    return 'تعديل السعر — $product';
+  }
+
+  @override
+  String cartOriginalPrice(String price) {
+    return 'السعر الأصلي: $price';
+  }
+
+  @override
+  String cartCostPrice(String price) {
+    return 'سعر الكلفة: $price';
+  }
+
+  @override
+  String get cartNewPrice => 'السعر الجديد (دولار)';
+
+  @override
+  String get cartReset => 'إعادة ضبط';
+
+  @override
+  String get cartApply => 'تطبيق';
+
+  @override
+  String get paymentCash => 'نقداً';
+
+  @override
+  String get paymentCard => 'بطاقة';
+
+  @override
+  String get paymentSplit => 'مقسّم';
+
+  @override
+  String get paymentReceived => 'المستلم';
+
+  @override
+  String get paymentChange => 'الباقي';
+
+  @override
+  String get checkoutSplitTitle => 'دفع مقسّم';
+
+  @override
+  String get checkoutCashTitle => 'دفع نقدي';
+
+  @override
+  String get checkoutCardAmount => 'مبلغ البطاقة';
+
+  @override
+  String get checkoutCardAmountMissing => 'أدخل مبلغ البطاقة';
+
+  @override
+  String get checkoutCardAmountTooHigh => 'يجب أن يكون أقل من المجموع';
+
+  @override
+  String checkoutCashDue(String usd, String lbp) {
+    return 'المطلوب نقداً: $usd · $lbp';
+  }
+
+  @override
+  String get checkoutCustomerPaid => 'دفع الزبون';
+
+  @override
+  String get checkoutLbpPrefix => 'ل.ل. ';
+
+  @override
+  String get checkoutGiveChangeIn => 'إعطاء الباقي بـ';
+
+  @override
+  String get checkoutMixed => 'مختلط';
+
+  @override
+  String get checkoutDone => 'تم';
+
+  @override
+  String checkoutExact(String currency) {
+    return 'المبلغ تماماً ($currency)';
+  }
+
+  @override
+  String get checkoutNoChange => 'لا باقي';
+
+  @override
+  String checkoutChangeIs(String amount) {
+    return 'الباقي: $amount';
+  }
+
+  @override
+  String checkoutChange(String amount) {
+    return 'الباقي $amount';
+  }
+
+  @override
+  String checkoutNoChangeKept(String amount) {
+    return 'لا باقي (احتُفظ بـ $amount)';
+  }
+
+  @override
+  String checkoutKeptFromRounding(String amount) {
+    return 'احتُفظ بـ $amount من التقريب';
+  }
+
+  @override
+  String checkoutStillDue(String usd, String lbp) {
+    return 'المتبقي $usd · $lbp';
+  }
+
+  @override
+  String checkoutSplitSummary(String card, String cash) {
+    return 'بطاقة $card · نقداً $cash';
+  }
+
+  @override
+  String checkoutReceivedLine(String amount) {
+    return 'المستلم $amount';
+  }
+
+  @override
+  String get checkoutCashReceived => 'المبلغ المستلم نقداً';
+
+  @override
+  String get checkoutEditPayment => 'تعديل الدفع';
+
+  @override
+  String get customerPickerConnect => 'ربط بزبون (اختياري)';
+
+  @override
+  String get customerPickerChange => 'تغيير';
+
+  @override
+  String get customerPickerConnectButton => 'ربط زبون';
+
+  @override
+  String get customerPickerTitle => 'اختر زبوناً';
+
+  @override
+  String get customerPickerAddNew => 'إضافة جديد';
+
+  @override
+  String get customerPickerSearchHint => 'ابحث بالاسم أو الهاتف...';
+
+  @override
+  String customerPickerLoadFailed(String error) {
+    return 'تعذّر تحميل الزبائن: $error';
+  }
+
+  @override
+  String get customerPickerNoneFound => 'لا يوجد زبائن';
+
+  @override
+  String get customerPickerCreate => 'إنشاء زبون جديد';
+
+  @override
+  String get customerPickerAddTitle => 'إضافة زبون';
+
+  @override
+  String get customerPickerName => 'الاسم *';
+
+  @override
+  String get customerPickerPhone => 'الهاتف (اختياري)';
+
+  @override
+  String get customerPickerInvalidPhone => 'أدخل رقم هاتف صحيح';
+
+  @override
+  String customerPickerMaxTags(int count) {
+    return 'الحد $count';
+  }
+
+  @override
+  String get customerPickerAddTag => '+ وسم';
 }

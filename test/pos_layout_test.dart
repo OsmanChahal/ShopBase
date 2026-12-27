@@ -269,7 +269,7 @@ void main() {
       final bar = tester.getRect(
         find
             .ancestor(
-              of: find.textContaining('Cart •'),
+              of: find.text(l10nOf(tester).posCartBar(19)),
               matching: find.byType(InkWell),
             )
             .first,

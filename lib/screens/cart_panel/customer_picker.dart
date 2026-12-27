@@ -33,7 +33,7 @@ class _CustomerPickerSection extends ConsumerWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Connect with Customer (Optional)',
+                  AppLocalizations.of(context).customerPickerConnect,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w600,
@@ -79,7 +79,8 @@ class _CustomerPickerSection extends ConsumerWidget {
                 ),
                 TextButton(
                   onPressed: () => _showCustomerPicker(context, ref),
-                  child: const Text('Change'),
+                  child: Text(
+                      AppLocalizations.of(context).customerPickerChange),
                 ),
               ],
             ),
@@ -95,7 +96,8 @@ class _CustomerPickerSection extends ConsumerWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _showCustomerPicker(context, ref),
                 icon: const Icon(Icons.person_search, size: 18),
-                label: const Text('Connect Customer'),
+                label: Text(
+                    AppLocalizations.of(context).customerPickerConnectButton),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: theme.colorScheme.primary,
                 ),
@@ -159,6 +161,7 @@ class _CustomerSearchSheetState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final customersAsync = ref.watch(customerListProvider);
     final sheetColor = theme.bottomSheetTheme.modalBackgroundColor ??
         theme.bottomSheetTheme.backgroundColor ??
@@ -203,7 +206,7 @@ class _CustomerSearchSheetState
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              'Select Customer',
+                              l.customerPickerTitle,
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -213,7 +216,7 @@ class _CustomerSearchSheetState
                                   _showInlineCustomerDialog(context),
                               icon:
                                   const Icon(Icons.person_add_alt_1, size: 18),
-                              label: const Text('Add New'),
+                              label: Text(l.customerPickerAddNew),
                             ),
                           ],
                         ),
@@ -231,9 +234,9 @@ class _CustomerSearchSheetState
                     child: TextField(
                       autofocus: true,
                       onChanged: (val) => setState(() => _query = val),
-                      decoration: const InputDecoration(
-                        hintText: 'Search by name or phone...',
-                        prefixIcon: Icon(Icons.search),
+                      decoration: InputDecoration(
+                        hintText: l.customerPickerSearchHint,
+                        prefixIcon: const Icon(Icons.search),
                       ),
                     ),
                   ),
@@ -249,7 +252,7 @@ class _CustomerSearchSheetState
                 error: (err, _) => [
                   _messageSliver([
                     Text(
-                      'Failed to load customers: $err',
+                      l.customerPickerLoadFailed('$err'),
                       textAlign: TextAlign.center,
                     ),
                   ]),
@@ -263,7 +266,7 @@ class _CustomerSearchSheetState
                     return [
                       _messageSliver([
                         Text(
-                          'No customers found',
+                          l.customerPickerNoneFound,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurface
@@ -274,7 +277,7 @@ class _CustomerSearchSheetState
                         ElevatedButton.icon(
                           onPressed: () => _showInlineCustomerDialog(context),
                           icon: const Icon(Icons.person_add, size: 18),
-                          label: const Text('Create New Customer'),
+                          label: Text(l.customerPickerCreate),
                         ),
                       ]),
                     ];
@@ -402,6 +405,7 @@ class _InlineCustomerDialogState extends ConsumerState<_InlineCustomerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     // On small phones, narrower side margins leave the phone field's
     // country button room at large text sizes.
     final narrow = MediaQuery.sizeOf(context).width < 360;
@@ -410,15 +414,15 @@ class _InlineCustomerDialogState extends ConsumerState<_InlineCustomerDialog> {
       insetPadding: narrow
           ? const EdgeInsets.symmetric(horizontal: 16, vertical: 24)
           : null,
-      title: const Text('Add Customer'),
+      title: Text(l.customerPickerAddTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _nameController,
-            decoration: const InputDecoration(
-              labelText: 'Name *',
-              prefixIcon: Icon(Icons.person_outline),
+            decoration: InputDecoration(
+              labelText: l.customerPickerName,
+              prefixIcon: const Icon(Icons.person_outline),
             ),
             autofocus: true,
             textCapitalization: TextCapitalization.words,
@@ -431,10 +435,10 @@ class _InlineCustomerDialogState extends ConsumerState<_InlineCustomerDialog> {
             child: IntlPhoneField(
               controller: _phoneController,
               initialCountryCode: 'LB',
-              decoration: const InputDecoration(
-                labelText: 'Phone (optional)',
+              decoration: InputDecoration(
+                labelText: l.customerPickerPhone,
               ),
-              invalidNumberMessage: 'Enter a valid phone number',
+              invalidNumberMessage: l.customerPickerInvalidPhone,
               onChanged: (phone) {
                 _completePhoneNumber =
                     phone.number.trim().isEmpty ? null : phone.completeNumber;
@@ -446,11 +450,11 @@ class _InlineCustomerDialogState extends ConsumerState<_InlineCustomerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l.commonCancel),
         ),
         FilledButton(
           onPressed: _add,
-          child: const Text('Add'),
+          child: Text(l.commonAdd),
         ),
       ],
     );

@@ -91,6 +91,7 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
     final tender = ref.watch(cashTenderProvider);
     final mode = ref.watch(changeModeProvider);
     final display = ref.watch(currencyDisplayProvider);
+    final l = AppLocalizations.of(context);
     final isSplit = p.paymentType == 'split';
     final showCash = !isSplit || p.splitError == null;
     final hasOverpaid =
@@ -125,7 +126,7 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                isSplit ? 'Split payment' : 'Cash payment',
+                isSplit ? l.checkoutSplitTitle : l.checkoutCashTitle,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -147,10 +148,12 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
                   ],
                   onChanged: _onCardChanged,
                   decoration: InputDecoration(
-                    labelText: 'Card amount',
+                    labelText: l.checkoutCardAmount,
                     prefixText: '\$ ',
                     border: const OutlineInputBorder(),
-                    errorText: _card.text.isEmpty ? null : p.splitError,
+                    errorText: _card.text.isEmpty || p.splitError == null
+                        ? null
+                        : splitCardErrorText(l, p.splitError!),
                     errorMaxLines: 2,
                   ),
                 ),
@@ -159,8 +162,10 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
 
               if (showCash) ...[
                 Text(
-                  'Cash due: ${_usdLabel(p.cashDueUsd)} · '
-                  'LBP ${formatLbpFull(p.cash.cashDueLbp)}',
+                  l.checkoutCashDue(
+                    _usdLabel(p.cashDueUsd),
+                    lbpText(l, p.cash.cashDueLbp),
+                  ),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -170,14 +175,14 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Customer paid',
+                        l.checkoutCustomerPaid,
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
                     if (tender != null)
                       TextButton(
                         onPressed: _clearTender,
-                        child: const Text('Clear'),
+                        child: Text(l.cartClear),
                       ),
                   ],
                 ),
@@ -194,10 +199,10 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
                     ),
                   ],
                   onChanged: (_) => _onTenderChanged(),
-                  decoration: const InputDecoration(
-                    labelText: 'USD',
+                  decoration: InputDecoration(
+                    labelText: l.currencyUsd,
                     prefixText: '\$ ',
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -207,24 +212,33 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [_LbpThousandsFormatter()],
                   onChanged: (_) => _onTenderChanged(),
-                  decoration: const InputDecoration(
-                    labelText: 'LBP',
-                    prefixText: 'LBP ',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l.currencyLbp,
+                    prefixText: l.checkoutLbpPrefix,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
 
                 if (hasOverpaid) ...[
                   const SizedBox(height: 16),
-                  Text('Give change in', style: theme.textTheme.bodyMedium),
+                  Text(
+                    l.checkoutGiveChangeIn,
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 8),
                   SegmentedButton<ChangeMode>(
-                    segments: const [
-                      ButtonSegment(value: ChangeMode.usd, label: Text('USD')),
-                      ButtonSegment(value: ChangeMode.lbp, label: Text('LBP')),
+                    segments: [
+                      ButtonSegment(
+                        value: ChangeMode.usd,
+                        label: Text(l.currencyUsd),
+                      ),
+                      ButtonSegment(
+                        value: ChangeMode.lbp,
+                        label: Text(l.currencyLbp),
+                      ),
                       ButtonSegment(
                         value: ChangeMode.mixed,
-                        label: Text('Mixed'),
+                        label: Text(l.checkoutMixed),
                       ),
                     ],
                     selected: {mode},
@@ -244,7 +258,7 @@ class _CashPaymentSheetState extends ConsumerState<_CashPaymentSheet> {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                 ),
-                child: const Text('Done'),
+                child: Text(l.checkoutDone),
               ),
             ],
           ),
@@ -269,18 +283,19 @@ class _ResultBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final cash = payment.cash;
     final String text;
     final Color color;
     if (tender == null) {
-      text = 'Exact amount ($display)';
+      text = l.checkoutExact(currencyWord(l, display));
       color = theme.colorScheme.primary;
     } else if (cash.isShort) {
-      text = _stillDueLabel(payment);
+      text = _stillDueLabel(l, payment);
       color = theme.colorScheme.error;
     } else {
-      final change = _changeLabel(cash);
-      text = change.isEmpty ? 'No change' : 'Change: $change';
+      final change = _changeLabel(l, cash);
+      text = change.isEmpty ? l.checkoutNoChange : l.checkoutChangeIs(change);
       // Darker than AppColors.statusSuccess so the text keeps 4.5:1
       // contrast on its light tint (WCAG AA).
       color = const Color(0xFF15803D);
@@ -306,7 +321,7 @@ class _ResultBox extends StatelessWidget {
           if (tender != null && !cash.isShort && cash.keptLbp > 0) ...[
             const SizedBox(height: 4),
             Text(
-              'LBP ${formatLbpFull(cash.keptLbp)} kept from rounding',
+              l.checkoutKeptFromRounding(lbpText(l, cash.keptLbp)),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
               ),
