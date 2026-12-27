@@ -18,6 +18,7 @@ import 'add_location_screen.dart';
 import 'manage_locations_screen.dart';
 import '../utils/error_text.dart';
 import '../constants/permissions.dart';
+import '../widgets/side_menu/side_menu_button.dart';
 
 part 'product_list/product_list_widgets.dart';
 
@@ -145,6 +146,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     return Scaffold(
       backgroundColor: InvDesign.bg,
       appBar: AppBar(
+        leading: sideMenuButton(context),
         title: const Text('Inventory'),
         actions: [
           _activeBadge(inventories.length),

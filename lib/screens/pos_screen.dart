@@ -19,6 +19,7 @@ import 'sales_history_screen.dart';
 import '../providers/pos_provider.dart';
 import '../utils/formatters.dart';
 import '../utils/error_text.dart';
+import '../widgets/side_menu/side_menu_button.dart';
 
 part 'pos/pos_widgets.dart';
 
@@ -265,6 +266,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
+        leading: sideMenuButton(context),
         title: const Text('Point of Sale'),
         actions: [
           IconButton(

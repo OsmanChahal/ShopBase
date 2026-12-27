@@ -154,6 +154,8 @@ void main() {
     expect(find.text('Business profile'), findsNothing);
     expect(find.text('Exchange rate'), findsNothing);
     expect(find.text('Manage staff'), findsNothing);
+    expect(find.text('Change rounding'), findsNothing);
+    expect(find.text('Manage tags'), findsNothing);
   });
 
   group('each item opens its page or sheet and closes the menu', () {
