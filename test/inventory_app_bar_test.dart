@@ -8,6 +8,7 @@ import 'package:crm_pos/providers/inventory_provider.dart';
 import 'package:crm_pos/providers/product_provider.dart';
 import 'package:crm_pos/screens/product_list_screen.dart';
 import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
+import 'helpers/l10n.dart';
 
 LocalInventory _inventory(String id, String name) => LocalInventory(
   id: id,
@@ -43,6 +44,8 @@ Future<void> _pumpInventory(
         hasPermissionProvider.overrideWith((ref, key) => false),
       ],
       child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home: inMenu
             ? const SideMenuShell(menu: SizedBox(), child: ProductListScreen())
             : const ProductListScreen(),

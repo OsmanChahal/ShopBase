@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import 'side_menu_shell.dart';
 
 /// The app-bar button that opens the side menu.
@@ -13,7 +14,7 @@ Widget? sideMenuButton(BuildContext context) {
   if (menu == null) return null;
   return IconButton(
     icon: const Icon(Icons.menu_rounded),
-    tooltip: 'Open menu',
+    tooltip: AppLocalizations.of(context).menuOpen,
     onPressed: menu.open,
   );
 }

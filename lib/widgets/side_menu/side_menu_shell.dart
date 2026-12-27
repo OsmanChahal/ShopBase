@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 
 /// Opens and closes the side menu. Reach it with [SideMenuScope.of].
@@ -257,7 +258,7 @@ class _SideMenuShellState extends State<SideMenuShell>
                         if (open)
                           Positioned.fill(
                             child: Semantics(
-                              label: 'Close menu',
+                              label: AppLocalizations.of(context).menuClose,
                               button: true,
                               onTap: () => _settle(0),
                               child: GestureDetector(

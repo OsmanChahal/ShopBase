@@ -32,6 +32,7 @@ import 'package:crm_pos/services/staff_service.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -178,7 +179,11 @@ Future<void> _pump(
         ),
         ...overrides,
       ],
-      child: MaterialApp(home: screen),
+      child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: screen,
+      ),
     ),
   );
   await tester.pump();

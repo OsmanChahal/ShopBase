@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../models/business.dart';
 import '../../providers/auth_provider.dart';
 import '../../screens/manage_staff_screen.dart';
@@ -11,10 +12,11 @@ import '../../screens/settings/setting_sheets.dart';
 import '../../screens/settings/sign_out_flow.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/formatters.dart';
+import '../language_sheet.dart';
 import 'side_menu_shell.dart';
 
-/// The side menu's content: the business, its settings and Sign out. Staff
-/// see only the business and Sign out.
+/// The side menu's content: the business, its settings, the app language and
+/// Sign out. Staff see only the business, the language and Sign out.
 class SideMenuPanel extends ConsumerWidget {
   const SideMenuPanel({super.key});
 
@@ -28,6 +30,8 @@ class SideMenuPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final business = ref.watch(currentBusinessProvider);
     final isAdmin = ref.watch(isAdminProvider);
+    final l = AppLocalizations.of(context);
+    final rounding = business?.lbpChangeRounding ?? 1;
 
     // Closes the menu at once, then opens what was tapped on top of the app.
     void go(void Function() open) {
@@ -51,17 +55,17 @@ class SideMenuPanel extends ConsumerWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 8),
               children: [
                 if (isAdmin) ...[
-                  const _SectionTitle('Business'),
+                  _SectionTitle(l.menuSectionBusiness),
                   _MenuItem(
                     key: const Key('menu-profile'),
                     icon: Icons.storefront_outlined,
-                    label: 'Business profile',
+                    label: l.menuBusinessProfile,
                     onTap: () => push(const BusinessProfileScreen()),
                   ),
                   _MenuItem(
                     key: const Key('menu-rate'),
                     icon: Icons.currency_exchange_rounded,
-                    label: 'Exchange rate',
+                    label: l.menuExchangeRate,
                     value: business == null
                         ? null
                         : formatLbpFull(business.currencyRate),
@@ -70,43 +74,52 @@ class SideMenuPanel extends ConsumerWidget {
                   _MenuItem(
                     key: const Key('menu-rounding'),
                     icon: Icons.price_change_outlined,
-                    label: 'Change rounding',
-                    value: lbpRoundingLabel(business?.lbpChangeRounding ?? 1),
+                    label: l.menuChangeRounding,
+                    value: rounding == 1
+                        ? l.menuRoundingNone
+                        : lbpRoundingLabel(rounding),
                     onTap: () => go(() => showLbpRoundingSheet(context)),
                   ),
                   const SizedBox(height: 16),
-                  const _SectionTitle('Team'),
+                  _SectionTitle(l.menuSectionTeam),
                   _MenuItem(
                     key: const Key('menu-staff'),
                     icon: Icons.people_outline,
-                    label: 'Manage staff',
+                    label: l.menuManageStaff,
                     onTap: () => push(const ManageStaffScreen()),
                   ),
                   _MenuItem(
                     key: const Key('menu-tags'),
                     icon: Icons.sell_outlined,
-                    label: 'Manage tags',
+                    label: l.menuManageTags,
                     onTap: () => push(const ManageTagsScreen()),
                   ),
                   const SizedBox(height: 16),
-                  const _SectionTitle('Plan'),
+                  _SectionTitle(l.menuSectionPlan),
                   _MenuItem(
                     key: const Key('menu-plan'),
                     icon: Icons.workspace_premium_outlined,
-                    label: 'Subscription',
-                    value: 'See plans',
+                    label: l.menuSubscription,
+                    value: l.menuSeePlans,
                     onTap: () => go(
                       () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Subscription plans comparison is coming soon!',
-                          ),
+                        SnackBar(
+                          content: Text(l.menuPlansComingSoon),
                           behavior: SnackBarBehavior.floating,
                         ),
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
                 ],
+                _SectionTitle(l.menuSectionApp),
+                _MenuItem(
+                  key: const Key('menu-language'),
+                  icon: Icons.language_rounded,
+                  label: l.menuLanguage,
+                  value: currentLanguageName(context),
+                  onTap: () => go(() => showLanguageSheet(context)),
+                ),
               ],
             ),
           ),
@@ -126,7 +139,7 @@ class SideMenuPanel extends ConsumerWidget {
                   // replaces the whole app anyway.
                   onPressed: () => confirmAndSignOut(context, ref),
                   icon: const Icon(Icons.logout),
-                  label: const Text('Sign out'),
+                  label: Text(l.menuSignOut),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.menuDanger,
                     alignment: AlignmentDirectional.centerStart,
@@ -241,7 +254,7 @@ class _Header extends StatelessWidget {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      'Free Trial',
+                      AppLocalizations.of(context).menuFreeTrial,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: AppColors.menuBadgeText,
                         fontWeight: FontWeight.w600,

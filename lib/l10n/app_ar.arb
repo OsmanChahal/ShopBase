@@ -1,0 +1,29 @@
+{
+  "@@locale": "ar",
+
+  "menuOpen": "فتح القائمة",
+  "menuClose": "إغلاق القائمة",
+  "menuFreeTrial": "تجربة مجانية",
+  "menuSectionBusiness": "المتجر",
+  "menuBusinessProfile": "ملف المتجر",
+  "menuExchangeRate": "سعر الصرف",
+  "menuChangeRounding": "تقريب الباقي",
+  "menuRoundingNone": "بدون",
+  "menuSectionTeam": "الفريق",
+  "menuManageStaff": "إدارة الموظفين",
+  "menuManageTags": "إدارة الوسوم",
+  "menuSectionPlan": "الخطة",
+  "menuSubscription": "الاشتراك",
+  "menuSeePlans": "عرض الخطط",
+  "menuPlansComingSoon": "مقارنة خطط الاشتراك قريباً!",
+  "menuSectionApp": "التطبيق",
+  "menuLanguage": "اللغة",
+  "menuSignOut": "تسجيل الخروج",
+
+  "languageTitle": "اللغة",
+  "languageChange": "تغيير اللغة",
+  "languagePhone": "لغة الهاتف",
+  "languagePhoneHint": "حسب إعداد هاتفك",
+  "languageEnglish": "English",
+  "languageArabic": "العربية"
+}

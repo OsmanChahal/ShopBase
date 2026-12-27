@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'l10n/app_localizations.dart';
+import 'providers/locale_provider.dart';
 import 'providers/auth_provider.dart';
 import '/sync/sync_provider.dart'; // adjust path if different
 import 'screens/welcome_screen.dart';
@@ -9,6 +11,9 @@ import 'screens/home_screen.dart';
 import 'theme/app_bar_style.dart';
 import 'theme/app_colors.dart';
 import 'widgets/startup_loader.dart';
+
+/// Inter has no Arabic letters; these come from the bundled Noto Sans Arabic.
+const arabicFontFallback = ['NotoSansArabic'];
 
 final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -57,6 +62,12 @@ class _CrmPosAppState extends ConsumerState<CrmPosApp>
       scaffoldMessengerKey: rootScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
       theme: _buildTheme(),
+      // Null follows the phone; Arabic flips the whole app to right-to-left.
+      locale: ref.watch(localeProvider),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localeResolutionCallback: (device, supported) =>
+          resolveAppLocale(device, supported),
       home: _buildHome(ref),
     );
   }
@@ -69,7 +80,7 @@ class _CrmPosAppState extends ConsumerState<CrmPosApp>
       surface: AppColors.cardSurface,
     );
 
-    final textTheme = GoogleFonts.interTextTheme().copyWith(
+    final interTextTheme = GoogleFonts.interTextTheme().copyWith(
       headlineLarge: GoogleFonts.inter(
         color: AppColors.textPrimary,
         fontWeight: FontWeight.w800,
@@ -97,6 +108,9 @@ class _CrmPosAppState extends ConsumerState<CrmPosApp>
         color: AppColors.textSecondary,
         fontWeight: FontWeight.w600,
       ),
+    );
+    final textTheme = interTextTheme.apply(
+      fontFamilyFallback: arabicFontFallback,
     );
 
     return ThemeData(
@@ -151,7 +165,7 @@ class _CrmPosAppState extends ConsumerState<CrmPosApp>
           textStyle: GoogleFonts.inter(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-          ),
+          ).copyWith(fontFamilyFallback: arabicFontFallback),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -165,7 +179,7 @@ class _CrmPosAppState extends ConsumerState<CrmPosApp>
           textStyle: GoogleFonts.inter(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-          ),
+          ).copyWith(fontFamilyFallback: arabicFontFallback),
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(

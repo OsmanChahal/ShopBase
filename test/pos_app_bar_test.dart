@@ -9,6 +9,7 @@ import 'package:crm_pos/providers/product_provider.dart';
 import 'package:crm_pos/screens/pos_screen.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
+import 'helpers/l10n.dart';
 
 /// POS with its data stubbed: no products, no locations, no business, so
 /// nothing reaches the local database or Supabase.
@@ -30,6 +31,8 @@ Future<void> _pumpPos(
     ProviderScope(
       overrides: _overrides(syncing: syncing),
       child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home: inMenu
             ? const SideMenuShell(menu: SizedBox(), child: PosScreen())
             : const PosScreen(),
@@ -110,6 +113,8 @@ void main() {
       ProviderScope(
         overrides: _overrides(),
         child: MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(

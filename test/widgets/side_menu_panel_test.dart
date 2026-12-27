@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/layout_harness.dart';
+import '../helpers/l10n.dart';
 
 Business _business({
   String name = 'Al Saif Shop',
@@ -56,12 +57,16 @@ Future<void> _pumpOpen(
   WidgetTester tester, {
   bool isAdmin = true,
   Business? business,
+  Locale locale = const Locale('en'),
 }) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(
     ProviderScope(
       overrides: _overrides(business ?? _business(), isAdmin: isAdmin),
       child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home: SideMenuShell(
           menu: const SideMenuPanel(),
           child: Builder(
@@ -134,6 +139,9 @@ void main() {
       'Manage tags',
       'PLAN',
       'Subscription',
+      'APP',
+      'Language',
+      'English',
       'Sign out',
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
@@ -156,6 +164,66 @@ void main() {
     expect(find.text('Manage staff'), findsNothing);
     expect(find.text('Change rounding'), findsNothing);
     expect(find.text('Manage tags'), findsNothing);
+    // The language is a device setting, so staff can change it too.
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+  });
+
+  testWidgets('Language opens the language sheet with the menu closed', (
+    tester,
+  ) async {
+    await _pumpOpen(tester, isAdmin: false);
+
+    await _tapItem(tester, 'menu-language');
+
+    expect(_menuOpen(tester), isFalse);
+    expect(find.byKey(const Key('language-ar')), findsOneWidget);
+    expect(find.text('Phone language'), findsOneWidget);
+  });
+
+  group('in Arabic', () {
+    testWidgets('labels are Arabic and digits stay Western', (tester) async {
+      setLayout(tester, size: const Size(412, 915));
+      await _pumpOpen(tester, locale: const Locale('ar'));
+
+      for (final label in [
+        'المتجر',
+        'ملف المتجر',
+        'سعر الصرف',
+        'تقريب الباقي',
+        'الفريق',
+        'إدارة الموظفين',
+        'إدارة الوسوم',
+        'الاشتراك',
+        'اللغة',
+        'العربية',
+        'تسجيل الخروج',
+        'تجربة مجانية',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text('89,500'), findsOneWidget);
+      expect(find.text('Exchange rate'), findsNothing);
+    });
+
+    testWidgets('the menu sits on the right', (tester) async {
+      setLayout(tester, size: const Size(412, 915));
+      await _pumpOpen(tester, locale: const Locale('ar'));
+
+      final menu = tester.getRect(find.byType(SideMenuPanel));
+      expect(menu.right, closeTo(412, 1));
+      expect(menu.left, greaterThan(100));
+    });
+
+    testWidgets('no rounding reads بدون', (tester) async {
+      await _pumpOpen(
+        tester,
+        business: _business(rounding: 1),
+        locale: const Locale('ar'),
+      );
+
+      expect(find.text('بدون'), findsOneWidget);
+    });
   });
 
   group('each item opens its page or sheet and closes the menu', () {
@@ -221,12 +289,39 @@ void main() {
       await expectNoOverflow(tester, () => _pumpOpen(tester, isAdmin: false));
     });
 
+    testWidgets('open menu in Arabic, admin, long business name', (
+      tester,
+    ) async {
+      await expectNoOverflow(
+        tester,
+        () => _pumpOpen(
+          tester,
+          locale: const Locale('ar'),
+          business: _business(
+            name: 'The Extra Long Business Name Trading Company',
+            type: 'Electronics and Mobile Accessories',
+          ),
+        ),
+      );
+    });
+
+    testWidgets('open menu in Arabic, staff', (tester) async {
+      await expectNoOverflow(
+        tester,
+        () => _pumpOpen(tester, isAdmin: false, locale: const Locale('ar')),
+      );
+    });
+
     Future<void> pumpPage(WidgetTester tester, Widget page) async {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         ProviderScope(
           overrides: _overrides(_business(), isAdmin: true),
-          child: MaterialApp(home: page),
+          child: MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
+            home: page,
+          ),
         ),
       );
       await tester.pump();
