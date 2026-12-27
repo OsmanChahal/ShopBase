@@ -94,7 +94,7 @@ class _CustomerDetailBody extends ConsumerWidget {
                           size: 15, color: AppColors.textSecondary),
                       const SizedBox(width: 4),
                       Flexible(
-                        child: Text(
+                        child: LtrText(
                           customer.phone!,
                           style: const TextStyle(
                             fontSize: 14,
@@ -279,7 +279,7 @@ class _CustomerDetailBody extends ConsumerWidget {
 
           // 4. Order History header + period filter
           const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 8),
+            padding: EdgeInsetsDirectional.only(start: 4, bottom: 8),
             child: Text(
               'ORDER HISTORY',
               style: TextStyle(

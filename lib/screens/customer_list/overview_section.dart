@@ -139,7 +139,7 @@ class _PeriodSelector extends ConsumerWidget {
         children: CrmPeriod.values.map((period) {
           final isActive = selected == period;
           return Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: ChoiceChip(
               label: Text(_labels[period]!),
               selected: isActive,

@@ -424,17 +424,22 @@ class _InlineCustomerDialogState extends ConsumerState<_InlineCustomerDialog> {
             textCapitalization: TextCapitalization.words,
           ),
           const SizedBox(height: 12),
-          IntlPhoneField(
-            controller: _phoneController,
-            initialCountryCode: 'LB',
-            decoration: const InputDecoration(
-              labelText: 'Phone (optional)',
+          Directionality(
+            // Phone numbers read left-to-right, country code first,
+            // also in Arabic.
+            textDirection: TextDirection.ltr,
+            child: IntlPhoneField(
+              controller: _phoneController,
+              initialCountryCode: 'LB',
+              decoration: const InputDecoration(
+                labelText: 'Phone (optional)',
+              ),
+              invalidNumberMessage: 'Enter a valid phone number',
+              onChanged: (phone) {
+                _completePhoneNumber =
+                    phone.number.trim().isEmpty ? null : phone.completeNumber;
+              },
             ),
-            invalidNumberMessage: 'Enter a valid phone number',
-            onChanged: (phone) {
-              _completePhoneNumber =
-                  phone.number.trim().isEmpty ? null : phone.completeNumber;
-            },
           ),
         ],
       ),

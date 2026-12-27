@@ -190,6 +190,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  // Emails read left-to-right, also in Arabic.
+                  textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Email *',

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:crm_pos/widgets/pill_button.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 const _addSale = PillButton(
   label: 'Add Sale',
@@ -25,6 +26,8 @@ Future<void> _pumpRow(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: l10nDelegates,
+      supportedLocales: l10nLocales,
       home: Scaffold(
         body: ListView(
           padding: const EdgeInsets.all(16),

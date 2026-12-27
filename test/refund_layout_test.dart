@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 const rate = 89500.0;
 const longName = 'Extra large family pack of sparkling orange soda, 24 cans';
@@ -135,7 +136,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: overrides(),
-          child: MaterialApp(home: RefundScreen(sale: sale)),
+          child: MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
+            home: RefundScreen(sale: sale),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -200,6 +205,8 @@ void main() {
         ProviderScope(
           overrides: overrides(),
           child: MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
             home: Scaffold(
               body: Align(
                 alignment: Alignment.bottomCenter,
@@ -237,7 +244,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: overrides(),
-        child: MaterialApp(home: home),
+        child: MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
+          home: home,
+        ),
       ),
     );
     await tester.pumpAndSettle();

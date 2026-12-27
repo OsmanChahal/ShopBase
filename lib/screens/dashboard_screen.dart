@@ -14,6 +14,7 @@ import 'pos_screen.dart';
 import '../utils/formatters.dart';
 import '../constants/permissions.dart';
 import '../widgets/side_menu/side_menu_button.dart';
+import '../widgets/ltr_text.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -256,7 +257,7 @@ class _FinancialCard extends ConsumerWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: AlignmentDirectional.centerStart,
-                            child: Text(
+                            child: LtrText(
                               formatSignedUsd(netProfit),
                               maxLines: 1,
                               style: TextStyle(
@@ -334,7 +335,8 @@ class _StatLine extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerEnd,
-            child: Text(
+            // Signed amounts ("-$12.50") keep their sign in front in Arabic.
+            child: LtrText(
               value,
               maxLines: 1,
               style: TextStyle(

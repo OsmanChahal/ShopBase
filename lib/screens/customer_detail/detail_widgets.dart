@@ -101,7 +101,7 @@ class _HistoryPeriodFilter extends StatelessWidget {
                 '${s.day}/${s.month} – ${e.day}/${e.month}';
           }
           return Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: ChoiceChip(
               label: Text(label),
               selected: isActive,
@@ -175,7 +175,7 @@ class _CustomerTagsSection extends ConsumerWidget {
           children: [
             // Section label
             const Padding(
-              padding: EdgeInsets.only(left: 4, bottom: 6),
+              padding: EdgeInsetsDirectional.only(start: 4, bottom: 6),
               child: Text(
                 'TAGS',
                 style: TextStyle(

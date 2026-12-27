@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/product.dart';
 import '../providers/product_provider.dart';
 import '../utils/error_text.dart';
+import '../widgets/ltr_text.dart';
 
 /// A modal bottom sheet for quickly adjusting stock quantity.
 class StockAdjustDialog extends ConsumerStatefulWidget {
@@ -343,7 +344,7 @@ class _StockBadge extends StatelessWidget {
           // Big numbers shrink instead of overflowing.
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
+            child: LtrText(
               value,
               maxLines: 1,
               style: theme.textTheme.headlineSmall?.copyWith(
@@ -383,7 +384,8 @@ class _QuickButton extends StatelessWidget {
     final theme = Theme.of(context);
     final isNegative = label.startsWith('-');
 
-    final text = Text(
+    // "-10" stays "-10" in Arabic.
+    final text = LtrText(
       label,
       maxLines: 1,
       style: textStyle(theme)?.copyWith(

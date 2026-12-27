@@ -11,6 +11,7 @@ import 'package:crm_pos/services/dashboard_service.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -58,7 +59,11 @@ Future<void> _pumpDashboard(
           lowStockCount: 12345,
         )),
       ],
-      child: const MaterialApp(home: DashboardScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: DashboardScreen(),
+      ),
     ),
   );
   await tester.pump();
@@ -114,6 +119,18 @@ void main() {
     );
     expect(find.text('−\$98765.43 (321)'), findsOneWidget);
     expect(find.text('-\$29629.74'), findsOneWidget); // net capital
+  });
+
+  testWidgets('in Arabic, negative amounts keep the minus in front', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('ar')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    setLayout(tester, size: const Size(800, 3000));
+    await _pumpDashboard(tester);
+
+    // 12345.67 - 98765.43 - 54321.09
+    expectDrawnLeftToRight(tester, find.text('-\$140740.85'));
   });
 
   testWidgets('no refunds: no refunds line or row', (tester) async {

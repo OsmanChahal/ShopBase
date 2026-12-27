@@ -25,6 +25,7 @@ import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/widgets/tag_picker_sheet.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -80,6 +81,8 @@ Future<void> _pumpSheet(
         tagListProvider.overrideWith((ref) => (tags ?? () async => _tags)()),
       ],
       child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home: Scaffold(
           body: Builder(
             builder: (context) => Center(
@@ -143,7 +146,11 @@ Future<void> _pumpAddStaff(WidgetTester tester) async {
           ],
         ),
       ],
-      child: const MaterialApp(home: ManageStaffScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: ManageStaffScreen(),
+      ),
     ),
   );
   await tester.pump();
@@ -204,7 +211,11 @@ Future<_FakeInventoryActions> _pumpLocation(
         assignableStaffProvider.overrideWith((ref) async => []),
         inventoryActionsProvider.overrideWithValue(actions),
       ],
-      child: MaterialApp(home: screen),
+      child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: screen,
+      ),
     ),
   );
   await tester.pump();
@@ -303,6 +314,25 @@ void main() {
     await tester.showKeyboard(rate);
     await _settle(tester);
     expect(tester.getRect(rate).bottom, lessThanOrEqualTo(915 - 300));
+  });
+
+  testWidgets('Adjust stock: in Arabic the buttons still read -10 … +10', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('ar')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    setLayout(tester, size: const Size(412, 915));
+    await _pumpSheet(tester, open: _openStockAdjust);
+
+    // The sheet itself is right-to-left…
+    expect(
+      Directionality.of(tester.element(find.text('-10'))),
+      TextDirection.rtl,
+    );
+    // …but the signed labels are not.
+    for (final label in ['-10', '-5', '+5', '+10']) {
+      expectDrawnLeftToRight(tester, find.text(label));
+    }
   });
 
   group('Adjust stock quick row', () {

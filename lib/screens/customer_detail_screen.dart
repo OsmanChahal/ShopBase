@@ -19,6 +19,7 @@ import '../utils/formatters.dart';
 import '../utils/phone.dart';
 import '../services/whatsapp_service.dart';
 import '../utils/error_text.dart';
+import '../widgets/ltr_text.dart';
 
 part 'customer_detail/detail_body.dart';
 part 'customer_detail/detail_widgets.dart';

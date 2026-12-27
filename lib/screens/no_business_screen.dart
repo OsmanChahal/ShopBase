@@ -4,6 +4,7 @@ import '../providers/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/error_text.dart';
 import '../widgets/unsynced_sign_out_dialog.dart';
+import '../widgets/ltr_text.dart';
 
 /// Signs out with the same unsynced-data guard as Settings: if changes are
 /// still pending, explain instead of discarding them; if only failed changes
@@ -75,7 +76,7 @@ class NoBusinessScreen extends ConsumerWidget {
                   const SizedBox(height: 40),
                   OutlinedButton.icon(
                     onPressed: () => _signOut(context, ref),
-                    icon: const Icon(Icons.logout),
+                    icon: const LogoutIcon(),
                     label: const Text('Sign Out'),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(

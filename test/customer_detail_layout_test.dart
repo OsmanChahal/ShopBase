@@ -13,6 +13,7 @@ import 'package:crm_pos/services/customer_service.dart';
 import 'package:crm_pos/widgets/metric_card.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -83,7 +84,11 @@ Future<void> _pumpDetail(
           ],
         ),
       ],
-      child: const MaterialApp(home: CustomerDetailScreen(customerId: 'c1')),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: CustomerDetailScreen(customerId: 'c1'),
+      ),
     ),
   );
   await tester.pump();

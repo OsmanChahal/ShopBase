@@ -197,24 +197,29 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 // No controller: IntlPhoneField only shows initialValue when
                 // it owns the text. A stored number that starts with '+'
                 // picks its own country; otherwise default to Lebanon.
-                IntlPhoneField(
-                  initialCountryCode:
-                      (widget.customer?.phone?.startsWith('+') ?? false)
+                Directionality(
+                  // Phone numbers read left-to-right, country code first,
+                  // also in Arabic.
+                  textDirection: TextDirection.ltr,
+                  child: IntlPhoneField(
+                    initialCountryCode:
+                        (widget.customer?.phone?.startsWith('+') ?? false)
+                            ? null
+                            : 'LB',
+                    initialValue: widget.customer?.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Phone (Optional)',
+                      border: OutlineInputBorder(),
+                    ),
+                    invalidNumberMessage: 'Enter a valid phone number',
+                    onChanged: (phone) {
+                      // completeNumber is just the dial code ("+961") when the
+                      // field is empty, so treat no digits as no phone.
+                      _completePhoneNumber = phone.number.trim().isEmpty
                           ? null
-                          : 'LB',
-                  initialValue: widget.customer?.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone (Optional)',
-                    border: OutlineInputBorder(),
+                          : phone.completeNumber;
+                    },
                   ),
-                  invalidNumberMessage: 'Enter a valid phone number',
-                  onChanged: (phone) {
-                    // completeNumber is just the dial code ("+961") when the
-                    // field is empty, so treat no digits as no phone.
-                    _completePhoneNumber = phone.number.trim().isEmpty
-                        ? null
-                        : phone.completeNumber;
-                  },
                 ),
                 const SizedBox(height: 32),
                 SizedBox(

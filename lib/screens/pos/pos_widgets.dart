@@ -17,7 +17,7 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -293,12 +293,12 @@ class _PosProductCard extends StatelessWidget {
                           ),
                         ),
                         if (cat != null && cat.isNotEmpty)
-                          Positioned(
-                            left: 8,
+                          PositionedDirectional(
+                            start: 8,
                             bottom: 8,
-                            right: 8,
+                            end: 8,
                             child: Align(
-                              alignment: Alignment.centerLeft,
+                              alignment: AlignmentDirectional.centerStart,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 6,

@@ -21,6 +21,7 @@ import 'package:crm_pos/widgets/inventory_switcher_sheet.dart';
 import 'package:crm_pos/widgets/transfer_stock_sheet.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -139,6 +140,8 @@ Future<void> _pumpLocations(
     ProviderScope(
       overrides: _locationOverrides,
       child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home:
             screen ??
             Scaffold(
@@ -221,7 +224,11 @@ Future<_FakeStaffService> _pumpStaff(
           (ref) => (invitations ?? () async => _invitations)(),
         ),
       ],
-      child: const MaterialApp(home: ManageStaffScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: ManageStaffScreen(),
+      ),
     ),
   );
   await tester.pump();

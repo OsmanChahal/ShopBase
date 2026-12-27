@@ -128,6 +128,8 @@ class _StaffRegisterScreenState extends ConsumerState<StaffRegisterScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  // Emails read left-to-right, also in Arabic.
+                  textDirection: TextDirection.ltr,
                   decoration: const InputDecoration(
                     labelText: 'Email *',
                     prefixIcon: Icon(Icons.email_outlined),

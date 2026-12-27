@@ -189,7 +189,7 @@ class _EditStaffMemberSheetState extends ConsumerState<_EditStaffMemberSheet> {
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 24),
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
                 'Edit Permissions',
                 style: TextStyle(

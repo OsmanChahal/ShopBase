@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/customer.dart';
 import '../theme/app_colors.dart';
 import 'stat_badge.dart';
+import 'ltr_text.dart';
 
 /// Reusable customer list tile with avatar (initials circle), name, phone, and optional status badge.
 class CustomerListTile extends StatelessWidget {
@@ -67,7 +68,7 @@ class CustomerListTile extends StatelessWidget {
             ),
           ),
           subtitle: customer.phone != null && customer.phone!.isNotEmpty
-              ? Text(
+              ? LtrText(
                   customer.phone!,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppColors.textSecondary,

@@ -171,6 +171,8 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
           TextField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
+            // Emails read left-to-right, also in Arabic.
+            textDirection: TextDirection.ltr,
             decoration: InputDecoration(
               labelText: 'Email Address',
               hintText: 'e.g. employee@example.com',

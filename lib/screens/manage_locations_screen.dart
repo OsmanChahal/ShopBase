@@ -141,7 +141,7 @@ class ManageLocationsScreen extends ConsumerWidget {
                 if (archived.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   const Padding(
-                    padding: EdgeInsets.only(left: 4, bottom: 8),
+                    padding: EdgeInsetsDirectional.only(start: 4, bottom: 8),
                     child: Text(
                       'ARCHIVED',
                       style: TextStyle(

@@ -12,6 +12,7 @@ import 'package:crm_pos/widgets/responsive_row.dart';
 import 'package:crm_pos/widgets/stat_badge.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 Future<void> _pumpInScaffold(
   WidgetTester tester,
@@ -20,6 +21,8 @@ Future<void> _pumpInScaffold(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: l10nDelegates,
+      supportedLocales: l10nLocales,
       home: Scaffold(
         body: ListView(
           padding: const EdgeInsets.all(16),
@@ -131,6 +134,8 @@ void main() {
       tester,
       () => tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
           home: Scaffold(
             body: ListView(
               children: [
@@ -155,6 +160,8 @@ void main() {
       ProviderScope(
         overrides: [isOnlineProvider.overrideWith((ref) => false)],
         child: const MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
           home: Scaffold(body: OfflineScopeBoundary(child: Text('online'))),
         ),
       ),
@@ -180,6 +187,8 @@ void main() {
       await tester.pumpWidget(
         const ProviderScope(
           child: MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
             home: Scaffold(body: OfflineScopeBoundary(child: Text('online'))),
           ),
         ),
@@ -219,6 +228,8 @@ void main() {
       tester,
       () => tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
           home: Builder(
             builder: (context) => Scaffold(
               appBar: locAppBar(

@@ -162,7 +162,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
               const Padding(
                 padding: EdgeInsets.fromLTRB(24, 16, 24, 8),
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     'Sell from',
                     style: TextStyle(
@@ -367,9 +367,9 @@ class _PosScreenState extends ConsumerState<PosScreen>
             // Hidden while the keyboard is open so the search results get
             // the room; it comes back as soon as the keyboard closes.
             if (cartItemCount > 0 && !keyboardOpen)
-              Positioned(
-                left: 16,
-                right: 64, // clears the Settings button owned by HomeScreen
+              PositionedDirectional(
+                start: 16,
+                end: 16,
                 bottom: 12 + navInset,
                 child: _cartBar(cartItemCount, cartTotalUsd),
               ),
@@ -763,7 +763,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
         borderRadius: BorderRadius.circular(16),
         onTap: _openCart,
         child: Ink(
-          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [_brand, _brandEnd]),
             borderRadius: BorderRadius.circular(16),
@@ -794,9 +794,9 @@ class _PosScreenState extends ConsumerState<PosScreen>
                       color: Color(0xFFFCD34D),
                     ),
                   ),
-                  Positioned(
+                  PositionedDirectional(
                     top: -4,
-                    right: -6,
+                    end: -6,
                     child: Container(
                       width: 18,
                       height: 18,

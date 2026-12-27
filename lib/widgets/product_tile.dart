@@ -123,7 +123,7 @@ class ProductTile extends StatelessWidget {
                       children: [
                         if (isLow)
                           Padding(
-                            padding: const EdgeInsets.only(right: 2),
+                            padding: const EdgeInsetsDirectional.only(end: 2),
                             child: Icon(
                               Icons.warning_amber_rounded,
                               size: 14,

@@ -15,6 +15,7 @@ import 'package:crm_pos/screens/pos_screen.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -98,7 +99,11 @@ Future<void> _pumpPos(
         isOnlineProvider.overrideWith((ref) => true),
         if (withCart) cartProvider.overrideWith((ref) => _SeededCart()),
       ],
-      child: const MaterialApp(home: PosScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: PosScreen(),
+      ),
     ),
   );
   // Let the stubbed loads finish. (A spinner may keep animating, so don't
@@ -251,4 +256,26 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    testWidgets('the cart bar spans the width (${locale.languageCode})', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = [locale];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      setLayout(tester, size: const Size(412, 915));
+      await _pumpPos(tester);
+
+      final bar = tester.getRect(
+        find
+            .ancestor(
+              of: find.textContaining('Cart •'),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      expect(bar.left, closeTo(16, 0.5));
+      expect(bar.right, closeTo(412 - 16, 0.5));
+    });
+  }
 }

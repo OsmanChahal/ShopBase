@@ -134,7 +134,7 @@ class _CartItemRow extends StatelessWidget {
         style: theme.textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w700,
         ),
-        textAlign: TextAlign.right,
+        textAlign: TextAlign.end,
       ),
     );
 
@@ -143,8 +143,8 @@ class _CartItemRow extends StatelessWidget {
       direction: DismissDirection.endToStart,
       onDismissed: (_) => onRemove(),
       background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 20),
         color: theme.colorScheme.error,
         child: const Icon(Icons.delete, color: Colors.white),
       ),

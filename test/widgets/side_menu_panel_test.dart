@@ -57,7 +57,8 @@ Future<void> _pumpOpen(
   WidgetTester tester, {
   bool isAdmin = true,
   Business? business,
-  Locale locale = const Locale('en'),
+  // Null follows the phone language, as the layout harness sets it.
+  Locale? locale,
 }) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(
@@ -287,29 +288,6 @@ void main() {
 
     testWidgets('open menu, staff', (tester) async {
       await expectNoOverflow(tester, () => _pumpOpen(tester, isAdmin: false));
-    });
-
-    testWidgets('open menu in Arabic, admin, long business name', (
-      tester,
-    ) async {
-      await expectNoOverflow(
-        tester,
-        () => _pumpOpen(
-          tester,
-          locale: const Locale('ar'),
-          business: _business(
-            name: 'The Extra Long Business Name Trading Company',
-            type: 'Electronics and Mobile Accessories',
-          ),
-        ),
-      );
-    });
-
-    testWidgets('open menu in Arabic, staff', (tester) async {
-      await expectNoOverflow(
-        tester,
-        () => _pumpOpen(tester, isAdmin: false, locale: const Locale('ar')),
-      );
     });
 
     Future<void> pumpPage(WidgetTester tester, Widget page) async {

@@ -16,6 +16,7 @@ import '../utils/refund_message.dart';
 import '../utils/refund_money.dart';
 import '../widgets/payment_type_chip.dart';
 import 'refund_screen.dart';
+import '../widgets/ltr_text.dart';
 
 part 'refund/refund_receipt_screen.dart';
 
@@ -197,7 +198,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerEnd,
-                    child: Text(
+                    child: LtrText(
                       '−\$${r.totalUsd.toStringAsFixed(2)}',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -455,7 +456,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                       Flexible(
                         child: Text(
                         'Rate: ${widget.sale.exchangeRateUsed.toStringAsFixed(0)} LBP/USD',
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.4),
@@ -578,7 +579,7 @@ Widget _numberCell(
   ThemeData theme, {
   bool header = false,
   bool bold = false,
-  TextAlign align = TextAlign.right,
+  TextAlign align = TextAlign.end,
 }) {
   final style = header
       ? theme.textTheme.labelSmall?.copyWith(

@@ -14,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/formatters.dart';
 import '../language_sheet.dart';
 import 'side_menu_shell.dart';
+import '../ltr_text.dart';
 
 /// The side menu's content: the business, its settings, the app language and
 /// Sign out. Staff see only the business, the language and Sign out.
@@ -138,7 +139,7 @@ class SideMenuPanel extends ConsumerWidget {
                   // The menu stays open behind the confirmation; signing out
                   // replaces the whole app anyway.
                   onPressed: () => confirmAndSignOut(context, ref),
-                  icon: const Icon(Icons.logout),
+                  icon: const LogoutIcon(),
                   label: Text(l.menuSignOut),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.menuDanger,
