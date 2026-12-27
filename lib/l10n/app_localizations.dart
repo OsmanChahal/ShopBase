@@ -140,12 +140,6 @@ abstract class AppLocalizations {
   /// **'Change rounding'**
   String get menuChangeRounding;
 
-  /// Change rounding value when LBP change is not rounded
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get menuRoundingNone;
-
   /// No description provided for @menuSectionTeam.
   ///
   /// In en, this message translates to:
@@ -877,6 +871,474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get businessTypeOther;
+
+  /// An LBP amount; amount is already formatted (89,500)
+  ///
+  /// In en, this message translates to:
+  /// **'LBP {amount}'**
+  String lbpAmount(String amount);
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get commonRefresh;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// Bottom tab and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get homeTabDashboard;
+
+  /// Bottom tab
+  ///
+  /// In en, this message translates to:
+  /// **'POS'**
+  String get homeTabPos;
+
+  /// Bottom tab
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get homeTabInventory;
+
+  /// Bottom tab
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get homeTabCustomers;
+
+  /// No description provided for @homeSetupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to set up local database'**
+  String get homeSetupFailed;
+
+  /// No description provided for @homeNoPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Permissions'**
+  String get homeNoPermissionsTitle;
+
+  /// No description provided for @homeNoPermissionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your staff account has no active permissions assigned. Please ask your administrator to grant you access.'**
+  String get homeNoPermissionsBody;
+
+  /// Card title
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Sales'**
+  String get dashboardToday;
+
+  /// No description provided for @dashboardTodayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load today\'s data'**
+  String get dashboardTodayFailed;
+
+  /// No description provided for @dashboardSalesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sale completed today} other{{count} sales completed today}}'**
+  String dashboardSalesToday(int count);
+
+  /// amount is the refunded total, e.g. −$9.00
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 refund} other{{count} refunds}} {amount}'**
+  String dashboardRefundsToday(int count, String amount);
+
+  /// Card title
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Insights'**
+  String get dashboardFinancial;
+
+  /// No description provided for @dashboardNetProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Net Profit'**
+  String get dashboardNetProfit;
+
+  /// Badge when the month is in profit
+  ///
+  /// In en, this message translates to:
+  /// **'+Profit'**
+  String get dashboardProfit;
+
+  /// Badge when the month is at a loss
+  ///
+  /// In en, this message translates to:
+  /// **'-Loss'**
+  String get dashboardLoss;
+
+  /// No description provided for @dashboardMonthRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month Revenue'**
+  String get dashboardMonthRevenue;
+
+  /// No description provided for @dashboardRecurringExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring Expenses'**
+  String get dashboardRecurringExpenses;
+
+  /// No description provided for @dashboardOneOffExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Off Expenses'**
+  String get dashboardOneOffExpenses;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add Sale'**
+  String get dashboardAddSale;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Expenses'**
+  String get dashboardManageExpenses;
+
+  /// Card title
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Overview'**
+  String get dashboardInventory;
+
+  /// No description provided for @dashboardInventoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load inventory'**
+  String get dashboardInventoryFailed;
+
+  /// No description provided for @dashboardStockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Stock Value'**
+  String get dashboardStockValue;
+
+  /// No description provided for @dashboardLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Items'**
+  String get dashboardLowStock;
+
+  /// Card title
+  ///
+  /// In en, this message translates to:
+  /// **'Best Seller (This Month)'**
+  String get dashboardBestSeller;
+
+  /// No description provided for @dashboardBestSellerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load best seller'**
+  String get dashboardBestSellerFailed;
+
+  /// No description provided for @dashboardBestSellerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales recorded yet this month'**
+  String get dashboardBestSellerEmpty;
+
+  /// English keeps 'units' for every count, as before
+  ///
+  /// In en, this message translates to:
+  /// **'{count} units sold this month'**
+  String dashboardUnitsSold(int count);
+
+  /// Card title
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range Insights'**
+  String get dashboardDateRange;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Select Range'**
+  String get dashboardSelectRange;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filter'**
+  String get dashboardClearRange;
+
+  /// No description provided for @dashboardRangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load range data'**
+  String get dashboardRangeFailed;
+
+  /// No description provided for @dashboardSalesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Count'**
+  String get dashboardSalesCount;
+
+  /// No description provided for @dashboardRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get dashboardRefunds;
+
+  /// No description provided for @dashboardRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get dashboardRevenue;
+
+  /// No description provided for @dashboardExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get dashboardExpenses;
+
+  /// No description provided for @dashboardNetCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Capital'**
+  String get dashboardNetCapital;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Business profile'**
+  String get profileTitle;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Business Name'**
+  String get profileName;
+
+  /// No description provided for @profileNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name cannot be empty'**
+  String get profileNameEmpty;
+
+  /// No description provided for @profileNameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name updated successfully'**
+  String get profileNameSaved;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Save Business Name'**
+  String get profileSaveName;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Business Type'**
+  String get profileType;
+
+  /// No description provided for @profileTypeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business type updated successfully'**
+  String get profileTypeSaved;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Save Business Type'**
+  String get profileSaveType;
+
+  /// No description provided for @rateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Rate (LBP per USD)'**
+  String get rateTitle;
+
+  /// No description provided for @rateLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {when}'**
+  String rateLastUpdated(String when);
+
+  /// No description provided for @rateNeverUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Never updated'**
+  String get rateNeverUpdated;
+
+  /// No description provided for @rateJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get rateJustNow;
+
+  /// No description provided for @rateMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String rateMinutesAgo(int count);
+
+  /// No description provided for @rateHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String rateHoursAgo(int count);
+
+  /// No description provided for @rateDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String rateDaysAgo(int count);
+
+  /// No description provided for @rateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a rate'**
+  String get rateRequired;
+
+  /// No description provided for @rateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid positive number'**
+  String get rateInvalid;
+
+  /// No description provided for @rateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange rate updated to {rate} LBP/USD'**
+  String rateSaved(String rate);
+
+  /// Before the rate in the field; keep the trailing space
+  ///
+  /// In en, this message translates to:
+  /// **'LBP '**
+  String get ratePrefix;
+
+  /// After the rate in the field
+  ///
+  /// In en, this message translates to:
+  /// **'= 1 USD'**
+  String get rateSuffix;
+
+  /// No description provided for @rateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 89500'**
+  String get rateHint;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Save Exchange Rate'**
+  String get rateSave;
+
+  /// No description provided for @roundingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change rounding (LBP)'**
+  String get roundingTitle;
+
+  /// No description provided for @roundingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'LBP change is rounded down to this amount. The shop keeps the difference.'**
+  String get roundingHelp;
+
+  /// No rounding
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get roundingNone;
+
+  /// No description provided for @roundingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Change rounding turned off'**
+  String get roundingOff;
+
+  /// No description provided for @roundingSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Change rounding set to {step} LBP'**
+  String roundingSet(String step);
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Manage tags'**
+  String get tagsTitle;
+
+  /// No description provided for @tagsLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag Library'**
+  String get tagsLibrary;
+
+  /// No description provided for @tagsNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name cannot be empty'**
+  String get tagsNameEmpty;
+
+  /// No description provided for @tagsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Tag'**
+  String get tagsDeleteTitle;
+
+  /// No description provided for @tagsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{tag}\"? It will be removed from all customers who have it.'**
+  String tagsDeleteBody(String tag);
+
+  /// No description provided for @tagsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{tag}\" tag deleted'**
+  String tagsDeleted(String tag);
+
+  /// No description provided for @tagsDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete: {error}'**
+  String tagsDeleteFailed(String error);
+
+  /// No description provided for @tagsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load tags: {error}'**
+  String tagsLoadFailed(String error);
+
+  /// No description provided for @tagsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet — add your first one'**
+  String get tagsEmpty;
+
+  /// No description provided for @tagsNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag name…'**
+  String get tagsNewHint;
 }
 
 class _AppLocalizationsDelegate

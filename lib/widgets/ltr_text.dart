@@ -56,3 +56,12 @@ class LogoutIcon extends StatelessWidget {
     child: const Icon(Icons.logout),
   );
 }
+
+/// [text] kept left-to-right inside a sentence, e.g. the "−$9.00" in an
+/// Arabic sentence, which would otherwise show its minus at the far end.
+/// Wrapped in Unicode isolate marks only in right-to-left layouts, so
+/// English text is unchanged.
+String ltrInline(BuildContext context, String text) =>
+    Directionality.of(context) == TextDirection.rtl
+    ? '\u2066$text\u2069'
+    : text;

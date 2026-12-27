@@ -58,6 +58,8 @@ Future<void> expectNoOverflow(
       }
     }
   }
+  // Back to the default language, so checks after the matrix read English.
+  tester.platformDispatcher.clearLocalesTestValue();
 }
 
 /// Fails when the pumped app didn't switch to [locale], which would quietly

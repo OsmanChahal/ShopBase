@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/product_provider.dart';
@@ -12,6 +13,7 @@ import '../widgets/stat_badge.dart';
 import 'expense_list_screen.dart';
 import 'pos_screen.dart';
 import '../utils/formatters.dart';
+import '../utils/money_text.dart';
 import '../constants/permissions.dart';
 import '../widgets/side_menu/side_menu_button.dart';
 import '../widgets/ltr_text.dart';
@@ -21,6 +23,7 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final business = ref.watch(currentBusinessProvider);
     final rate = business?.currencyRate ?? 0;
 
@@ -30,11 +33,11 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: sideMenuButton(context),
-        title: const Text('Dashboard'),
+        title: Text(l.homeTabDashboard),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh',
+            tooltip: l.commonRefresh,
             onPressed: () {
               ref.invalidate(todaySnapshotProvider);
               ref.invalidate(monthRevenueProvider);
@@ -82,7 +85,7 @@ class DashboardScreen extends ConsumerWidget {
                   buttons: [
                     if (canUsePos)
                       PillButton(
-                        label: 'Add Sale',
+                        label: l.dashboardAddSale,
                         icon: Icons.add_shopping_cart_rounded,
                         onPressed: () {
                           Navigator.of(context).push(
@@ -92,7 +95,7 @@ class DashboardScreen extends ConsumerWidget {
                       ),
                     if (canManageExpenses)
                       PillButton(
-                        label: 'Manage Expenses',
+                        label: l.dashboardManageExpenses,
                         icon: Icons.receipt_long_rounded,
                         onPressed: () {
                           Navigator.of(context).push(
@@ -133,9 +136,10 @@ class _TodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final todayAsync = ref.watch(todaySnapshotProvider);
+    final l = AppLocalizations.of(context);
 
     return MetricCard(
-      title: "Today's Sales",
+      title: l.dashboardToday,
       icon: Icons.today_rounded,
       isGradient: true,
       child: todayAsync.when(
@@ -146,7 +150,7 @@ class _TodayCard extends ConsumerWidget {
           ),
         ),
         error: (error, _) => Text(
-          'Failed to load today\'s data',
+          l.dashboardTodayFailed,
           style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white),
         ),
         data: (snapshot) => Column(
@@ -164,7 +168,7 @@ class _TodayCard extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  'LBP ${formatLbpFull(snapshot.netUsd * rate)}',
+                  lbpText(l, snapshot.netUsd * rate),
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: Colors.white.withValues(alpha: 0.8),
                   ),
@@ -178,8 +182,17 @@ class _TodayCard extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                '${snapshot.count} sale${snapshot.count == 1 ? '' : 's'} completed today'
-                '${snapshot.refundCount > 0 ? ' · ${snapshot.refundCount} refund${snapshot.refundCount == 1 ? '' : 's'} −\$${snapshot.refundedUsd.toStringAsFixed(2)}' : ''}',
+                [
+                  l.dashboardSalesToday(snapshot.count),
+                  if (snapshot.refundCount > 0)
+                    l.dashboardRefundsToday(
+                      snapshot.refundCount,
+                      ltrInline(
+                        context,
+                        '−\$${snapshot.refundedUsd.toStringAsFixed(2)}',
+                      ),
+                    ),
+                ].join(' · '),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
@@ -206,6 +219,7 @@ class _FinancialCard extends ConsumerWidget {
     final recurringAsync = ref.watch(recurringExpensesProvider);
     final oneOffAsync = ref.watch(oneOffExpensesProvider);
     final canManageExpenses = ref.watch(hasPermissionProvider(Permissions.manageExpenses));
+    final l = AppLocalizations.of(context);
 
     final isLoading =
         monthRevAsync.isLoading ||
@@ -218,7 +232,7 @@ class _FinancialCard extends ConsumerWidget {
     final netProfit = monthRev - recurring - oneOff;
 
     return MetricCard(
-      title: 'Financial Insights',
+      title: l.dashboardFinancial,
       icon: Icons.insights_rounded,
       onTap: canManageExpenses
           ? () {
@@ -246,7 +260,7 @@ class _FinancialCard extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Estimated Net Profit',
+                            l.dashboardNetProfit,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: AppColors.textSecondary,
                               fontWeight: FontWeight.w500,
@@ -274,7 +288,9 @@ class _FinancialCard extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     StatBadge(
-                      label: netProfit >= 0 ? '+Profit' : '-Loss',
+                      label: netProfit >= 0
+                          ? l.dashboardProfit
+                          : l.dashboardLoss,
                       backgroundColor: netProfit >= 0
                           ? AppColors.emeraldGreenBg
                           : AppColors.statusErrorBg,
@@ -286,19 +302,19 @@ class _FinancialCard extends ConsumerWidget {
                 ),
                 const Divider(height: 20),
                 _StatLine(
-                  label: 'This Month Revenue',
+                  label: l.dashboardMonthRevenue,
                   value: '\$${monthRev.toStringAsFixed(2)}',
                   valueColor: AppColors.emeraldGreen,
                 ),
                 const SizedBox(height: 6),
                 _StatLine(
-                  label: 'Recurring Expenses',
+                  label: l.dashboardRecurringExpenses,
                   value: '-\$${recurring.toStringAsFixed(2)}',
                   valueColor: AppColors.statusError,
                 ),
                 const SizedBox(height: 6),
                 _StatLine(
-                  label: 'One-Off Expenses',
+                  label: l.dashboardOneOffExpenses,
                   value: '-\$${oneOff.toStringAsFixed(2)}',
                   valueColor: AppColors.statusError,
                 ),
@@ -360,9 +376,10 @@ class _InventoryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final snapshot = ref.watch(inventorySnapshotProvider);
     final productsAsync = ref.watch(productListProvider);
+    final l = AppLocalizations.of(context);
 
     return MetricCard(
-      title: 'Inventory Overview',
+      title: l.dashboardInventory,
       icon: Icons.inventory_2_outlined,
       child: productsAsync.when(
         loading: () => const Center(
@@ -371,9 +388,9 @@ class _InventoryCard extends ConsumerWidget {
             child: CircularProgressIndicator(),
           ),
         ),
-        error: (error, _) => const Text(
-          'Failed to load inventory',
-          style: TextStyle(color: AppColors.statusError),
+        error: (error, _) => Text(
+          l.dashboardInventoryFailed,
+          style: const TextStyle(color: AppColors.statusError),
         ),
         data: (_) => Row(
           children: [
@@ -387,9 +404,9 @@ class _InventoryCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Total Stock Value',
-                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    Text(
+                      l.dashboardStockValue,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 4),
                     FittedBox(
@@ -423,7 +440,7 @@ class _InventoryCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Low Stock Items',
+                      l.dashboardLowStock,
                       style: TextStyle(
                         fontSize: 11,
                         color: snapshot.lowStockCount > 0
@@ -465,9 +482,10 @@ class _BestSellerCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bestSellerAsync = ref.watch(bestSellerProvider);
+    final l = AppLocalizations.of(context);
 
     return MetricCard(
-      title: 'Best Seller (This Month)',
+      title: l.dashboardBestSeller,
       icon: Icons.star_rounded,
       child: bestSellerAsync.when(
         loading: () => const Center(
@@ -476,17 +494,17 @@ class _BestSellerCard extends ConsumerWidget {
             child: CircularProgressIndicator(),
           ),
         ),
-        error: (error, _) => const Text('Failed to load best seller'),
+        error: (error, _) => Text(l.dashboardBestSellerFailed),
         data: (snapshot) {
           if (snapshot == null) {
-            return const Row(
+            return Row(
               children: [
-                Icon(Icons.shopping_bag_outlined, size: 24, color: AppColors.textSecondary),
-                SizedBox(width: 12),
+                const Icon(Icons.shopping_bag_outlined, size: 24, color: AppColors.textSecondary),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'No sales recorded yet this month',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    l.dashboardBestSellerEmpty,
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                   ),
                 ),
               ],
@@ -524,7 +542,7 @@ class _BestSellerCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${snapshot.totalQuantity} units sold this month',
+                      l.dashboardUnitsSold(snapshot.totalQuantity),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -552,9 +570,10 @@ class _DateRangeCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final selectedRange = ref.watch(selectedDateRangeProvider);
     final snapshotAsync = ref.watch(rangeSnapshotProvider);
+    final l = AppLocalizations.of(context);
 
     return MetricCard(
-      title: 'Date Range Insights',
+      title: l.dashboardDateRange,
       icon: Icons.date_range_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -581,7 +600,7 @@ class _DateRangeCard extends ConsumerWidget {
                   icon: const Icon(Icons.calendar_month_rounded, size: 16),
                   label: Text(
                     selectedRange == null
-                        ? 'Select Range'
+                        ? l.dashboardSelectRange
                         : '${_formatDate(selectedRange.start)} - ${_formatDate(selectedRange.end)}',
                     style: const TextStyle(fontSize: 12),
                   ),
@@ -591,7 +610,7 @@ class _DateRangeCard extends ConsumerWidget {
                 const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.clear_rounded, size: 18),
-                  tooltip: 'Clear filter',
+                  tooltip: l.dashboardClearRange,
                   onPressed: () {
                     ref.read(selectedDateRangeProvider.notifier).state = null;
                   },
@@ -609,7 +628,7 @@ class _DateRangeCard extends ConsumerWidget {
                 ),
               ),
               error: (err, _) => Text(
-                'Failed to load range data',
+                l.dashboardRangeFailed,
                 style: TextStyle(color: theme.colorScheme.error),
               ),
               data: (snapshot) {
@@ -618,14 +637,14 @@ class _DateRangeCard extends ConsumerWidget {
                 return Column(
                   children: [
                     _StatLine(
-                      label: 'Sales Count',
+                      label: l.dashboardSalesCount,
                       value: '${snapshot.salesCount}',
                       valueColor: AppColors.textPrimary,
                     ),
                     if (snapshot.refundCount > 0) ...[
                       const SizedBox(height: 4),
                       _StatLine(
-                        label: 'Refunds',
+                        label: l.dashboardRefunds,
                         value:
                             '−\$${snapshot.refundedUsd.toStringAsFixed(2)} (${snapshot.refundCount})',
                         valueColor: AppColors.statusError,
@@ -634,19 +653,19 @@ class _DateRangeCard extends ConsumerWidget {
                     const SizedBox(height: 4),
                     // After refunds.
                     _StatLine(
-                      label: 'Revenue',
+                      label: l.dashboardRevenue,
                       value: '\$${snapshot.netRevenueUsd.toStringAsFixed(2)}',
                       valueColor: AppColors.emeraldGreen,
                     ),
                     const SizedBox(height: 4),
                     _StatLine(
-                      label: 'Expenses',
+                      label: l.dashboardExpenses,
                       value: '-\$${snapshot.expensesUsd.toStringAsFixed(2)}',
                       valueColor: AppColors.statusError,
                     ),
                     const Divider(height: 12),
                     _StatLine(
-                      label: 'Net Capital',
+                      label: l.dashboardNetCapital,
                       value:
                           formatSignedUsd(snapshot.capitalUsd),
                       valueColor: snapshot.capitalUsd >= 0

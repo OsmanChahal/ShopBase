@@ -30,9 +30,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuChangeRounding => 'Change rounding';
 
   @override
-  String get menuRoundingNone => 'None';
-
-  @override
   String get menuSectionTeam => 'Team';
 
   @override
@@ -434,4 +431,292 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get businessTypeOther => 'Other';
+
+  @override
+  String lbpAmount(String amount) {
+    return 'LBP $amount';
+  }
+
+  @override
+  String get commonRefresh => 'Refresh';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get homeTabDashboard => 'Dashboard';
+
+  @override
+  String get homeTabPos => 'POS';
+
+  @override
+  String get homeTabInventory => 'Inventory';
+
+  @override
+  String get homeTabCustomers => 'Customers';
+
+  @override
+  String get homeSetupFailed => 'Failed to set up local database';
+
+  @override
+  String get homeNoPermissionsTitle => 'No Permissions';
+
+  @override
+  String get homeNoPermissionsBody =>
+      'Your staff account has no active permissions assigned. Please ask your administrator to grant you access.';
+
+  @override
+  String get dashboardToday => 'Today\'s Sales';
+
+  @override
+  String get dashboardTodayFailed => 'Failed to load today\'s data';
+
+  @override
+  String dashboardSalesToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales completed today',
+      one: '1 sale completed today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardRefundsToday(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count refunds',
+      one: '1 refund',
+    );
+    return '$_temp0 $amount';
+  }
+
+  @override
+  String get dashboardFinancial => 'Financial Insights';
+
+  @override
+  String get dashboardNetProfit => 'Estimated Net Profit';
+
+  @override
+  String get dashboardProfit => '+Profit';
+
+  @override
+  String get dashboardLoss => '-Loss';
+
+  @override
+  String get dashboardMonthRevenue => 'This Month Revenue';
+
+  @override
+  String get dashboardRecurringExpenses => 'Recurring Expenses';
+
+  @override
+  String get dashboardOneOffExpenses => 'One-Off Expenses';
+
+  @override
+  String get dashboardAddSale => 'Add Sale';
+
+  @override
+  String get dashboardManageExpenses => 'Manage Expenses';
+
+  @override
+  String get dashboardInventory => 'Inventory Overview';
+
+  @override
+  String get dashboardInventoryFailed => 'Failed to load inventory';
+
+  @override
+  String get dashboardStockValue => 'Total Stock Value';
+
+  @override
+  String get dashboardLowStock => 'Low Stock Items';
+
+  @override
+  String get dashboardBestSeller => 'Best Seller (This Month)';
+
+  @override
+  String get dashboardBestSellerFailed => 'Failed to load best seller';
+
+  @override
+  String get dashboardBestSellerEmpty => 'No sales recorded yet this month';
+
+  @override
+  String dashboardUnitsSold(int count) {
+    return '$count units sold this month';
+  }
+
+  @override
+  String get dashboardDateRange => 'Date Range Insights';
+
+  @override
+  String get dashboardSelectRange => 'Select Range';
+
+  @override
+  String get dashboardClearRange => 'Clear filter';
+
+  @override
+  String get dashboardRangeFailed => 'Failed to load range data';
+
+  @override
+  String get dashboardSalesCount => 'Sales Count';
+
+  @override
+  String get dashboardRefunds => 'Refunds';
+
+  @override
+  String get dashboardRevenue => 'Revenue';
+
+  @override
+  String get dashboardExpenses => 'Expenses';
+
+  @override
+  String get dashboardNetCapital => 'Net Capital';
+
+  @override
+  String get profileTitle => 'Business profile';
+
+  @override
+  String get profileName => 'Business Name';
+
+  @override
+  String get profileNameEmpty => 'Business name cannot be empty';
+
+  @override
+  String get profileNameSaved => 'Business name updated successfully';
+
+  @override
+  String get profileSaveName => 'Save Business Name';
+
+  @override
+  String get profileType => 'Business Type';
+
+  @override
+  String get profileTypeSaved => 'Business type updated successfully';
+
+  @override
+  String get profileSaveType => 'Save Business Type';
+
+  @override
+  String get rateTitle => 'Exchange Rate (LBP per USD)';
+
+  @override
+  String rateLastUpdated(String when) {
+    return 'Last updated: $when';
+  }
+
+  @override
+  String get rateNeverUpdated => 'Never updated';
+
+  @override
+  String get rateJustNow => 'Just now';
+
+  @override
+  String rateMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String rateHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rateDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rateRequired => 'Please enter a rate';
+
+  @override
+  String get rateInvalid => 'Enter a valid positive number';
+
+  @override
+  String rateSaved(String rate) {
+    return 'Exchange rate updated to $rate LBP/USD';
+  }
+
+  @override
+  String get ratePrefix => 'LBP ';
+
+  @override
+  String get rateSuffix => '= 1 USD';
+
+  @override
+  String get rateHint => 'e.g. 89500';
+
+  @override
+  String get rateSave => 'Save Exchange Rate';
+
+  @override
+  String get roundingTitle => 'Change rounding (LBP)';
+
+  @override
+  String get roundingHelp =>
+      'LBP change is rounded down to this amount. The shop keeps the difference.';
+
+  @override
+  String get roundingNone => 'None';
+
+  @override
+  String get roundingOff => 'Change rounding turned off';
+
+  @override
+  String roundingSet(String step) {
+    return 'Change rounding set to $step LBP';
+  }
+
+  @override
+  String get tagsTitle => 'Manage tags';
+
+  @override
+  String get tagsLibrary => 'Tag Library';
+
+  @override
+  String get tagsNameEmpty => 'Tag name cannot be empty';
+
+  @override
+  String get tagsDeleteTitle => 'Delete Tag';
+
+  @override
+  String tagsDeleteBody(String tag) {
+    return 'Delete \"$tag\"? It will be removed from all customers who have it.';
+  }
+
+  @override
+  String tagsDeleted(String tag) {
+    return '\"$tag\" tag deleted';
+  }
+
+  @override
+  String tagsDeleteFailed(String error) {
+    return 'Failed to delete: $error';
+  }
+
+  @override
+  String tagsLoadFailed(String error) {
+    return 'Failed to load tags: $error';
+  }
+
+  @override
+  String get tagsEmpty => 'No tags yet — add your first one';
+
+  @override
+  String get tagsNewHint => 'New tag name…';
 }

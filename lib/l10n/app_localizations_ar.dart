@@ -30,9 +30,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuChangeRounding => 'تقريب الباقي';
 
   @override
-  String get menuRoundingNone => 'بدون';
-
-  @override
   String get menuSectionTeam => 'الفريق';
 
   @override
@@ -436,4 +433,323 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get businessTypeOther => 'أخرى';
+
+  @override
+  String lbpAmount(String amount) {
+    return '$amount ل.ل.';
+  }
+
+  @override
+  String get commonRefresh => 'تحديث';
+
+  @override
+  String get commonDelete => 'حذف';
+
+  @override
+  String get commonAdd => 'إضافة';
+
+  @override
+  String get homeTabDashboard => 'لوحة التحكم';
+
+  @override
+  String get homeTabPos => 'نقطة البيع';
+
+  @override
+  String get homeTabInventory => 'المخزون';
+
+  @override
+  String get homeTabCustomers => 'الزبائن';
+
+  @override
+  String get homeSetupFailed => 'تعذّر تجهيز البيانات على الهاتف';
+
+  @override
+  String get homeNoPermissionsTitle => 'لا توجد صلاحيات';
+
+  @override
+  String get homeNoPermissionsBody =>
+      'لا توجد صلاحيات مفعّلة لحساب الموظف الخاص بك. اطلب من المسؤول منحك الوصول.';
+
+  @override
+  String get dashboardToday => 'مبيعات اليوم';
+
+  @override
+  String get dashboardTodayFailed => 'تعذّر تحميل بيانات اليوم';
+
+  @override
+  String dashboardSalesToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية بيع اليوم',
+      many: '$count عملية بيع اليوم',
+      few: '$count عمليات بيع اليوم',
+      two: 'عمليتا بيع اليوم',
+      one: 'عملية بيع واحدة اليوم',
+      zero: 'لا مبيعات اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardRefundsToday(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count استرجاع',
+      many: '$count استرجاعًا',
+      few: '$count استرجاعات',
+      two: 'استرجاعان',
+      one: 'استرجاع واحد',
+    );
+    return '$_temp0 $amount';
+  }
+
+  @override
+  String get dashboardFinancial => 'المؤشرات المالية';
+
+  @override
+  String get dashboardNetProfit => 'صافي الربح التقديري';
+
+  @override
+  String get dashboardProfit => 'ربح';
+
+  @override
+  String get dashboardLoss => 'خسارة';
+
+  @override
+  String get dashboardMonthRevenue => 'إيرادات هذا الشهر';
+
+  @override
+  String get dashboardRecurringExpenses => 'المصاريف الدورية';
+
+  @override
+  String get dashboardOneOffExpenses => 'المصاريف لمرة واحدة';
+
+  @override
+  String get dashboardAddSale => 'بيع جديد';
+
+  @override
+  String get dashboardManageExpenses => 'إدارة المصاريف';
+
+  @override
+  String get dashboardInventory => 'نظرة على المخزون';
+
+  @override
+  String get dashboardInventoryFailed => 'تعذّر تحميل المخزون';
+
+  @override
+  String get dashboardStockValue => 'قيمة المخزون';
+
+  @override
+  String get dashboardLowStock => 'أصناف قليلة المخزون';
+
+  @override
+  String get dashboardBestSeller => 'الأكثر مبيعاً (هذا الشهر)';
+
+  @override
+  String get dashboardBestSellerFailed => 'تعذّر تحميل الأكثر مبيعاً';
+
+  @override
+  String get dashboardBestSellerEmpty => 'لا مبيعات مسجّلة هذا الشهر بعد';
+
+  @override
+  String dashboardUnitsSold(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة بيعت هذا الشهر',
+      many: '$count قطعة بيعت هذا الشهر',
+      few: '$count قطع بيعت هذا الشهر',
+      two: 'قطعتان بيعتا هذا الشهر',
+      one: 'قطعة واحدة بيعت هذا الشهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardDateRange => 'مؤشرات فترة زمنية';
+
+  @override
+  String get dashboardSelectRange => 'اختر الفترة';
+
+  @override
+  String get dashboardClearRange => 'مسح الفلتر';
+
+  @override
+  String get dashboardRangeFailed => 'تعذّر تحميل بيانات الفترة';
+
+  @override
+  String get dashboardSalesCount => 'عدد المبيعات';
+
+  @override
+  String get dashboardRefunds => 'المرتجعات';
+
+  @override
+  String get dashboardRevenue => 'الإيرادات';
+
+  @override
+  String get dashboardExpenses => 'المصاريف';
+
+  @override
+  String get dashboardNetCapital => 'صافي رأس المال';
+
+  @override
+  String get profileTitle => 'ملف المتجر';
+
+  @override
+  String get profileName => 'اسم المتجر';
+
+  @override
+  String get profileNameEmpty => 'لا يمكن ترك اسم المتجر فارغاً';
+
+  @override
+  String get profileNameSaved => 'تم تحديث اسم المتجر';
+
+  @override
+  String get profileSaveName => 'حفظ اسم المتجر';
+
+  @override
+  String get profileType => 'نوع النشاط';
+
+  @override
+  String get profileTypeSaved => 'تم تحديث نوع النشاط';
+
+  @override
+  String get profileSaveType => 'حفظ نوع النشاط';
+
+  @override
+  String get rateTitle => 'سعر الصرف (ليرة لكل دولار)';
+
+  @override
+  String rateLastUpdated(String when) {
+    return 'آخر تحديث: $when';
+  }
+
+  @override
+  String get rateNeverUpdated => 'لم يُحدَّث بعد';
+
+  @override
+  String get rateJustNow => 'الآن';
+
+  @override
+  String rateMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      many: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rateHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      many: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rateDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم',
+      many: 'قبل $count يومًا',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rateRequired => 'يرجى إدخال السعر';
+
+  @override
+  String get rateInvalid => 'أدخل رقماً موجباً صحيحاً';
+
+  @override
+  String rateSaved(String rate) {
+    return 'تم تحديث سعر الصرف إلى $rate ليرة للدولار';
+  }
+
+  @override
+  String get ratePrefix => 'ل.ل. ';
+
+  @override
+  String get rateSuffix => '= 1 دولار';
+
+  @override
+  String get rateHint => 'مثلاً 89500';
+
+  @override
+  String get rateSave => 'حفظ سعر الصرف';
+
+  @override
+  String get roundingTitle => 'تقريب الباقي (بالليرة)';
+
+  @override
+  String get roundingHelp =>
+      'يُقرَّب الباقي بالليرة نزولاً إلى هذا المبلغ، ويحتفظ المتجر بالفرق.';
+
+  @override
+  String get roundingNone => 'بدون';
+
+  @override
+  String get roundingOff => 'تم إيقاف تقريب الباقي';
+
+  @override
+  String roundingSet(String step) {
+    return 'تم ضبط تقريب الباقي على $step ليرة';
+  }
+
+  @override
+  String get tagsTitle => 'إدارة الوسوم';
+
+  @override
+  String get tagsLibrary => 'مكتبة الوسوم';
+
+  @override
+  String get tagsNameEmpty => 'لا يمكن ترك اسم الوسم فارغاً';
+
+  @override
+  String get tagsDeleteTitle => 'حذف الوسم';
+
+  @override
+  String tagsDeleteBody(String tag) {
+    return 'حذف \"$tag\"؟ ستتم إزالته من كل الزبائن الذين يحملونه.';
+  }
+
+  @override
+  String tagsDeleted(String tag) {
+    return 'تم حذف الوسم \"$tag\"';
+  }
+
+  @override
+  String tagsDeleteFailed(String error) {
+    return 'تعذّر الحذف: $error';
+  }
+
+  @override
+  String tagsLoadFailed(String error) {
+    return 'تعذّر تحميل الوسوم: $error';
+  }
+
+  @override
+  String get tagsEmpty => 'لا وسوم بعد — أضف أول وسم';
+
+  @override
+  String get tagsNewHint => 'اسم وسم جديد…';
 }

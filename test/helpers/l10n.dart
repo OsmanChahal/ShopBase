@@ -18,6 +18,11 @@ Widget localizedApp(Widget home, {Locale locale = const Locale('en')}) =>
       home: home,
     );
 
+/// The translations the pumped app is showing, e.g. to find a text in
+/// whichever language the layout harness is testing.
+AppLocalizations l10nOf(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(Scaffold).first));
+
 /// Checks that the text found by [finder] is drawn left-to-right: its first
 /// character (e.g. the "-" of "-$12.50") sits left of its last one, even in
 /// an Arabic, right-to-left layout.

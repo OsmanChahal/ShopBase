@@ -407,7 +407,7 @@ void main() {
             hasPermissionProvider.overrideWith((ref, key) => false),
           ],
         );
-        expect(find.text('Failed to set up local database'), findsOneWidget);
+        expect(find.text(l10nOf(tester).homeSetupFailed), findsOneWidget);
       });
     });
 

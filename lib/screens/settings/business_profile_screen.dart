@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 import '../../widgets/offline_scope_boundary.dart';
 import 'business_profile_form.dart';
 
@@ -10,7 +12,7 @@ class BusinessProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Business profile')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).profileTitle)),
       body: const OfflineScopeBoundary(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(16),

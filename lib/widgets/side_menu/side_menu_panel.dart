@@ -77,9 +77,7 @@ class SideMenuPanel extends ConsumerWidget {
                     key: const Key('menu-rounding'),
                     icon: Icons.price_change_outlined,
                     label: l.menuChangeRounding,
-                    value: rounding == 1
-                        ? l.menuRoundingNone
-                        : lbpRoundingLabel(rounding),
+                    value: lbpRoundingLabel(l, rounding),
                     onTap: () => go(() => showLbpRoundingSheet(context)),
                   ),
                   const SizedBox(height: 16),
