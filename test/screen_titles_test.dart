@@ -14,6 +14,7 @@ import 'package:crm_pos/screens/customer_detail_screen.dart';
 import 'package:crm_pos/screens/dashboard_screen.dart';
 import 'package:crm_pos/screens/product_form_screen.dart';
 import 'package:crm_pos/screens/welcome_screen.dart';
+import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
 
 /// A load that never finishes, so screens stay in their loading state and
 /// never reach Supabase or the local database.
@@ -64,6 +65,51 @@ void main() {
 
     expect(_inAppBar('Dashboard'), findsOneWidget);
     expect(_inAppBar('Acme Trading Company LLC'), findsNothing);
+  });
+
+  group('Dashboard menu button', () {
+    final business = Business(
+      id: 'b1',
+      ownerId: 'o1',
+      name: 'Acme',
+      currencyRate: 89500,
+      createdAt: DateTime(2026),
+    );
+    final overrides = [
+      currentBusinessProvider.overrideWithValue(business),
+      hasPermissionProvider.overrideWith((ref, key) => false),
+      todaySnapshotProvider.overrideWith((ref) => _neverLoads()),
+      productListProvider.overrideWith((ref) => _neverLoads()),
+      bestSellerProvider.overrideWith((ref) => _neverLoads()),
+      rangeSnapshotProvider.overrideWith((ref) => _neverLoads()),
+    ];
+
+    testWidgets('inside the side menu, ☰ opens the menu', (tester) async {
+      await _pump(
+        tester,
+        const SideMenuShell(menu: SizedBox(), child: DashboardScreen()),
+        overrides: overrides,
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byTooltip('Open menu'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Open menu'));
+      // Spinners never settle: start the animation, then let it finish.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const Key('side-menu-barrier')), findsOneWidget);
+    });
+
+    testWidgets('on its own, Dashboard has no menu button', (tester) async {
+      await _pump(tester, const DashboardScreen(), overrides: overrides);
+
+      expect(find.byTooltip('Open menu'), findsNothing);
+    });
   });
 
   testWidgets('customer details are titled "Customer"', (tester) async {

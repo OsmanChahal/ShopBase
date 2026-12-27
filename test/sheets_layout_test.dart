@@ -18,7 +18,8 @@ import 'package:crm_pos/providers/tag_provider.dart';
 import 'package:crm_pos/screens/add_location_screen.dart';
 import 'package:crm_pos/screens/edit_location_screen.dart';
 import 'package:crm_pos/screens/manage_staff_screen.dart';
-import 'package:crm_pos/screens/settings_sheet.dart';
+import 'package:crm_pos/screens/settings/manage_tags_screen.dart';
+import 'package:crm_pos/screens/settings/setting_sheets.dart';
 import 'package:crm_pos/screens/stock_adjust_dialog.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/widgets/tag_picker_sheet.dart';
@@ -96,14 +97,11 @@ Future<void> _pumpSheet(
   await _settle(tester);
 }
 
-// Same calls as home_screen.dart, product_list_screen.dart and
+// Same calls as the side menu, product_list_screen.dart and
 // customer_detail (tag picker).
-void _openSettings(BuildContext context) => showModalBottomSheet(
-  context: context,
-  isScrollControlled: true,
-  backgroundColor: Colors.transparent,
-  builder: (_) => const SettingsSheet(),
-);
+void _openManageTags(BuildContext context) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (_) => const ManageTagsScreen()));
 
 void _openStockAdjust(BuildContext context) => showModalBottomSheet(
   context: context,
@@ -216,25 +214,22 @@ Future<_FakeInventoryActions> _pumpLocation(
 
 void main() {
   group('Sheets never overflow (sizes × keyboard × text 200%)', () {
-    testWidgets('settings, admin', (tester) async {
+    // The staff view of the menu is checked in side_menu_panel_test.dart.
+    testWidgets('exchange rate', (tester) async {
       await expectNoOverflow(
         tester,
-        () => _pumpSheet(tester, open: _openSettings),
+        () => _pumpSheet(tester, open: showExchangeRateSheet),
       );
     });
 
-    testWidgets('settings, staff', (tester) async {
+    testWidgets('manage tags, no tags', (tester) async {
       await expectNoOverflow(
         tester,
-        () => _pumpSheet(tester, open: _openSettings, isAdmin: false),
-      );
-    });
-
-    testWidgets('settings, admin, no tags', (tester) async {
-      await expectNoOverflow(
-        tester,
-        () =>
-            _pumpSheet(tester, open: _openSettings, tags: () async => const []),
+        () => _pumpSheet(
+          tester,
+          open: _openManageTags,
+          tags: () async => const [],
+        ),
       );
     });
 
@@ -297,11 +292,11 @@ void main() {
     });
   });
 
-  testWidgets('Settings: the focused rate field sits above the keyboard', (
+  testWidgets('Exchange rate: the focused field sits above the keyboard', (
     tester,
   ) async {
     setLayout(tester, size: const Size(412, 915), keyboard: 300);
-    await _pumpSheet(tester, open: _openSettings);
+    await _pumpSheet(tester, open: showExchangeRateSheet);
 
     final rate = find.widgetWithText(TextField, 'e.g. 89500');
     await tester.ensureVisible(rate);

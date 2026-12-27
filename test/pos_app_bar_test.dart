@@ -8,6 +8,7 @@ import 'package:crm_pos/providers/inventory_provider.dart';
 import 'package:crm_pos/providers/product_provider.dart';
 import 'package:crm_pos/screens/pos_screen.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
+import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
 
 /// POS with its data stubbed: no products, no locations, no business, so
 /// nothing reaches the local database or Supabase.
@@ -20,11 +21,19 @@ List<Override> _overrides({bool syncing = false}) => [
   isSyncingProvider.overrideWith((ref) => syncing),
 ];
 
-Future<void> _pumpPos(WidgetTester tester, {bool syncing = false}) async {
+Future<void> _pumpPos(
+  WidgetTester tester, {
+  bool syncing = false,
+  bool inMenu = false,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: _overrides(syncing: syncing),
-      child: const MaterialApp(home: PosScreen()),
+      child: MaterialApp(
+        home: inMenu
+            ? const SideMenuShell(menu: SizedBox(), child: PosScreen())
+            : const PosScreen(),
+      ),
     ),
   );
   // Let the stubbed loads finish. (A spinner may keep animating, so don't
@@ -118,5 +127,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_inAppBar(find.byType(BackButton)), findsOneWidget);
+  });
+
+  group('menu button', () {
+    testWidgets('inside the side menu, ☰ opens the menu', (tester) async {
+      await _pumpPos(tester, inMenu: true);
+
+      expect(_inAppBar(find.byTooltip('Open menu')), findsOneWidget);
+      await tester.tap(find.byTooltip('Open menu'));
+      // Spinners never settle: start the animation, then let it finish.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const Key('side-menu-barrier')), findsOneWidget);
+    });
+
+    testWidgets('on its own, POS has no menu button', (tester) async {
+      await _pumpPos(tester);
+
+      expect(find.byTooltip('Open menu'), findsNothing);
+    });
   });
 }

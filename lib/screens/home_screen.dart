@@ -8,10 +8,12 @@ import 'customer_list_screen.dart';
 import 'dashboard_screen.dart';
 import 'pos_screen.dart';
 import 'product_list_screen.dart';
-import 'settings_sheet.dart';
 import '../utils/error_text.dart';
 import '../constants/permissions.dart';
 import '../widgets/app_bottom_nav.dart';
+import '../widgets/side_menu/side_menu_button.dart';
+import '../widgets/side_menu/side_menu_panel.dart';
+import '../widgets/side_menu/side_menu_shell.dart';
 import '../widgets/startup_loader.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -65,15 +67,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         });
       }
     }
-  }
-
-  void _openSettings() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const SettingsSheet(),
-    );
   }
 
   void _onTabTapped(int index) {
@@ -202,46 +195,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     if (tabs.isEmpty) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('No Permissions')),
-        body: const Center(
-          child: Padding(
-            padding: EdgeInsets.all(32),
-            child: Text(
-              'Your staff account has no active permissions assigned. Please ask your administrator to grant you access.',
-              textAlign: TextAlign.center,
+      return SideMenuShell(
+        menu: const SideMenuPanel(),
+        child: Scaffold(
+          appBar: AppBar(
+            // Built below the shell, so the button can find it.
+            leading: Builder(builder: (context) => sideMenuButton(context)!),
+            title: const Text('No Permissions'),
+          ),
+          body: const Center(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: Text(
+                'Your staff account has no active permissions assigned. Please ask your administrator to grant you access.',
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
-        ),
-        floatingActionButton: FloatingActionButton.small(
-          onPressed: _openSettings,
-          tooltip: 'Settings',
-          heroTag: 'settings',
-          child: const Icon(Icons.settings, size: 20),
         ),
       );
     }
 
-    return Scaffold(
-      // Content scrolls behind the floating, blurred nav bar; tab screens
-      // pad their bottom with navBarBottomInset() so nothing stays hidden.
-      extendBody: true,
-      body: IndexedStack(
-        index: activeIndex,
-        children: [for (final tab in tabs) tab.screen],
-      ),
-      bottomNavigationBar: showNavBar
-          ? AppBottomNav(
-              tabs: tabs,
-              currentIndex: activeIndex,
-              onTap: _onTabTapped,
-            )
-          : null,
-      floatingActionButton: FloatingActionButton.small(
-        onPressed: _openSettings,
-        tooltip: 'Settings',
-        heroTag: 'settings',
-        child: const Icon(Icons.settings, size: 20),
+    return SideMenuShell(
+      menu: const SideMenuPanel(),
+      // Swipe-to-open only on the Dashboard; every tab has its menu button.
+      edgeSwipeEnabled: tabs[activeIndex].screen is DashboardScreen,
+      child: Scaffold(
+        // Content scrolls behind the floating, blurred nav bar; tab screens
+        // pad their bottom with navBarBottomInset() so nothing stays hidden.
+        extendBody: true,
+        body: IndexedStack(
+          index: activeIndex,
+          children: [for (final tab in tabs) tab.screen],
+        ),
+        bottomNavigationBar: showNavBar
+            ? AppBottomNav(
+                tabs: tabs,
+                currentIndex: activeIndex,
+                onTap: _onTabTapped,
+              )
+            : null,
       ),
     );
   }

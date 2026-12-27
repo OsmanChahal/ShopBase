@@ -23,6 +23,7 @@ import '../utils/chart_buckets.dart';
 import '../utils/formatters.dart';
 import '../utils/error_text.dart';
 import '../constants/permissions.dart';
+import '../widgets/side_menu/side_menu_button.dart';
 
 part 'customer_list/overview_section.dart';
 part 'customer_list/overview_charts.dart';
@@ -91,6 +92,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: sideMenuButton(context),
         title: const Text('Customers'),
         actions: [
           IconButton(

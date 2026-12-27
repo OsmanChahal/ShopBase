@@ -14,6 +14,7 @@ import 'package:crm_pos/services/crm_analytics_service.dart';
 import 'package:crm_pos/services/customer_service.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/widgets/app_search_bar.dart';
+import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
 
 import 'helpers/layout_harness.dart';
 
@@ -62,6 +63,7 @@ Future<void> _pumpCustomers(
   bool overview = false,
   bool overviewError = false,
   bool online = true,
+  bool inMenu = false,
 }) async {
   Future<T> crm<T>(T value) async =>
       overviewError ? throw Exception('Could not load overview') : value;
@@ -94,7 +96,11 @@ Future<void> _pumpCustomers(
           ]),
         ),
       ],
-      child: const MaterialApp(home: CustomerListScreen()),
+      child: MaterialApp(
+        home: inMenu
+            ? const SideMenuShell(menu: SizedBox(), child: CustomerListScreen())
+            : const CustomerListScreen(),
+      ),
     ),
   );
   await tester.pump();
@@ -113,6 +119,9 @@ Future<void> _pumpCustomers(
   expect(find.byType(AppSearchBar), overview ? findsNothing : findsOneWidget);
   await tester.pump();
 }
+
+Finder _inAppBar(Finder finder) =>
+    find.descendant(of: find.byType(AppBar), matching: finder);
 
 void main() {
   group('Customers list never overflows (sizes × keyboard × text 200%)', () {
@@ -253,5 +262,24 @@ void main() {
     expect(search.hitTestable(), findsOneWidget);
     expect(tester.getTopLeft(switcher).dy, switcherTopBefore);
     expect(count.hitTestable(), findsNothing);
+  });
+
+  group('menu button', () {
+    testWidgets('inside the side menu, ☰ opens the menu', (tester) async {
+      await _pumpCustomers(tester, inMenu: true);
+
+      expect(_inAppBar(find.byTooltip('Open menu')), findsOneWidget);
+      await tester.tap(find.byTooltip('Open menu'));
+      // Spinners never settle: start the animation, then let it finish.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const Key('side-menu-barrier')), findsOneWidget);
+    });
+
+    testWidgets('on its own, Customers has no menu button', (tester) async {
+      await _pumpCustomers(tester);
+
+      expect(find.byTooltip('Open menu'), findsNothing);
+    });
   });
 }

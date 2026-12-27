@@ -49,7 +49,7 @@ ShopBase (Dart package `crm_pos`) is a Flutter point-of-sale, inventory and ligh
 | `lib/database/` | Drift schema (`app_database.dart`, generated `app_database.g.dart`), `database_provider.dart`, the offline repositories (`local_product/customer/sale/inventory_repository.dart`), `sync_queue_repository.dart`, `initial_pull_service.dart` |
 | `lib/models/` | Plain Dart models with `fromJson`/`toJson` for Supabase rows; providers convert Drift rows into these |
 | `lib/providers/` | Riverpod providers: auth/session, cart, sales, products, inventories and access, customers, staff, expenses, tags, dashboard |
-| `lib/screens/` | Full screens, plus a few bottom sheets and dialogs (`settings_sheet`, `cart_panel`, `stock_adjust_dialog`) |
+| `lib/screens/` | Full screens, plus a few bottom sheets and dialogs (`cart_panel`, `stock_adjust_dialog`); `settings/` holds the settings editors, pages and sheets opened from the side menu |
 | `lib/services/` | Online-only Supabase access (auth, staff, expenses, tags, dashboard, CRM analytics, customer/sale queries) |
 | `lib/sync/` | `sync_engine.dart` (push/pull), `sync_provider.dart` (`SyncOrchestrator`, online/syncing flags), `connectivity_service.dart` |
 | `lib/theme/` | `app_colors.dart`, `inventory_design.dart` |
@@ -79,7 +79,7 @@ ShopBase (Dart package `crm_pos`) is a Flutter point-of-sale, inventory and ligh
   - POS needs `use_pos`
   - Inventory needs `view_inventory`
   - Customers needs `manage_customers`
-- The bottom navigation bar only appears when there is more than one tab. Settings opens as a bottom sheet (`SettingsSheet`).
+- The bottom navigation bar only appears when there is more than one tab. Settings live in the side menu (`lib/widgets/side_menu/`): every tab's app bar has a ☰ button, and on the Dashboard a swipe from the start edge also opens it.
 - The bar is `AppBottomNav` (`lib/widgets/app_bottom_nav.dart`), a floating, white frosted-glass `crystal_navigation_bar` (grey icons, selected one in brand purple), with icons only. `HomeScreen` sets `extendBody: true`, so tab content scrolls behind it. Each tab screen therefore adds `navBarBottomInset(context)` to its list bottom padding and to anything pinned at its bottom (FABs, the POS cart bar); new tab screens must do the same.
 - The bar hides while Inventory is in multi-select mode (`inventorySelectionActiveProvider`), so the selection action bar takes the bottom of the screen.
 - Postponed ideas, such as nav bar badges, are listed in `docs/future-enhancements.md`.

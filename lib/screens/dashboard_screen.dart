@@ -13,6 +13,7 @@ import 'expense_list_screen.dart';
 import 'pos_screen.dart';
 import '../utils/formatters.dart';
 import '../constants/permissions.dart';
+import '../widgets/side_menu/side_menu_button.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -27,6 +28,7 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: sideMenuButton(context),
         title: const Text('Dashboard'),
         actions: [
           IconButton(

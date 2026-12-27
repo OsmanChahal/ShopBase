@@ -58,4 +58,23 @@ class AppColors {
   /// Error Red for delete actions, errors, and out-of-stock
   static const Color statusError = Color(0xFFEF4444);
   static const Color statusErrorBg = Color(0xFFFEE2E2);
+
+  // === Side menu (dark panel behind the app) ===
+  /// Deep purple ground the menu sits on.
+  static const Color menuBackground = Color(0xFF1E0A33);
+
+  /// Item labels on [menuBackground] (about 14:1).
+  static const Color menuText = Color(0xFFE9E1F5);
+
+  /// Section titles, values and secondary lines (about 7:1).
+  static const Color menuTextMuted = Color(0xFFA897C2);
+
+  /// Rounded square behind each item's icon.
+  static const Color menuIconSurface = Color(0x12FFFFFF);
+
+  /// Plan badge text (about 11:1).
+  static const Color menuBadgeText = Color(0xFF6EE7B7);
+
+  /// Sign out (about 9:1).
+  static const Color menuDanger = Color(0xFFFCA5A5);
 }

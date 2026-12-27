@@ -2,8 +2,7 @@ import 'dart:convert';
 
 import 'package:crm_pos/models/business.dart';
 import 'package:crm_pos/providers/auth_provider.dart';
-import 'package:crm_pos/providers/tag_provider.dart';
-import 'package:crm_pos/screens/settings_sheet.dart';
+import 'package:crm_pos/screens/settings/lbp_rounding_picker.dart';
 import 'package:crm_pos/services/auth_service.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:flutter/material.dart';
@@ -112,7 +111,6 @@ void main() {
     Future<_FakeAuthNotifier> pumpSettings(
       WidgetTester tester, {
       int rounding = 5000,
-      bool isAdmin = true,
       bool fail = false,
     }) async {
       final notifier = _FakeAuthNotifier(
@@ -127,11 +125,13 @@ void main() {
         ProviderScope(
           overrides: [
             authProvider.overrideWith((ref) => notifier),
-            isAdminProvider.overrideWithValue(isAdmin),
             isOnlineProvider.overrideWith((ref) => true),
-            tagListProvider.overrideWith((ref) async => []),
           ],
-          child: const MaterialApp(home: Scaffold(body: SettingsSheet())),
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(child: LbpRoundingPicker()),
+            ),
+          ),
         ),
       );
       await tester.pump();
@@ -198,12 +198,6 @@ void main() {
       expect(find.text('Failed to update change rounding.'), findsOneWidget);
       expect(chip(tester, 5000).selected, isTrue);
       expect(chip(tester, 1000).selected, isFalse);
-    });
-
-    testWidgets('staff do not see the card', (tester) async {
-      await pumpSettings(tester, isAdmin: false);
-
-      expect(find.text('Change rounding (LBP)'), findsNothing);
     });
   });
 }
