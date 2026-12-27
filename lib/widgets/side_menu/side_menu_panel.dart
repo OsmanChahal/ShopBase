@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../constants/business_types.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/business.dart';
 import '../../providers/auth_provider.dart';
@@ -224,7 +225,7 @@ class _Header extends StatelessWidget {
                     ),
                     if (type != null && type.isNotEmpty)
                       Text(
-                        type,
+                        businessTypeLabel(AppLocalizations.of(context), type),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/l10n.dart';
+
 /// Answers each signOut call from [outcomes] in turn and records the calls.
 class _ScriptedSession extends SessionActions {
   _ScriptedSession(super.ref, this.outcomes);
@@ -32,6 +34,8 @@ Future<void> _pump(WidgetTester tester, List<SignOutOutcome> outcomes) async {
         ),
       ],
       child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home: Consumer(
           builder: (context, ref, _) => Scaffold(
             body: TextButton(

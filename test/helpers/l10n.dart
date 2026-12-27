@@ -36,3 +36,23 @@ void expectDrawnLeftToRight(WidgetTester tester, Finder finder) {
     reason: '"${paragraph.text.toPlainText()}" should read left to right',
   );
 }
+
+/// Fails if any text on screen still has an English word: two or more Latin
+/// letters in a row, once every string in [allowed] (brand names, emails…)
+/// is taken out. Use it on a screen pumped in Arabic to catch strings that
+/// were missed. Text being typed in a field isn't checked.
+void expectNoEnglishText(
+  WidgetTester tester, {
+  Iterable<String> allowed = const ['ShopBase'],
+}) {
+  final latinWord = RegExp('[A-Za-z]{2,}');
+  final english = <String>[];
+  for (final text in tester.widgetList<RichText>(find.byType(RichText))) {
+    var plain = text.text.toPlainText();
+    for (final ok in allowed) {
+      plain = plain.replaceAll(ok, '');
+    }
+    if (latinWord.hasMatch(plain)) english.add(text.text.toPlainText());
+  }
+  expect(english, isEmpty, reason: 'Still in English:\n${english.join('\n')}');
+}

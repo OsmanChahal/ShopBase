@@ -13,7 +13,8 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final languageName = currentLanguageName(context);
-    final changeLanguage = AppLocalizations.of(context).languageChange;
+    final l = AppLocalizations.of(context);
+    final changeLanguage = l.languageChange;
 
     return Scaffold(
       backgroundColor: AppColors.baseWhite,
@@ -77,7 +78,7 @@ class WelcomeScreen extends StatelessWidget {
 
                     // Tagline
                     Text(
-                      'Inventory & customer management\nfor your business',
+                      l.welcomeTagline,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: AppColors.textGray,
                         height: 1.4,
@@ -100,7 +101,7 @@ class WelcomeScreen extends StatelessWidget {
                                 builder: (_) => const RegisterScreen()),
                           );
                         },
-                        child: const Text('Create Account'),
+                        child: Text(l.authCreateAccount),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -118,7 +119,7 @@ class WelcomeScreen extends StatelessWidget {
                                 builder: (_) => const LoginScreen()),
                           );
                         },
-                        child: const Text('Sign In'),
+                        child: Text(l.authSignIn),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -131,7 +132,7 @@ class WelcomeScreen extends StatelessWidget {
                               builder: (_) => const StaffRegisterScreen()),
                         );
                       },
-                      child: const Text('Join as Staff'),
+                      child: Text(l.authJoinAsStaff),
                     ),
 
                     const Spacer(flex: 1),

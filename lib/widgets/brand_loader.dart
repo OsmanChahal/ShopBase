@@ -2,6 +2,7 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/widgets.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 /// Self-writing "invaro" logo used as a loading indicator.
@@ -17,7 +18,7 @@ class BrandLoader extends StatefulWidget {
     this.width = 160,
     this.color,
     this.strokeWidth = 1.5,
-    this.semanticsLabel = 'Loading',
+    this.semanticsLabel,
     this.startAt = Duration.zero,
   });
 
@@ -30,8 +31,9 @@ class BrandLoader extends StatefulWidget {
   /// Outline thickness in logical pixels, whatever the [width].
   final double strokeWidth;
 
-  /// What screen readers announce.
-  final String semanticsLabel;
+  /// What screen readers announce. Defaults to "Loading" in the user's
+  /// language (English when the app has no translations).
+  final String? semanticsLabel;
 
   /// How far into the animation to start, so a loader that replaces another
   /// one can pick up where the first left off. Wraps around
@@ -77,7 +79,13 @@ class _BrandLoaderState extends State<BrandLoader>
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: widget.semanticsLabel,
+      label:
+          widget.semanticsLabel ??
+          Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.loadingLabel ??
+          'Loading',
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size(widget.width, widget.width * _logoAspect),

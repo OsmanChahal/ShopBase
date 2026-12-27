@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants/business_types.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/error_text.dart';
@@ -191,12 +192,20 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
               ...kBusinessTypes.map(
                 (type) => DropdownMenuItem(
                   value: type,
-                  child: Text(type, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    businessTypeLabel(AppLocalizations.of(context), type),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: kOtherBusinessType,
-                child: Text(kOtherBusinessType),
+                child: Text(
+                  businessTypeLabel(
+                    AppLocalizations.of(context),
+                    kOtherBusinessType,
+                  ),
+                ),
               ),
             ],
             onChanged: (value) {

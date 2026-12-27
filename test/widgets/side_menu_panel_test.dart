@@ -344,4 +344,34 @@ void main() {
       });
     }
   });
+
+  group('business type in the header', () {
+    testWidgets('a listed type is shown in Arabic', (tester) async {
+      await _pumpOpen(
+        tester,
+        business: _business(type: 'Cafe'),
+        locale: const Locale('ar'),
+      );
+      expect(find.text('مقهى'), findsOneWidget);
+      expect(find.text('Cafe'), findsNothing);
+    });
+
+    testWidgets('and in English as stored', (tester) async {
+      await _pumpOpen(
+        tester,
+        business: _business(type: 'Cafe'),
+        locale: const Locale('en'),
+      );
+      expect(find.text('Cafe'), findsOneWidget);
+    });
+
+    testWidgets("an owner's own type is shown as typed", (tester) async {
+      await _pumpOpen(
+        tester,
+        business: _business(type: 'Pet Salon'),
+        locale: const Locale('ar'),
+      );
+      expect(find.text('Pet Salon'), findsOneWidget);
+    });
+  });
 }

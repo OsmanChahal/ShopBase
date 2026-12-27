@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:crm_pos/widgets/brand_loader.dart';
 import 'package:crm_pos/widgets/startup_loader.dart';
 
+import 'helpers/l10n.dart';
+
 double _progress(WidgetTester tester) =>
     (tester
                 .widget<CustomPaint>(
@@ -27,7 +29,13 @@ void main() {
 
   testWidgets('shows the logo and the slogan, no spinner', (tester) async {
     _useFakeClock(tester);
-    await tester.pumpWidget(const MaterialApp(home: StartupLoader()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: StartupLoader(),
+      ),
+    );
 
     expect(find.byType(BrandLoader), findsOneWidget);
     expect(find.text('Sell. Stock. Grow.'), findsOneWidget);
@@ -39,13 +47,21 @@ void main() {
   ) async {
     _useFakeClock(tester);
     await tester.pumpWidget(
-      const MaterialApp(home: StartupLoader(key: ValueKey('sign-in'))),
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: StartupLoader(key: ValueKey('sign-in')),
+      ),
     );
     await tester.pump(const Duration(milliseconds: 700));
 
     // Phase 2 swaps in a different StartupLoader in the same frame.
     await tester.pumpWidget(
-      const MaterialApp(home: StartupLoader(key: ValueKey('local-data'))),
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: StartupLoader(key: ValueKey('local-data')),
+      ),
     );
 
     expect(_progress(tester), closeTo(0.7 / 2.8, 0.01));
@@ -55,13 +71,31 @@ void main() {
     tester,
   ) async {
     _useFakeClock(tester);
-    await tester.pumpWidget(const MaterialApp(home: StartupLoader()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: StartupLoader(),
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
 
-    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: SizedBox(),
+      ),
+    );
     await tester.pump(const Duration(seconds: 5));
 
-    await tester.pumpWidget(const MaterialApp(home: StartupLoader()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: StartupLoader(),
+      ),
+    );
     expect(_progress(tester), 0);
   });
 
@@ -69,7 +103,13 @@ void main() {
     tester,
   ) async {
     _useFakeClock(tester);
-    await tester.pumpWidget(const MaterialApp(home: StartupLoader()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: StartupLoader(),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 500));
 
     var done = false;
@@ -85,7 +125,13 @@ void main() {
     tester,
   ) async {
     _useFakeClock(tester);
-    await tester.pumpWidget(const MaterialApp(home: StartupLoader()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: StartupLoader(),
+      ),
+    );
     await tester.pump(const Duration(seconds: 3));
 
     var done = false;
@@ -111,7 +157,12 @@ void main() {
     // Like sign-in: the login page covers the root while the loader appears
     // under it.
     await tester.pumpWidget(
-      MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()),
+      MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        navigatorKey: navigatorKey,
+        home: const SizedBox(),
+      ),
     );
     navigatorKey.currentState!.push(
       MaterialPageRoute<void>(builder: (_) => const Text('login')),
@@ -119,7 +170,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.pumpWidget(
-      MaterialApp(navigatorKey: navigatorKey, home: const StartupLoader()),
+      MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        navigatorKey: navigatorKey,
+        home: const StartupLoader(),
+      ),
     );
     await tester.pump(const Duration(seconds: 3));
 
@@ -152,7 +208,13 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(const MaterialApp(home: StartupLoader()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: StartupLoader(),
+      ),
+    );
     final scaler = MediaQuery.textScalerOf(
       tester.element(find.text('Sell. Stock. Grow.')),
     );
