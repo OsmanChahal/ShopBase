@@ -1,72 +1,158 @@
-# ShopBase — Pilot MVP
+# ShopBase
 
-ShopBase is a modern Flutter-based POS and Inventory Management SaaS tailored for small businesses operating in dual-currency markets (USD / LBP).
+ShopBase is a Flutter app for small shops in dual-currency (USD / LBP)
+markets. It combines a point of sale, inventory across several locations and
+a light CRM in one phone app. It works offline and syncs with Supabase when
+there is a connection. Android is the main target, and the app is available
+in English and Arabic (right-to-left).
+
+> Package name: `crm_pos`. Status: pilot.
 
 ---
 
-## 🚀 Quick Start & Local Setup
+## Features
+
+- **Point of sale**
+  - Product grid with categories and search, and a cart with quantities and
+    price overrides.
+  - Cash in USD or LBP with change in either currency, card payments, and
+    cash + card split payments.
+  - LBP change rounding chosen by the owner.
+  - On-screen receipts, also shareable on WhatsApp.
+  - Sales history, plus full and partial refunds with refund receipts.
+- **Inventory**
+  - Product catalog with cost and sell prices and low-stock alerts.
+  - Several inventories (locations), with stock and prices per location.
+  - Stock adjustments, and stock transfers between locations.
+- **Customers (CRM)**
+  - Customer profiles with phone numbers, tags and order history.
+  - Overview charts: revenue, orders, new customers, average order value and
+    top products.
+- **Team**
+  - The owner invites staff by email.
+  - Each staff member gets their own permissions and access to specific
+    locations.
+- **Business**
+  - Dashboard with today's sales, the month's financials, inventory value and
+    the best seller.
+  - Expenses, both recurring and one-off.
+  - Settings in an animated side menu: business profile, exchange rate,
+    change rounding, staff, tags and language.
+- **Languages:** English and Arabic.
+  - The app follows the phone's language, and can be switched in the side
+    menu.
+  - Arabic is laid out right-to-left. The Arabic translation is in
+    progress.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| UI | Flutter (Material 3), Inter + Noto Sans Arabic fonts |
+| State | Riverpod 2 (classic providers, no code generation) |
+| Local database | Drift (SQLite) |
+| Backend | Supabase (auth, Postgres, realtime) |
+| Translations | Flutter `gen-l10n` (`lib/l10n/*.arb`) |
+
+## How it works
+
+ShopBase is **offline-first**.
+- **Local first:** products, stock, locations, transfers, sales, refunds and
+  customers are saved on the phone first.
+- **Sync queue:** every change is also queued in a `sync_queue` table, in the
+  same database transaction.
+- **Sync engine (`lib/sync/`):**
+  - pushes queued changes in order, then pulls changes made on other devices;
+  - stock changes are sent as plus/minus amounts, so two devices can't
+    overwrite each other;
+  - when the server refuses a change, it is undone on the phone and the user
+    is told why.
+- **When it syncs:**
+  - when the app starts;
+  - when the phone comes back online;
+  - shortly after a local change;
+  - every 45 seconds;
+  - when the app returns to the screen.
+- **Online only:** staff management, expenses, tags and the analytics talk to
+  Supabase directly.
+
+More detail is in [`ARCHITECTURE.md`](ARCHITECTURE.md) and
+[`CLAUDE.md`](CLAUDE.md).
+
+## Getting started
 
 ### Prerequisites
-- **Flutter SDK**: 3.11.x or later (Dart 3.x)
-- **Android SDK / Studio**: Required for Android builds & emulator testing
+- Flutter 3.47 or later (Dart 3.11 or later)
+- Android Studio or the Android SDK, for builds and the emulator
 
-### Installation & Running Locally
+### Run it
 ```bash
-# 1. Clone the repository and navigate to root
-cd d:/CRM/crm_pos
-
-# 2. Install dependencies
-flutter pub get
-
-# 3. Run the app in debug mode
-flutter run
+flutter pub get      # also generates the translation code
+flutter run          # debug build on a connected phone or emulator
 ```
 
----
+### Supabase
+The Supabase URL and publishable key are set in `lib/main.dart`
+(`Supabase.initialize`). Point them at your own project to use a different
+backend.
 
-## 🔐 Configuration (Supabase)
-
-Supabase URL and Anon/Publishable key are configured in [`lib/main.dart`](file:///d:/CRM/crm_pos/lib/main.dart#L9-L12):
-
-```dart
-await Supabase.initialize(
-  url: '****************************************',
-  publishableKey: '**********************************',
-);
-```
-
-### Database Tables (Supabase Schema)
-- `businesses`: Tracks shop profile, `owner_id`, and USD/LBP `currency_rate`
-- `products`: Product catalog, cost & sell price, stock levels, low-stock threshold
-- `sales`: Head sale record (payment type, total USD/LBP, exchange rate used)
-- `sale_items`: Snapshot line items for each transaction
-- `customers`: Customer profiles & debt balances (`balance_usd`)
-- `payments`: Debt repayment records
-- `expenses`: Business expense ledger (recurring vs. one-off)
-
----
-
-## 📦 Building the Release APK
-
-To build the standalone release APK for distribution to pilot users:
+## Common commands
 
 ```bash
-flutter build apk --release
+flutter analyze                               # lints (flutter_lints)
+flutter test                                  # all tests
+flutter test test/sync_queue_repository_test.dart   # one file
+flutter test --plain-name "detects failed entries"  # one test by name
+
+# After changing Drift tables (lib/database/app_database.dart):
+dart run build_runner build --delete-conflicting-outputs
+
+# After editing lib/l10n/app_en.arb or app_ar.arb (flutter pub get also does it):
+flutter gen-l10n
+
+flutter build apk --release   # -> build/app/outputs/flutter-apk/app-release.apk
 ```
 
-- **Output Path**: `build/app/outputs/flutter-apk/app-release.apk`
-- **Signing Config**: Configured in `android/app/build.gradle.kts` using debug keys for seamless pilot deployment.
+**Tests**
+- **Local tests:** most run against an in-memory Drift database.
+- **Layout tests:** they check every main screen for overflow on 4 phone and
+  tablet sizes, with and without the keyboard, at 200% text, and in both
+  English and Arabic.
+- **Live tests:** `test/supabase_connection_test.dart` and
+  `test/full_staff_realtime_test.dart` talk to the real Supabase backend.
 
----
+## Backend tables
 
-## 📌 Pilot MVP Scope & Known Limitations
+The Supabase tables the app uses:
 
-This build is a focused Pilot MVP designed for initial real-world testing. The following items are intentionally out of scope for this version:
+| Area | Tables |
+|---|---|
+| Business and team | `businesses`, `business_members`, `staff_invitations` |
+| Locations and stock | `inventories`, `inventory_stock`, `inventory_access`, `products`, `stock_transfers`, `stock_transfer_items` |
+| Sales | `sales`, `sale_items`, `sale_refunds`, `sale_refund_items` |
+| Customers | `customers`, `tags`, `customer_tags` |
+| Money out | `expenses` |
 
-1. **Manual Exchange Rate**: Exchange rate is set manually by the business owner via Settings (no auto-fetching live bank rates).
-2. **Single User per Business**: Each business is owned by one authenticated user (`owner_id = auth.uid()`). Multi-user/role management is not yet included.
-3. **Online Only**: Requires an active network connection to sync transactions with Supabase. No offline local caching or queueing.
-4. **Manual Receipts**: Digital receipt view generated on-screen after checkout (no hardware ESC/POS bluetooth printer integration yet).
+Recent schema changes are in [`supabase/migrations/`](supabase/migrations/).
+Run them in the Supabase SQL editor before installing a build that needs
+them.
 
-# ShopBase
-A small application for the small businesses owners to manage their business from their phones with small monthly fees
+## Project docs
+
+| File | What it holds |
+|---|---|
+| [`docs/future-enhancements.md`](docs/future-enhancements.md) | Agreed ideas that were postponed, and what to check before building them |
+| [`docs/known-issues.md`](docs/known-issues.md) | Known bugs, with cause and planned fix |
+| [`docs/sync-test-plan.md`](docs/sync-test-plan.md) | Manual test plan for offline sync |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Folder layout and main flows |
+
+## Current limitations
+
+- The exchange rate is set by hand in the side menu. There's no live rate.
+- Receipts are shown on screen and shared on WhatsApp. There's no Bluetooth
+  receipt printer yet.
+- Pilot release APKs are signed with the debug keys
+  (`android/app/build.gradle.kts`). Add a real signing key before publishing
+  to a store.
+- The Arabic translation is still in progress, so some screens are English
+  inside the right-to-left layout.
