@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/app_database.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/inventory_provider.dart';
@@ -47,19 +48,16 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Switch location?'),
-          content: const Text(
-            'Your cart has items from the current location. '
-            'Switching will clear the cart.',
-          ),
+          title: Text(AppLocalizations.of(ctx).locationSwitchTitle),
+          content: Text(AppLocalizations.of(ctx).locationSwitchBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(ctx).commonCancel),
             ),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Switch & clear'),
+              child: Text(AppLocalizations.of(ctx).locationSwitchConfirm),
             ),
           ],
         ),
@@ -81,6 +79,7 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
         ref.watch(hasPermissionProvider('edit_inventory')) &&
         summaries.length >= 2;
     final maxHeight = MediaQuery.of(context).size.height * 0.88;
+    final l = AppLocalizations.of(context);
 
     var otherIndex = 0;
 
@@ -124,18 +123,18 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const Text(
-                                'Select Location',
-                                style: TextStyle(
+                              Text(
+                                l.locationSwitchSelect,
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.primaryPurple,
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              const Text(
-                                'Switch stock view or allocate items',
-                                style: TextStyle(
+                              Text(
+                                l.locationSwitchSubtitle,
+                                style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary,
                                 ),
@@ -167,23 +166,23 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
                                         ),
                                         borderRadius: BorderRadius.circular(16),
                                       ),
-                                      child: const Row(
+                                      child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.swap_horiz_rounded,
                                             size: 18,
                                             color: Colors.white,
                                           ),
-                                          SizedBox(width: 8),
+                                          const SizedBox(width: 8),
                                           Flexible(
                                             child: Text(
-                                              'Transfer Stock Between Locations',
+                                              l.locationSwitchTransfer,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               textAlign: TextAlign.center,
-                                              style: TextStyle(
+                                              style: const TextStyle(
                                                 color: Colors.white,
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 14,
@@ -229,12 +228,12 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
                             );
                           }(),
                         if (summaries.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.all(24),
+                          Padding(
+                            padding: const EdgeInsets.all(24),
                             child: Center(
                               child: Text(
-                                'No locations available yet',
-                                style: TextStyle(
+                                l.locationSwitchNone,
+                                style: const TextStyle(
                                   color: AppColors.textSecondary,
                                 ),
                               ),
@@ -270,19 +269,19 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
                           color: const Color(0xFFF3E8FF),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Manage',
-                              style: TextStyle(
+                              l.locationSwitchManage,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: _accent,
                               ),
                             ),
-                            SizedBox(width: 2),
-                            Icon(
+                            const SizedBox(width: 2),
+                            const Icon(
                               Icons.chevron_right_rounded,
                               size: 16,
                               color: _accent,
@@ -310,21 +309,21 @@ class _SheetState extends ConsumerState<InventorySwitcherSheet> {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: const Color(0xFFD1D5DB)),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.add_rounded,
                                 size: 18,
                                 color: Color(0xFF4B5563),
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
-                                  'Add New Warehouse / Branch',
+                                  l.locationSwitchAdd,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
                                     color: AppColors.textPrimary,
@@ -371,9 +370,10 @@ class _LocationCard extends StatelessWidget {
     final dot = low > 0
         ? _orange
         : (empty ? const Color(0xFF9CA3AF) : _emerald);
+    final l = AppLocalizations.of(context);
     final statusText = low > 0
-        ? '$low ${low == 1 ? 'Item' : 'Items'} Low Stock'
-        : (empty ? 'No stock yet' : 'Healthy Stock Level');
+        ? l.locationSwitchLowStock(low)
+        : (empty ? l.locationSwitchNoStock : l.locationSwitchHealthy);
     final statusColor = low > 0
         ? const Color(0xFFEA580C)
         : (empty ? AppColors.textSecondary : const Color(0xFF047857));
@@ -438,9 +438,9 @@ class _LocationCard extends StatelessWidget {
                               color: AppColors.primaryPurple,
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              'PRIMARY',
-                              style: TextStyle(
+                            child: Text(
+                              l.locationSwitchPrimary,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
@@ -453,8 +453,8 @@ class _LocationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${summary.products} ${summary.products == 1 ? 'Product' : 'Products'}'
-                      ' • ${summary.units} ${summary.units == 1 ? 'Unit' : 'Units'}',
+                      '${l.locationSwitchProducts(summary.products)}'
+                      ' • ${l.locationSwitchUnits(summary.units)}',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: selected

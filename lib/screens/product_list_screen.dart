@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/app_database.dart';
+import '../l10n/app_localizations.dart';
 import '../models/product.dart';
 import '../providers/auth_provider.dart';
 import '../providers/inventory_provider.dart';
@@ -30,6 +31,8 @@ class ProductListScreen extends ConsumerStatefulWidget {
 }
 
 class _ProductListScreenState extends ConsumerState<ProductListScreen> {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   late final TextEditingController _searchController;
   final Set<String> _selected = {}; // multi-select (long press)
   bool get _selecting => _selected.isNotEmpty;
@@ -147,7 +150,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
       backgroundColor: InvDesign.bg,
       appBar: AppBar(
         leading: sideMenuButton(context),
-        title: const Text('Inventory'),
+        title: Text(_l.inventoryTitle),
         actions: [
           _activeBadge(inventories.length),
           // Lines the badge up with the 20px content edge.
@@ -190,7 +193,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                                 icon: Icons.inventory_2_outlined,
                                 iconBg: const Color(0xFFFAF5FF),
                                 iconColor: const Color(0xFF7E22CE),
-                                label: 'Total Items:',
+                                label: _l.inventoryTotalItems,
                                 value: '$totalCount',
                                 valueColor: InvDesign.slate900,
                               ),
@@ -201,7 +204,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                                 icon: Icons.warning_amber_rounded,
                                 iconBg: const Color(0xFFFFFBEB),
                                 iconColor: const Color(0xFFF59E0B),
-                                label: 'Low Stock:',
+                                label: _l.inventoryLowStock,
                                 value: '$lowCount',
                                 valueColor: lowCount > 0
                                     ? InvDesign.amber600
@@ -236,9 +239,9 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                             color: AppColors.statusError,
                           ),
                           const SizedBox(height: 12),
-                          const Text(
-                            'Failed to load products',
-                            style: TextStyle(
+                          Text(
+                            _l.inventoryLoadFailed,
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -257,7 +260,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                             onPressed: () =>
                                 ref.invalidate(productListProvider),
                             icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('Retry'),
+                            label: Text(_l.commonRetry),
                           ),
                         ]),
                       ],
@@ -277,8 +280,10 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                               const SizedBox(height: 12),
                               Text(
                                 query.isNotEmpty
-                                    ? 'No products match "$query"'
-                                    : 'No products in ${current?.name ?? 'this location'}',
+                                    ? _l.inventoryNoMatch(query)
+                                    : _l.inventoryNoProductsIn(
+                                        current?.name ?? _l.posThisLocation,
+                                      ),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 16,
@@ -289,8 +294,8 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                                 const SizedBox(height: 6),
                                 Text(
                                   canEdit
-                                      ? 'Tap + to add a product, or transfer stock in from another location'
-                                      : 'Nothing to show here yet',
+                                      ? _l.inventoryEmptyHintEditor
+                                      : _l.inventoryEmptyHintViewer,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     fontSize: 13,
@@ -378,7 +383,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
           border: Border.all(color: const Color(0x80E9D5FF)),
         ),
         child: Text(
-          '$activeCount Active',
+          _l.inventoryActiveCount(activeCount),
           style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -424,7 +429,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                       color: InvDesign.slate700,
                     ),
                     children: [
-                      const TextSpan(text: 'Warehouse: '),
+                      TextSpan(text: _l.inventoryWarehouseLabel),
                       TextSpan(
                         text: locationName ?? '—',
                         style: const TextStyle(
@@ -463,7 +468,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
         children: [
           // TODO(backend/UI): "All Locations" = combined view across inventories.
           // Comes with the stats/filter phase. Disabled for now.
-          const _Pill(label: 'All Locations', enabled: false),
+          _Pill(label: _l.inventoryAllLocations, enabled: false),
           for (final inv in inventories)
             _Pill(
               label: inv.name,
@@ -472,7 +477,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
             ),
           if (isAdmin)
             _Pill(
-              label: '+ Add',
+              label: _l.inventoryAddPill,
               accent: true,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const AddLocationScreen()),
@@ -605,7 +610,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
       onChanged: (v) => ref.read(productSearchQueryProvider.notifier).state = v,
       style: const TextStyle(fontSize: 14, color: InvDesign.slate900),
       decoration: InputDecoration(
-        hintText: 'Search products in ${locationName ?? 'this location'}...',
+        hintText: _l.inventorySearchHint(locationName ?? _l.posThisLocation),
         hintStyle: const TextStyle(fontSize: 14, color: InvDesign.slate400),
         filled: true,
         fillColor: Colors.white,
@@ -665,12 +670,12 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
           children: [
             IconButton(
               icon: const Icon(Icons.close_rounded),
-              tooltip: 'Cancel selection',
+              tooltip: _l.inventoryCancelSelection,
               onPressed: _clearSelection,
             ),
             Expanded(
               child: Text(
-                '${_selected.length} selected',
+                _l.inventorySelected(_selected.length),
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -681,7 +686,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
             ElevatedButton.icon(
               onPressed: () => _openTransfer(_selected.toList()),
               icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-              label: const Text('Transfer'),
+              label: Text(_l.inventoryTransfer),
             ),
           ],
         ),

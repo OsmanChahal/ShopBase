@@ -2509,6 +2509,474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We hope to see you again! 🙏'**
   String get whatsappSeeYou;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get inventoryTitle;
+
+  /// Number of active locations
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Active'**
+  String inventoryActiveCount(int count);
+
+  /// Before the current location's name; keep the trailing space
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse: '**
+  String get inventoryWarehouseLabel;
+
+  /// Pill
+  ///
+  /// In en, this message translates to:
+  /// **'All Locations'**
+  String get inventoryAllLocations;
+
+  /// Pill that adds a location
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add'**
+  String get inventoryAddPill;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get inventoryComingSoon;
+
+  /// No description provided for @inventoryTotalItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Items:'**
+  String get inventoryTotalItems;
+
+  /// No description provided for @inventoryLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock:'**
+  String get inventoryLowStock;
+
+  /// No description provided for @inventoryLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load products'**
+  String get inventoryLoadFailed;
+
+  /// No description provided for @inventoryNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match \"{query}\"'**
+  String inventoryNoMatch(String query);
+
+  /// No description provided for @inventoryNoProductsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No products in {location}'**
+  String inventoryNoProductsIn(String location);
+
+  /// No description provided for @inventoryEmptyHintEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add a product, or transfer stock in from another location'**
+  String get inventoryEmptyHintEditor;
+
+  /// No description provided for @inventoryEmptyHintViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show here yet'**
+  String get inventoryEmptyHintViewer;
+
+  /// No description provided for @inventorySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products in {location}...'**
+  String inventorySearchHint(String location);
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel selection'**
+  String get inventoryCancelSelection;
+
+  /// No description provided for @inventorySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String inventorySelected(int count);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get inventoryTransfer;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Restock'**
+  String get inventoryRestock;
+
+  /// No description provided for @inventoryOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get inventoryOutOfStock;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Stock'**
+  String get inventoryOutOfStockBadge;
+
+  /// No description provided for @inventoryThresholdReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold reached (≤ {threshold})'**
+  String inventoryThresholdReached(int threshold);
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Low ({count})'**
+  String inventoryLowBadge(int count);
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'High ({count})'**
+  String inventoryHighBadge(int count);
+
+  /// Under a quantity
+  ///
+  /// In en, this message translates to:
+  /// **'in stock'**
+  String get inventoryInStock;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust stock'**
+  String get inventoryAdjustStock;
+
+  /// Screen title and button
+  ///
+  /// In en, this message translates to:
+  /// **'Add Product'**
+  String get productAddTitle;
+
+  /// Screen title when editing
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get productTitle;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another location'**
+  String get productMoveLocation;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete product'**
+  String get productDeleteTooltip;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Product Name *'**
+  String get productName;
+
+  /// Field label; a product code, keep as is
+  ///
+  /// In en, this message translates to:
+  /// **'SKU'**
+  String get productSku;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get productCategory;
+
+  /// No description provided for @productCreateCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Create new category'**
+  String get productCreateCategory;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'New category name'**
+  String get productNewCategory;
+
+  /// No description provided for @productNewCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Snacks, Beverages'**
+  String get productNewCategoryHint;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'PRICING (USD)'**
+  String get productPricingHeader;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Cost Price *'**
+  String get productCostPrice;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Sell Price *'**
+  String get productSellPrice;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'STOCK'**
+  String get productStockHeader;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity *'**
+  String get productQuantity;
+
+  /// No description provided for @productQuantityHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Adjust stock (top bar) to change'**
+  String get productQuantityHelper;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Threshold'**
+  String get productLowStockThreshold;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'RETURNS'**
+  String get productReturnsHeader;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Return period (days)'**
+  String get productReturnDays;
+
+  /// No description provided for @productReturnDaysHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for 14 days. 0 = can\'t be returned.'**
+  String get productReturnDaysHelper;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Update Product'**
+  String get productUpdate;
+
+  /// No description provided for @productRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get productRequired;
+
+  /// No description provided for @productInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid non-negative number'**
+  String get productInvalidNumber;
+
+  /// No description provided for @productInvalidWholeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid non-negative whole number'**
+  String get productInvalidWholeNumber;
+
+  /// No description provided for @productInvalidReturnDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to 3650 days'**
+  String get productInvalidReturnDays;
+
+  /// No description provided for @productNoBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'No business found. Please re-login.'**
+  String get productNoBusiness;
+
+  /// No description provided for @productUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Product updated'**
+  String get productUpdated;
+
+  /// No description provided for @productAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Product added'**
+  String get productAdded;
+
+  /// Dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Product'**
+  String get productDeleteTitle;
+
+  /// No description provided for @productDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this product? This can\'t be undone.'**
+  String get productDeleteBody;
+
+  /// No description provided for @productDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Product deleted'**
+  String get productDeleted;
+
+  /// No description provided for @stockAdjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust Stock'**
+  String get stockAdjustTitle;
+
+  /// No description provided for @stockAdjustCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get stockAdjustCurrent;
+
+  /// No description provided for @stockAdjustNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get stockAdjustNew;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'No Change'**
+  String get stockAdjustNoChange;
+
+  /// delta is signed, e.g. +3
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm ({delta})'**
+  String stockAdjustConfirm(String delta);
+
+  /// No description provided for @stockAdjustBelowZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock cannot go below zero'**
+  String get stockAdjustBelowZero;
+
+  /// No description provided for @stockAdjustUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock updated: {from} → {to}'**
+  String stockAdjustUpdated(int from, int to);
+
+  /// Dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Switch location?'**
+  String get locationSwitchTitle;
+
+  /// No description provided for @locationSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart has items from the current location. Switching will clear the cart.'**
+  String get locationSwitchBody;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Switch & clear'**
+  String get locationSwitchConfirm;
+
+  /// Sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Select Location'**
+  String get locationSwitchSelect;
+
+  /// No description provided for @locationSwitchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch stock view or allocate items'**
+  String get locationSwitchSubtitle;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Stock Between Locations'**
+  String get locationSwitchTransfer;
+
+  /// No description provided for @locationSwitchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No locations available yet'**
+  String get locationSwitchNone;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get locationSwitchManage;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Warehouse / Branch'**
+  String get locationSwitchAdd;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'PRIMARY'**
+  String get locationSwitchPrimary;
+
+  /// No description provided for @locationSwitchLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Item Low Stock} other{{count} Items Low Stock}}'**
+  String locationSwitchLowStock(int count);
+
+  /// No description provided for @locationSwitchNoStock.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock yet'**
+  String get locationSwitchNoStock;
+
+  /// No description provided for @locationSwitchHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy Stock Level'**
+  String get locationSwitchHealthy;
+
+  /// No description provided for @locationSwitchProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Product} other{{count} Products}}'**
+  String locationSwitchProducts(int count);
+
+  /// No description provided for @locationSwitchUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Unit} other{{count} Units}}'**
+  String locationSwitchUnits(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -1444,4 +1444,296 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsappSeeYou => 'نأمل أن نراك مجدداً! 🙏';
+
+  @override
+  String get inventoryTitle => 'المخزون';
+
+  @override
+  String inventoryActiveCount(int count) {
+    return '$count نشط';
+  }
+
+  @override
+  String get inventoryWarehouseLabel => 'المستودع: ';
+
+  @override
+  String get inventoryAllLocations => 'كل الفروع';
+
+  @override
+  String get inventoryAddPill => '+ إضافة';
+
+  @override
+  String get inventoryComingSoon => 'قريباً';
+
+  @override
+  String get inventoryTotalItems => 'إجمالي الأصناف:';
+
+  @override
+  String get inventoryLowStock => 'مخزون منخفض:';
+
+  @override
+  String get inventoryLoadFailed => 'تعذّر تحميل المنتجات';
+
+  @override
+  String inventoryNoMatch(String query) {
+    return 'لا منتجات تطابق \"$query\"';
+  }
+
+  @override
+  String inventoryNoProductsIn(String location) {
+    return 'لا منتجات في $location';
+  }
+
+  @override
+  String get inventoryEmptyHintEditor =>
+      'اضغط + لإضافة منتج، أو انقل بضاعة من فرع آخر';
+
+  @override
+  String get inventoryEmptyHintViewer => 'لا شيء لعرضه هنا بعد';
+
+  @override
+  String inventorySearchHint(String location) {
+    return 'ابحث عن منتجات في $location...';
+  }
+
+  @override
+  String get inventoryCancelSelection => 'إلغاء التحديد';
+
+  @override
+  String inventorySelected(int count) {
+    return '$count محدّد';
+  }
+
+  @override
+  String get inventoryTransfer => 'نقل';
+
+  @override
+  String get inventoryRestock => 'إعادة تعبئة';
+
+  @override
+  String get inventoryOutOfStock => 'نفد المخزون';
+
+  @override
+  String get inventoryOutOfStockBadge => 'نفد المخزون';
+
+  @override
+  String inventoryThresholdReached(int threshold) {
+    return 'بلغ الحد الأدنى (≤ $threshold)';
+  }
+
+  @override
+  String inventoryLowBadge(int count) {
+    return 'منخفض ($count)';
+  }
+
+  @override
+  String inventoryHighBadge(int count) {
+    return 'جيد ($count)';
+  }
+
+  @override
+  String get inventoryInStock => 'في المخزون';
+
+  @override
+  String get inventoryAdjustStock => 'تعديل المخزون';
+
+  @override
+  String get productAddTitle => 'إضافة منتج';
+
+  @override
+  String get productTitle => 'المنتج';
+
+  @override
+  String get productMoveLocation => 'نقل إلى فرع آخر';
+
+  @override
+  String get productDeleteTooltip => 'حذف المنتج';
+
+  @override
+  String get productName => 'اسم المنتج *';
+
+  @override
+  String get productSku => 'SKU';
+
+  @override
+  String get productCategory => 'الفئة';
+
+  @override
+  String get productCreateCategory => '+ إنشاء فئة جديدة';
+
+  @override
+  String get productNewCategory => 'اسم الفئة الجديدة';
+
+  @override
+  String get productNewCategoryHint => 'مثلاً: سناكات، مشروبات';
+
+  @override
+  String get productPricingHeader => 'التسعير (دولار)';
+
+  @override
+  String get productCostPrice => 'سعر الكلفة *';
+
+  @override
+  String get productSellPrice => 'سعر البيع *';
+
+  @override
+  String get productStockHeader => 'المخزون';
+
+  @override
+  String get productQuantity => 'الكمية *';
+
+  @override
+  String get productQuantityHelper =>
+      'استخدم تعديل المخزون (في الأعلى) للتغيير';
+
+  @override
+  String get productLowStockThreshold => 'حد المخزون المنخفض';
+
+  @override
+  String get productReturnsHeader => 'الإرجاع';
+
+  @override
+  String get productReturnDays => 'مدة الإرجاع (أيام)';
+
+  @override
+  String get productReturnDaysHelper =>
+      'اتركه فارغاً لـ 14 يوماً. 0 = لا يُرجَع.';
+
+  @override
+  String get productUpdate => 'تحديث المنتج';
+
+  @override
+  String get productRequired => 'هذا الحقل مطلوب';
+
+  @override
+  String get productInvalidNumber => 'أدخل رقماً صحيحاً غير سالب';
+
+  @override
+  String get productInvalidWholeNumber => 'أدخل عدداً صحيحاً غير سالب';
+
+  @override
+  String get productInvalidReturnDays => 'أدخل من 0 إلى 3650 يوماً';
+
+  @override
+  String get productNoBusiness =>
+      'لم يُعثر على متجر. يرجى تسجيل الدخول مجدداً.';
+
+  @override
+  String get productUpdated => 'تم تحديث المنتج';
+
+  @override
+  String get productAdded => 'تمت إضافة المنتج';
+
+  @override
+  String get productDeleteTitle => 'حذف المنتج';
+
+  @override
+  String get productDeleteBody => 'حذف هذا المنتج؟ لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get productDeleted => 'تم حذف المنتج';
+
+  @override
+  String get stockAdjustTitle => 'تعديل المخزون';
+
+  @override
+  String get stockAdjustCurrent => 'الحالي';
+
+  @override
+  String get stockAdjustNew => 'الجديد';
+
+  @override
+  String get stockAdjustNoChange => 'بلا تغيير';
+
+  @override
+  String stockAdjustConfirm(String delta) {
+    return 'تأكيد ($delta)';
+  }
+
+  @override
+  String get stockAdjustBelowZero => 'لا يمكن أن يقل المخزون عن صفر';
+
+  @override
+  String stockAdjustUpdated(int from, int to) {
+    return 'تم تحديث المخزون: $from ← $to';
+  }
+
+  @override
+  String get locationSwitchTitle => 'تبديل الفرع؟';
+
+  @override
+  String get locationSwitchBody =>
+      'في سلتك أصناف من الفرع الحالي. التبديل سيُفرغ السلة.';
+
+  @override
+  String get locationSwitchConfirm => 'تبديل وإفراغ';
+
+  @override
+  String get locationSwitchSelect => 'اختر الفرع';
+
+  @override
+  String get locationSwitchSubtitle => 'بدّل عرض المخزون أو وزّع الأصناف';
+
+  @override
+  String get locationSwitchTransfer => 'نقل البضاعة بين الفروع';
+
+  @override
+  String get locationSwitchNone => 'لا توجد فروع بعد';
+
+  @override
+  String get locationSwitchManage => 'إدارة';
+
+  @override
+  String get locationSwitchAdd => 'إضافة مستودع / فرع جديد';
+
+  @override
+  String get locationSwitchPrimary => 'رئيسي';
+
+  @override
+  String locationSwitchLowStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف مخزونه منخفض',
+      many: '$count صنفًا مخزونه منخفض',
+      few: '$count أصناف مخزونها منخفض',
+      two: 'صنفان مخزونهما منخفض',
+      one: 'صنف واحد مخزونه منخفض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationSwitchNoStock => 'لا مخزون بعد';
+
+  @override
+  String get locationSwitchHealthy => 'مستوى المخزون جيد';
+
+  @override
+  String locationSwitchProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج',
+      many: '$count منتجًا',
+      few: '$count منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String locationSwitchUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وحدة',
+      many: '$count وحدة',
+      few: '$count وحدات',
+      two: 'وحدتان',
+      one: 'وحدة واحدة',
+    );
+    return '$_temp0';
+  }
 }

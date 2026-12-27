@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/app_database.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/cart_provider.dart';
 import '../providers/inventory_provider.dart';
 
@@ -17,19 +18,16 @@ Future<bool> switchInventoryWithConfirm(
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Switch location?'),
-        content: const Text(
-          'Your cart has items from the current location. '
-          'Switching will clear the cart.',
-        ),
+        title: Text(AppLocalizations.of(ctx).locationSwitchTitle),
+        content: Text(AppLocalizations.of(ctx).locationSwitchBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(ctx).commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Switch & clear'),
+            child: Text(AppLocalizations.of(ctx).locationSwitchConfirm),
           ),
         ],
       ),

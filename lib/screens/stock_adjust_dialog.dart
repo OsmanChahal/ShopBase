@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
 import '../models/product.dart';
 import '../providers/product_provider.dart';
 import '../utils/error_text.dart';
@@ -16,6 +17,8 @@ class StockAdjustDialog extends ConsumerStatefulWidget {
 }
 
 class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   /// Width of the number field between the quick buttons on one row.
   static const _fieldWidth = 72.0;
 
@@ -57,7 +60,7 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
     if (_newQuantity < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Stock cannot go below zero'),
+          content: Text(_l.stockAdjustBelowZero),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -79,7 +82,7 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Stock updated: ${widget.product.quantity} → $_newQuantity',
+              _l.stockAdjustUpdated(widget.product.quantity, _newQuantity),
             ),
           ),
         );
@@ -130,7 +133,7 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
 
             // Title
             Text(
-              'Adjust Stock',
+              _l.stockAdjustTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -153,7 +156,7 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
               children: [
                 Flexible(
                   child: _StockBadge(
-                    label: 'Current',
+                    label: _l.stockAdjustCurrent,
                     value: widget.product.quantity.toString(),
                     color: theme.colorScheme.secondary,
                   ),
@@ -167,7 +170,7 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
                 ),
                 Flexible(
                   child: _StockBadge(
-                    label: 'New',
+                    label: _l.stockAdjustNew,
                     value: _newQuantity.toString(),
                     color: !isValid
                         ? theme.colorScheme.error
@@ -203,8 +206,13 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
                       )
                     : Text(
                         _delta == 0
-                            ? 'No Change'
-                            : 'Confirm (${_delta > 0 ? '+' : ''}$_delta)',
+                            ? _l.stockAdjustNoChange
+                            : _l.stockAdjustConfirm(
+                                ltrInline(
+                                  context,
+                                  '${_delta > 0 ? '+' : ''}$_delta',
+                                ),
+                              ),
                         textAlign: TextAlign.center,
                       ),
               ),
@@ -214,7 +222,7 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
             // Cancel
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: Text(_l.commonCancel),
             ),
             const SizedBox(height: 16),
           ],

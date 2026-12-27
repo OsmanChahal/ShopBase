@@ -1409,4 +1409,286 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsappSeeYou => 'We hope to see you again! 🙏';
+
+  @override
+  String get inventoryTitle => 'Inventory';
+
+  @override
+  String inventoryActiveCount(int count) {
+    return '$count Active';
+  }
+
+  @override
+  String get inventoryWarehouseLabel => 'Warehouse: ';
+
+  @override
+  String get inventoryAllLocations => 'All Locations';
+
+  @override
+  String get inventoryAddPill => '+ Add';
+
+  @override
+  String get inventoryComingSoon => 'Coming soon';
+
+  @override
+  String get inventoryTotalItems => 'Total Items:';
+
+  @override
+  String get inventoryLowStock => 'Low Stock:';
+
+  @override
+  String get inventoryLoadFailed => 'Failed to load products';
+
+  @override
+  String inventoryNoMatch(String query) {
+    return 'No products match \"$query\"';
+  }
+
+  @override
+  String inventoryNoProductsIn(String location) {
+    return 'No products in $location';
+  }
+
+  @override
+  String get inventoryEmptyHintEditor =>
+      'Tap + to add a product, or transfer stock in from another location';
+
+  @override
+  String get inventoryEmptyHintViewer => 'Nothing to show here yet';
+
+  @override
+  String inventorySearchHint(String location) {
+    return 'Search products in $location...';
+  }
+
+  @override
+  String get inventoryCancelSelection => 'Cancel selection';
+
+  @override
+  String inventorySelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get inventoryTransfer => 'Transfer';
+
+  @override
+  String get inventoryRestock => 'Restock';
+
+  @override
+  String get inventoryOutOfStock => 'Out of stock';
+
+  @override
+  String get inventoryOutOfStockBadge => 'Out of Stock';
+
+  @override
+  String inventoryThresholdReached(int threshold) {
+    return 'Threshold reached (≤ $threshold)';
+  }
+
+  @override
+  String inventoryLowBadge(int count) {
+    return 'Low ($count)';
+  }
+
+  @override
+  String inventoryHighBadge(int count) {
+    return 'High ($count)';
+  }
+
+  @override
+  String get inventoryInStock => 'in stock';
+
+  @override
+  String get inventoryAdjustStock => 'Adjust stock';
+
+  @override
+  String get productAddTitle => 'Add Product';
+
+  @override
+  String get productTitle => 'Product';
+
+  @override
+  String get productMoveLocation => 'Move to another location';
+
+  @override
+  String get productDeleteTooltip => 'Delete product';
+
+  @override
+  String get productName => 'Product Name *';
+
+  @override
+  String get productSku => 'SKU';
+
+  @override
+  String get productCategory => 'Category';
+
+  @override
+  String get productCreateCategory => '+ Create new category';
+
+  @override
+  String get productNewCategory => 'New category name';
+
+  @override
+  String get productNewCategoryHint => 'e.g. Snacks, Beverages';
+
+  @override
+  String get productPricingHeader => 'PRICING (USD)';
+
+  @override
+  String get productCostPrice => 'Cost Price *';
+
+  @override
+  String get productSellPrice => 'Sell Price *';
+
+  @override
+  String get productStockHeader => 'STOCK';
+
+  @override
+  String get productQuantity => 'Quantity *';
+
+  @override
+  String get productQuantityHelper => 'Use Adjust stock (top bar) to change';
+
+  @override
+  String get productLowStockThreshold => 'Low Stock Threshold';
+
+  @override
+  String get productReturnsHeader => 'RETURNS';
+
+  @override
+  String get productReturnDays => 'Return period (days)';
+
+  @override
+  String get productReturnDaysHelper =>
+      'Leave empty for 14 days. 0 = can\'t be returned.';
+
+  @override
+  String get productUpdate => 'Update Product';
+
+  @override
+  String get productRequired => 'This field is required';
+
+  @override
+  String get productInvalidNumber => 'Enter a valid non-negative number';
+
+  @override
+  String get productInvalidWholeNumber =>
+      'Enter a valid non-negative whole number';
+
+  @override
+  String get productInvalidReturnDays => 'Enter 0 to 3650 days';
+
+  @override
+  String get productNoBusiness => 'No business found. Please re-login.';
+
+  @override
+  String get productUpdated => 'Product updated';
+
+  @override
+  String get productAdded => 'Product added';
+
+  @override
+  String get productDeleteTitle => 'Delete Product';
+
+  @override
+  String get productDeleteBody => 'Delete this product? This can\'t be undone.';
+
+  @override
+  String get productDeleted => 'Product deleted';
+
+  @override
+  String get stockAdjustTitle => 'Adjust Stock';
+
+  @override
+  String get stockAdjustCurrent => 'Current';
+
+  @override
+  String get stockAdjustNew => 'New';
+
+  @override
+  String get stockAdjustNoChange => 'No Change';
+
+  @override
+  String stockAdjustConfirm(String delta) {
+    return 'Confirm ($delta)';
+  }
+
+  @override
+  String get stockAdjustBelowZero => 'Stock cannot go below zero';
+
+  @override
+  String stockAdjustUpdated(int from, int to) {
+    return 'Stock updated: $from → $to';
+  }
+
+  @override
+  String get locationSwitchTitle => 'Switch location?';
+
+  @override
+  String get locationSwitchBody =>
+      'Your cart has items from the current location. Switching will clear the cart.';
+
+  @override
+  String get locationSwitchConfirm => 'Switch & clear';
+
+  @override
+  String get locationSwitchSelect => 'Select Location';
+
+  @override
+  String get locationSwitchSubtitle => 'Switch stock view or allocate items';
+
+  @override
+  String get locationSwitchTransfer => 'Transfer Stock Between Locations';
+
+  @override
+  String get locationSwitchNone => 'No locations available yet';
+
+  @override
+  String get locationSwitchManage => 'Manage';
+
+  @override
+  String get locationSwitchAdd => 'Add New Warehouse / Branch';
+
+  @override
+  String get locationSwitchPrimary => 'PRIMARY';
+
+  @override
+  String locationSwitchLowStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Items Low Stock',
+      one: '1 Item Low Stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationSwitchNoStock => 'No stock yet';
+
+  @override
+  String get locationSwitchHealthy => 'Healthy Stock Level';
+
+  @override
+  String locationSwitchProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Products',
+      one: '1 Product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String locationSwitchUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Units',
+      one: '1 Unit',
+    );
+    return '$_temp0';
+  }
 }
