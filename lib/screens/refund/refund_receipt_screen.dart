@@ -26,25 +26,28 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
     final digits = digitsOnly(phone);
     if (digits.isEmpty) return;
     setState(() => _isOpening = true);
+    final l = AppLocalizations.of(context);
     try {
       final message = buildRefundMessage(
+        l: l,
         refund: refund,
         soldAt: widget.sale.createdAt,
-        businessName: ref.read(currentBusinessProvider)?.name ?? 'Our Store',
+        businessName:
+            ref.read(currentBusinessProvider)?.name ?? l.receiptOurStore,
       );
       final launched = await launchWhatsApp(
         buildWhatsAppUri(digits, text: message),
       );
       if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(whatsAppLaunchFailedMessage)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.whatsappOpenFailed)));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(whatsAppLaunchFailedMessage)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.whatsappOpenFailed)));
       }
     } finally {
       if (mounted) setState(() => _isOpening = false);
@@ -54,14 +57,17 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(saleRefundStateProvider(widget.sale.id));
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.justRecorded ? 'Refund Recorded' : 'Refund Receipt'),
+        title: Text(
+          widget.justRecorded ? l.refundRecordedTitle : l.refundReceiptTitle,
+        ),
         automaticallyImplyLeading: !widget.justRecorded,
         leading: widget.justRecorded
             ? IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Close',
+                tooltip: l.refundClose,
                 onPressed: () => Navigator.of(context).pop(),
               )
             : null,
@@ -75,7 +81,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
               .where((r) => r.id == widget.refundId)
               .firstOrNull;
           if (refund == null) {
-            return _centered('This refund is not on this phone.');
+            return _centered(l.refundNotOnPhone);
           }
           return _content(refund);
         },
@@ -102,6 +108,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
       color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
     );
     final cash = CashSplit(usd: refund.cashUsd, lbp: refund.cashLbp);
+    final l = AppLocalizations.of(context);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -115,7 +122,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Refund recorded',
+              l.refundRecorded,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -137,7 +144,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
             child: Column(
               children: [
                 Text(
-                  business?.name ?? 'Business',
+                  business?.name ?? l.receiptBusinessFallback,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
@@ -145,7 +152,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'REFUND RECEIPT',
+                  l.refundReceiptHeader,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                     letterSpacing: 2,
@@ -153,12 +160,15 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${formatDateDayMonYear(at)} at ${formatTime12h(at)}',
+                  l.receiptDateAt(
+                    formatDateDayMonYear(l, at),
+                    formatTime12h(l, at),
+                  ),
                   textAlign: TextAlign.center,
                   style: muted,
                 ),
                 Text(
-                  'For sale of ${formatDateDayMonYear(soldAt)}',
+                  l.refundForSaleOf(formatDateDayMonYear(l, soldAt)),
                   textAlign: TextAlign.center,
                   style: muted,
                 ),
@@ -169,7 +179,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Item',
+                        l.receiptItem,
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: theme.colorScheme.onSurface.withValues(
@@ -179,14 +189,14 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                       ),
                     ),
                     _numberCell(
-                      'Qty',
+                      l.receiptQty,
                       36,
                       theme,
                       header: true,
                       align: TextAlign.center,
                     ),
-                    _numberCell('Price', 60, theme, header: true),
-                    _numberCell('Total', 70, theme, header: true),
+                    _numberCell(l.receiptPrice, 60, theme, header: true),
+                    _numberCell(l.receiptTotal, 70, theme, header: true),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -206,7 +216,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               if (!item.restocked)
-                                Text('Not restocked', style: muted),
+                                Text(l.refundNotRestocked, style: muted),
                             ],
                           ),
                         ),
@@ -234,7 +244,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                 _DashedDivider(color: theme.colorScheme.outlineVariant),
                 const SizedBox(height: 12),
                 _TotalLine(
-                  label: 'Refund (USD)',
+                  label: l.refundUsd,
                   labelStyle: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -246,12 +256,11 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                 ),
                 const SizedBox(height: 4),
                 _TotalLine(
-                  label: 'Refund (LBP)',
+                  label: l.refundLbp,
                   labelStyle: theme.textTheme.titleSmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
-                  value:
-                      'LBP ${formatLbpFull(refund.totalUsd * refund.exchangeRateUsed)}',
+                  value: lbpText(l, refund.totalUsd * refund.exchangeRateUsed),
                   valueStyle: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -267,6 +276,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                     children: [
                       Text(
                         refundMoneyLabel(
+                          l,
                           refund.refundMethod,
                           refund.totalUsd,
                           cash,
@@ -278,14 +288,16 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                       if (refund.reason != null) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Reason: ${refund.reason}',
+                          l.refundReasonIs(
+                            refundReasonLabel(l, refund.reason!),
+                          ),
                           style: theme.textTheme.bodyMedium,
                         ),
                       ],
                       if (refund.returnPeriodOverridden) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Return period overridden',
+                          l.refundPeriodOverridden,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.error,
                           ),
@@ -293,7 +305,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                       ],
                       const SizedBox(height: 4),
                       Text(
-                        'Rate: ${refund.exchangeRateUsed.toStringAsFixed(0)} LBP/USD',
+                        l.cartRate(refund.exchangeRateUsed.toStringAsFixed(0)),
                         style: muted,
                       ),
                     ],
@@ -338,7 +350,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                         ),
                       ),
                 label: Text(
-                  _isOpening ? 'Opening WhatsApp…' : 'Share via WhatsApp',
+                  _isOpening ? l.whatsappOpening : l.whatsappShare,
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -356,7 +368,7 @@ class _RefundReceiptScreenState extends ConsumerState<RefundReceiptScreen> {
                   minimumSize: const Size.fromHeight(52),
                 ),
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Done'),
+                child: Text(l.checkoutDone),
               ),
             ),
         ],

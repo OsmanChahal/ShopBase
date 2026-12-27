@@ -1071,4 +1071,377 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerPickerAddTag => '+ وسم';
+
+  @override
+  String get month1 => 'يناير';
+
+  @override
+  String get month2 => 'فبراير';
+
+  @override
+  String get month3 => 'مارس';
+
+  @override
+  String get month4 => 'أبريل';
+
+  @override
+  String get month5 => 'مايو';
+
+  @override
+  String get month6 => 'يونيو';
+
+  @override
+  String get month7 => 'يوليو';
+
+  @override
+  String get month8 => 'أغسطس';
+
+  @override
+  String get month9 => 'سبتمبر';
+
+  @override
+  String get month10 => 'أكتوبر';
+
+  @override
+  String get month11 => 'نوفمبر';
+
+  @override
+  String get month12 => 'ديسمبر';
+
+  @override
+  String get timeAm => 'ص';
+
+  @override
+  String get timePm => 'م';
+
+  @override
+  String get paymentCredit => 'دين';
+
+  @override
+  String get paymentUnknown => 'غير معروف';
+
+  @override
+  String get receiptTitle => 'الإيصال';
+
+  @override
+  String get receiptTitleComplete => 'تمّ البيع';
+
+  @override
+  String get receiptSaleCompleted => 'تمّت عملية البيع!';
+
+  @override
+  String get receiptBusinessFallback => 'المتجر';
+
+  @override
+  String get receiptOurStore => 'متجرنا';
+
+  @override
+  String get receiptSaleHeader => 'إيصال بيع';
+
+  @override
+  String receiptDateAt(String date, String time) {
+    return '$date الساعة $time';
+  }
+
+  @override
+  String get receiptItem => 'الصنف';
+
+  @override
+  String get receiptQty => 'الكمية';
+
+  @override
+  String get receiptPrice => 'السعر';
+
+  @override
+  String get receiptTotal => 'المجموع';
+
+  @override
+  String get receiptRefundsHeader => 'المرتجعات';
+
+  @override
+  String receiptRefundLine(String date, String time) {
+    return 'مرتجع · $date $time';
+  }
+
+  @override
+  String get receiptNetUsd => 'الصافي (دولار)';
+
+  @override
+  String get receiptNetLbp => 'الصافي (ليرة)';
+
+  @override
+  String get receiptNewSale => 'بيع جديد';
+
+  @override
+  String get salesHistoryTitle => 'سجل المبيعات';
+
+  @override
+  String get salesHistoryLoadFailed => 'تعذّر تحميل سجل المبيعات';
+
+  @override
+  String get salesHistoryEmpty => 'لا مبيعات بعد';
+
+  @override
+  String get salesHistoryEmptyHint => 'ستظهر المبيعات المكتملة هنا';
+
+  @override
+  String salesHistoryWas(String amount) {
+    return 'كان $amount';
+  }
+
+  @override
+  String get salesHistoryRefunded => 'مسترد';
+
+  @override
+  String get salesHistoryPartRefunded => 'مسترد جزئياً';
+
+  @override
+  String get refundTitle => 'إرجاع / استرداد';
+
+  @override
+  String get refundOverrideTitle => 'السماح بالإرجاع بعد انتهاء المدة؟';
+
+  @override
+  String get refundOverrideBody => 'سيُسجَّل هذا الاسترداد كاستثناء.';
+
+  @override
+  String get refundAllow => 'سماح';
+
+  @override
+  String get refundSaleNotOnPhone =>
+      'هذا البيع غير موجود على هذا الهاتف بعد. حاول مجدداً بعد المزامنة.';
+
+  @override
+  String get refundAllRefunded => 'تم استرداد كل ما في هذا البيع.';
+
+  @override
+  String get refundCreditWarning =>
+      'هذا البيع بالدين. لا تُرجع المال إلا إذا كان الزبون قد دفع.';
+
+  @override
+  String get refundOverrideOn =>
+      'الاستثناء مفعّل: يمكن إرجاع الأصناف التي انتهت مدة إرجاعها.';
+
+  @override
+  String get refundPastPeriod => 'بعض الأصناف تجاوزت مدة الإرجاع.';
+
+  @override
+  String get refundPastPeriodAskOwner =>
+      'بعض الأصناف تجاوزت مدة الإرجاع. اطلب من صاحب المتجر السماح باستثناء.';
+
+  @override
+  String get refundOverride => 'استثناء';
+
+  @override
+  String get refundItems => 'الأصناف';
+
+  @override
+  String get refundReasonOptional => 'السبب (اختياري)';
+
+  @override
+  String get refundMoneyBack => 'المبلغ المُعاد';
+
+  @override
+  String get refundNotReturnable => 'غير قابل للإرجاع';
+
+  @override
+  String refundReturnBy(String date) {
+    return 'الإرجاع حتى $date';
+  }
+
+  @override
+  String refundPeriodEnded(String date) {
+    return 'انتهت مدة الإرجاع في $date';
+  }
+
+  @override
+  String refundSold(String price, int count) {
+    return '$price × $count مُباع';
+  }
+
+  @override
+  String refundAlreadyReturned(int count) {
+    return 'أُرجع $count سابقاً';
+  }
+
+  @override
+  String get refundAllReturned => 'أُرجع الكل';
+
+  @override
+  String get refundRemoveOne => 'إزالة واحد';
+
+  @override
+  String get refundAddOne => 'إضافة واحد';
+
+  @override
+  String get refundProductDeleted => 'المنتج محذوف';
+
+  @override
+  String get refundBackToStock => 'إعادة إلى المخزون';
+
+  @override
+  String get refundNotRestocked => 'لم يُعَد إلى المخزون';
+
+  @override
+  String get refundReason => 'السبب';
+
+  @override
+  String refundRateAt(String rate) {
+    return 'بسعر $rate ليرة للدولار';
+  }
+
+  @override
+  String refundWhishInfo(String amount) {
+    return 'أرسل $amount عبر Whish. التطبيق يسجّله فقط.';
+  }
+
+  @override
+  String refundGive(String amount) {
+    return 'أعطِ $amount';
+  }
+
+  @override
+  String refundGiveAtRate(String amount, String rate) {
+    return 'أعطِ $amount ($rate)';
+  }
+
+  @override
+  String refundPlusAtRate(String amount, String rate) {
+    return '+ $amount ($rate)';
+  }
+
+  @override
+  String get refundUsdPart => 'الجزء بالدولار';
+
+  @override
+  String get refundMixedMissing => 'أدخل مبلغاً';
+
+  @override
+  String get refundMixedTooHigh => 'أكثر من مجموع الاسترداد';
+
+  @override
+  String get refundTotal => 'مجموع الاسترداد';
+
+  @override
+  String get refundReview => 'مراجعة الاسترداد';
+
+  @override
+  String get refundConfirm => 'تأكيد الاسترداد';
+
+  @override
+  String get refundPeriodOverridden => 'تم تجاوز مدة الإرجاع باستثناء';
+
+  @override
+  String get refundRecordedTitle => 'تم تسجيل الاسترداد';
+
+  @override
+  String get refundReceiptTitle => 'إيصال الاسترداد';
+
+  @override
+  String get refundClose => 'إغلاق';
+
+  @override
+  String get refundNotOnPhone => 'هذا الاسترداد غير موجود على هذا الهاتف.';
+
+  @override
+  String get refundRecorded => 'تم تسجيل الاسترداد';
+
+  @override
+  String get refundReceiptHeader => 'إيصال استرداد';
+
+  @override
+  String refundForSaleOf(String date) {
+    return 'عن بيع $date';
+  }
+
+  @override
+  String get refundUsd => 'الاسترداد (دولار)';
+
+  @override
+  String get refundLbp => 'الاسترداد (ليرة)';
+
+  @override
+  String refundReasonIs(String reason) {
+    return 'السبب: $reason';
+  }
+
+  @override
+  String refundMoneyCash(String amount) {
+    return 'نقداً: $amount';
+  }
+
+  @override
+  String refundMoneyWhish(String amount) {
+    return 'Whish: $amount';
+  }
+
+  @override
+  String get refundReasonChangedMind => 'غيّر رأيه';
+
+  @override
+  String get refundReasonDamaged => 'تالف / معطّل';
+
+  @override
+  String get refundReasonWrongItem => 'صنف خاطئ';
+
+  @override
+  String get refundReasonExpired => 'منتهي الصلاحية';
+
+  @override
+  String get refundReasonOther => 'أخرى';
+
+  @override
+  String get whatsappShare => 'مشاركة عبر واتساب';
+
+  @override
+  String get whatsappOpening => 'جارٍ فتح واتساب…';
+
+  @override
+  String get whatsappOpenFailed => 'تعذّر فتح واتساب — هل هو مثبّت؟';
+
+  @override
+  String whatsappReceiptFrom(String business) {
+    return '🧾 *إيصال من $business*';
+  }
+
+  @override
+  String whatsappTotal(String usd, String lbp) {
+    return '💵 *المجموع: $usd*  ($lbp)';
+  }
+
+  @override
+  String whatsappPayment(String type) {
+    return '💳 الدفع: $type';
+  }
+
+  @override
+  String get whatsappThanks => 'شكراً لشرائك! 🙏';
+
+  @override
+  String whatsappRefundFrom(String business) {
+    return '↩️ *استرداد من $business*';
+  }
+
+  @override
+  String whatsappForPurchase(String date) {
+    return 'عن مشترياتك بتاريخ $date';
+  }
+
+  @override
+  String whatsappRefunded(String usd) {
+    return '💵 *المبلغ المسترد: $usd*';
+  }
+
+  @override
+  String whatsappMoneyBack(String money) {
+    return '💳 المبلغ المُعاد: $money';
+  }
+
+  @override
+  String whatsappReason(String reason) {
+    return '📝 السبب: $reason';
+  }
+
+  @override
+  String get whatsappSeeYou => 'نأمل أن نراك مجدداً! 🙏';
 }

@@ -264,7 +264,7 @@ void main() {
         RefundReceiptScreen(sale: sale, refundId: id, justRecorded: true),
       ),
     );
-    expect(find.text('Share via WhatsApp'), findsOneWidget);
+    expect(find.text(l10nOf(tester).whatsappShare), findsOneWidget);
   });
 
   testWidgets('sale receipt with refunds', (tester) async {
@@ -274,7 +274,7 @@ void main() {
       tester,
       () => pumpHome(tester, ReceiptScreen(sale: sale)),
     );
-    expect(find.text('REFUNDS'), findsOneWidget);
+    expect(find.text(l10nOf(tester).receiptRefundsHeader), findsOneWidget);
   });
 
   testWidgets('sales history with refunded rows', (tester) async {
@@ -286,6 +286,6 @@ void main() {
       tester,
       () => pumpHome(tester, const SalesHistoryScreen()),
     );
-    expect(find.text('Part refunded'), findsOneWidget);
+    expect(find.text(l10nOf(tester).salesHistoryPartRefunded), findsOneWidget);
   });
 }

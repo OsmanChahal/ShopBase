@@ -9,12 +9,14 @@ import '../providers/auth_provider.dart';
 import '../providers/refund_provider.dart';
 import '../services/whatsapp_service.dart';
 import '../utils/formatters.dart';
+import '../utils/money_text.dart';
 import '../utils/payment_labels.dart';
 import '../utils/phone.dart';
 import '../utils/error_text.dart';
 import '../utils/receipt_message.dart';
 import '../utils/refund_message.dart';
 import '../utils/refund_money.dart';
+import '../utils/refund_reasons.dart';
 import '../widgets/payment_type_chip.dart';
 import 'refund_screen.dart';
 import '../widgets/ltr_text.dart';
@@ -66,7 +68,9 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     return buildReceiptMessage(
       l: AppLocalizations.of(context),
       sale: widget.sale,
-      businessName: widget.businessName ?? business?.name ?? 'Our Store',
+      businessName: widget.businessName ??
+          business?.name ??
+          AppLocalizations.of(context).receiptOurStore,
     );
   }
 
@@ -83,20 +87,24 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       final launched = await launchWhatsApp(uri);
 
       if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(whatsAppLaunchFailedMessage)),
-        );
+        _showLaunchFailed();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(whatsAppLaunchFailedMessage)),
-        );
+        _showLaunchFailed();
       }
     } finally {
       if (mounted) setState(() => _isOpening = false);
     }
     // After WhatsApp opens (or fails), owner stays on this screen.
+  }
+
+  void _showLaunchFailed() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).whatsappOpenFailed),
+      ),
+    );
   }
 
   /// Show "Refund / Return" only for a past sale on this phone that still
@@ -137,6 +145,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
     );
+    final l = AppLocalizations.of(context);
     final netUsd = widget.sale.totalUsd - state.refundedUsd;
     final netLbp =
         widget.sale.totalLbp - state.refundedUsd * widget.sale.exchangeRateUsed;
@@ -148,7 +157,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: Text(
-          'REFUNDS',
+          l.receiptRefundsHeader,
           style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
             letterSpacing: 2,
@@ -169,8 +178,10 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Refund · ${formatDateDayMonYear(r.createdAt.toLocal())} '
-                        '${formatTime12h(r.createdAt.toLocal())}',
+                        l.receiptRefundLine(
+                          formatDateDayMonYear(l, r.createdAt.toLocal()),
+                          formatTime12h(l, r.createdAt.toLocal()),
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -186,6 +197,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                       ),
                       Text(
                         refundMoneyLabel(
+                          l,
                           r.refundMethod,
                           r.totalUsd,
                           CashSplit(usd: r.cashUsd, lbp: r.cashLbp),
@@ -220,7 +232,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         ),
       const SizedBox(height: 8),
       _TotalLine(
-        label: 'Net total (USD)',
+        label: l.receiptNetUsd,
         labelStyle: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w700,
         ),
@@ -232,11 +244,11 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       ),
       const SizedBox(height: 4),
       _TotalLine(
-        label: 'Net total (LBP)',
+        label: l.receiptNetLbp,
         labelStyle: theme.textTheme.titleSmall?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
         ),
-        value: 'LBP ${formatLbpFull(netLbp)}',
+        value: lbpText(l, netLbp),
         valueStyle: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -251,10 +263,13 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     final business = ref.watch(currentBusinessProvider);
     final items = widget.sale.items ?? [];
     final localTime = widget.sale.createdAt.toLocal();
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isFromCheckout ? 'Sale Complete' : 'Receipt'),
+        title: Text(
+          widget.isFromCheckout ? l.receiptTitleComplete : l.receiptTitle,
+        ),
         automaticallyImplyLeading: !widget.isFromCheckout,
         leading: widget.isFromCheckout
             ? IconButton(
@@ -283,7 +298,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Sale Completed!',
+                l.receiptSaleCompleted,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFF16A34A),
@@ -316,14 +331,16 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                 children: [
                   // Business name
                   Text(
-                    widget.businessName ?? business?.name ?? 'Business',
+                    widget.businessName ??
+                        business?.name ??
+                        l.receiptBusinessFallback,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'SALE RECEIPT',
+                    l.receiptSaleHeader,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.colorScheme.onSurface
                           .withValues(alpha: 0.4),
@@ -334,7 +351,10 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
 
                   // Timestamp
                   Text(
-                    '${formatDateDayMonYear(localTime)} at ${formatTime12h(localTime)}',
+                    l.receiptDateAt(
+                      formatDateDayMonYear(l, localTime),
+                      formatTime12h(l, localTime),
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurface
                           .withValues(alpha: 0.5),
@@ -350,17 +370,17 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                     children: [
                       Expanded(
                         flex: 3,
-                        child: Text('Item',
+                        child: Text(l.receiptItem,
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: theme.colorScheme.onSurface
                                   .withValues(alpha: 0.5),
                             )),
                       ),
-                      _numberCell('Qty', 36, theme, header: true,
+                      _numberCell(l.receiptQty, 36, theme, header: true,
                           align: TextAlign.center),
-                      _numberCell('Price', 60, theme, header: true),
-                      _numberCell('Total', 70, theme, header: true),
+                      _numberCell(l.receiptPrice, 60, theme, header: true),
+                      _numberCell(l.receiptTotal, 70, theme, header: true),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -401,7 +421,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
 
                   // Totals
                   _TotalLine(
-                    label: 'Total (USD)',
+                    label: l.cartTotalUsd,
                     labelStyle: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -413,12 +433,12 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   ),
                   const SizedBox(height: 4),
                   _TotalLine(
-                    label: 'Total (LBP)',
+                    label: l.cartTotalLbp,
                     labelStyle: theme.textTheme.titleSmall?.copyWith(
                       color: theme.colorScheme.onSurface
                           .withValues(alpha: 0.6),
                     ),
-                    value: 'LBP ${formatLbpFull(widget.sale.totalLbp)}',
+                    value: lbpText(l, widget.sale.totalLbp),
                     valueStyle: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.onSurface
@@ -447,7 +467,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            paymentTypeLabel(widget.sale.paymentType),
+                            paymentTypeLabel(l, widget.sale.paymentType),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -457,7 +477,8 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                        'Rate: ${widget.sale.exchangeRateUsed.toStringAsFixed(0)} LBP/USD',
+                        l.cartRate(
+                            widget.sale.exchangeRateUsed.toStringAsFixed(0)),
                         textAlign: TextAlign.end,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurface
@@ -469,10 +490,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   ),
 
                   // How it was paid: card/cash parts, received and change
-                  for (final line in paymentDetailLines(
-                    AppLocalizations.of(context),
-                    widget.sale,
-                  )) ...[
+                  for (final line in paymentDetailLines(l, widget.sale)) ...[
                     const SizedBox(height: 6),
                     _TotalLine(
                       label: line.label,
@@ -506,7 +524,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   ),
                   onPressed: _openRefund,
                   icon: const Icon(Icons.assignment_return_outlined),
-                  label: const Text('Refund / Return'),
+                  label: Text(l.refundTitle),
                 ),
               ),
               const SizedBox(height: 8),
@@ -546,7 +564,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                               Colors.white, BlendMode.srcIn),
                         ),
                   label: Text(
-                    _isOpening ? 'Opening WhatsApp…' : 'Share via WhatsApp',
+                    _isOpening ? l.whatsappOpening : l.whatsappShare,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -565,8 +583,8 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                 child: ElevatedButton.icon(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.add_shopping_cart),
-                  label: const Text('New Sale',
-                      style: TextStyle(fontSize: 16)),
+                  label: Text(l.receiptNewSale,
+                      style: const TextStyle(fontSize: 16)),
                 ),
               ),
           ],

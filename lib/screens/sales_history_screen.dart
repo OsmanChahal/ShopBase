@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/sale.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/refund_provider.dart';
 import '../providers/sale_provider.dart';
 import 'receipt_screen.dart';
 import '../utils/formatters.dart';
+import '../utils/money_text.dart';
 import '../utils/error_text.dart';
 import '../widgets/payment_type_chip.dart';
 
@@ -14,17 +16,18 @@ class SalesHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final salesAsync = ref.watch(salesListProvider);
     // Missing while loading or on error: rows then show the sale amount.
     final refunds = ref.watch(refundSummariesProvider).valueOrNull ?? const {};
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sales History'),
+        title: Text(l.salesHistoryTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: l.commonRefresh,
             onPressed: () => ref.invalidate(salesListProvider),
           ),
         ],
@@ -39,7 +42,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                     size: 56, color: theme.colorScheme.error),
                 const SizedBox(height: 16),
                 Text(
-                  'Failed to load sales history',
+                  l.salesHistoryLoadFailed,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -57,7 +60,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                 ElevatedButton.icon(
                   onPressed: () => ref.invalidate(salesListProvider),
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(l.commonRetry),
                 ),
               ],
             ),
@@ -76,7 +79,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No sales yet',
+                    l.salesHistoryEmpty,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w600,
@@ -86,7 +89,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Completed sales will appear here',
+                    l.salesHistoryEmptyHint,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurface
@@ -193,7 +196,11 @@ class _SaleHistoryTile extends StatelessWidget {
   });
 
   /// "was $15.50" and a Refunded / Part refunded badge.
-  Widget _refundLine(ThemeData theme, SaleRefundSummary refund) {
+  Widget _refundLine(
+    ThemeData theme,
+    AppLocalizations l,
+    SaleRefundSummary refund,
+  ) {
     final full = refund.full;
     final background = full
         ? theme.colorScheme.errorContainer
@@ -209,7 +216,7 @@ class _SaleHistoryTile extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            'was \$${sale.totalUsd.toStringAsFixed(2)}',
+            l.salesHistoryWas('\$${sale.totalUsd.toStringAsFixed(2)}'),
             style: theme.textTheme.bodySmall?.copyWith(
               decoration: TextDecoration.lineThrough,
               color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
@@ -222,7 +229,7 @@ class _SaleHistoryTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              full ? 'Refunded' : 'Part refunded',
+              full ? l.salesHistoryRefunded : l.salesHistoryPartRefunded,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: foreground,
                 fontWeight: FontWeight.w600,
@@ -241,6 +248,7 @@ class _SaleHistoryTile extends StatelessWidget {
     final refunded = refund?.refundedUsd ?? 0;
     final netUsd = sale.totalUsd - refunded;
     final netLbp = sale.totalLbp - refunded * sale.exchangeRateUsed;
+    final l = AppLocalizations.of(context);
 
     return Card(
       child: InkWell(
@@ -251,16 +259,19 @@ class _SaleHistoryTile extends StatelessWidget {
           child: Row(
             children: [
               // Date/time column
-              // At least 48x48; grows with large text.
+              // At least 48x48; grows with large text up to 64 wide, then
+              // the text shrinks (long month names such as "ديسمبر").
               Container(
-                constraints:
-                    const BoxConstraints(minWidth: 48, minHeight: 48),
+                constraints: const BoxConstraints(
+                    minWidth: 48, maxWidth: 64, minHeight: 48),
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Column(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -273,13 +284,14 @@ class _SaleHistoryTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      monthAbbr(localTime.month),
+                      monthAbbr(l, localTime.month),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.primary,
                         fontSize: 10,
                       ),
                     ),
                   ],
+                ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -313,7 +325,7 @@ class _SaleHistoryTile extends StatelessWidget {
                         // Flexible lets them wrap instead of overflowing.
                         Flexible(
                           child: Text(
-                            'LBP ${formatLbpFull(netLbp)}',
+                            lbpText(l, netLbp),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurface
                                   .withValues(alpha: 0.5),
@@ -323,10 +335,10 @@ class _SaleHistoryTile extends StatelessWidget {
                       ],
                     ),
                     ),
-                    if (refund != null) _refundLine(theme, refund!),
+                    if (refund != null) _refundLine(theme, l, refund!),
                     const SizedBox(height: 4),
                     Text(
-                      formatTime12h(localTime),
+                      formatTime12h(l, localTime),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurface
                             .withValues(alpha: 0.4),

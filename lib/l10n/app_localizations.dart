@@ -1867,6 +1867,648 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+ Tag'**
   String get customerPickerAddTag;
+
+  /// Short month name on dates
+  ///
+  /// In en, this message translates to:
+  /// **'Jan'**
+  String get month1;
+
+  /// No description provided for @month2.
+  ///
+  /// In en, this message translates to:
+  /// **'Feb'**
+  String get month2;
+
+  /// No description provided for @month3.
+  ///
+  /// In en, this message translates to:
+  /// **'Mar'**
+  String get month3;
+
+  /// No description provided for @month4.
+  ///
+  /// In en, this message translates to:
+  /// **'Apr'**
+  String get month4;
+
+  /// No description provided for @month5.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get month5;
+
+  /// No description provided for @month6.
+  ///
+  /// In en, this message translates to:
+  /// **'Jun'**
+  String get month6;
+
+  /// No description provided for @month7.
+  ///
+  /// In en, this message translates to:
+  /// **'Jul'**
+  String get month7;
+
+  /// No description provided for @month8.
+  ///
+  /// In en, this message translates to:
+  /// **'Aug'**
+  String get month8;
+
+  /// No description provided for @month9.
+  ///
+  /// In en, this message translates to:
+  /// **'Sep'**
+  String get month9;
+
+  /// No description provided for @month10.
+  ///
+  /// In en, this message translates to:
+  /// **'Oct'**
+  String get month10;
+
+  /// No description provided for @month11.
+  ///
+  /// In en, this message translates to:
+  /// **'Nov'**
+  String get month11;
+
+  /// No description provided for @month12.
+  ///
+  /// In en, this message translates to:
+  /// **'Dec'**
+  String get month12;
+
+  /// After a 12-hour time
+  ///
+  /// In en, this message translates to:
+  /// **'AM'**
+  String get timeAm;
+
+  /// After a 12-hour time
+  ///
+  /// In en, this message translates to:
+  /// **'PM'**
+  String get timePm;
+
+  /// Payment type: paid later
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get paymentCredit;
+
+  /// Payment type missing
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get paymentUnknown;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptTitle;
+
+  /// Screen title after checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Complete'**
+  String get receiptTitleComplete;
+
+  /// No description provided for @receiptSaleCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Completed!'**
+  String get receiptSaleCompleted;
+
+  /// When the business has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get receiptBusinessFallback;
+
+  /// Shop name in WhatsApp texts when it has none
+  ///
+  /// In en, this message translates to:
+  /// **'Our Store'**
+  String get receiptOurStore;
+
+  /// No description provided for @receiptSaleHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'SALE RECEIPT'**
+  String get receiptSaleHeader;
+
+  /// No description provided for @receiptDateAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} at {time}'**
+  String receiptDateAt(String date, String time);
+
+  /// Column header
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get receiptItem;
+
+  /// Column header
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get receiptQty;
+
+  /// Column header
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get receiptPrice;
+
+  /// Column header
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get receiptTotal;
+
+  /// No description provided for @receiptRefundsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'REFUNDS'**
+  String get receiptRefundsHeader;
+
+  /// No description provided for @receiptRefundLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund · {date} {time}'**
+  String receiptRefundLine(String date, String time);
+
+  /// No description provided for @receiptNetUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Net total (USD)'**
+  String get receiptNetUsd;
+
+  /// No description provided for @receiptNetLbp.
+  ///
+  /// In en, this message translates to:
+  /// **'Net total (LBP)'**
+  String get receiptNetLbp;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'New Sale'**
+  String get receiptNewSale;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Sales History'**
+  String get salesHistoryTitle;
+
+  /// No description provided for @salesHistoryLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load sales history'**
+  String get salesHistoryLoadFailed;
+
+  /// No description provided for @salesHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet'**
+  String get salesHistoryEmpty;
+
+  /// No description provided for @salesHistoryEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed sales will appear here'**
+  String get salesHistoryEmptyHint;
+
+  /// The sale amount before refunds, struck through
+  ///
+  /// In en, this message translates to:
+  /// **'was {amount}'**
+  String salesHistoryWas(String amount);
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get salesHistoryRefunded;
+
+  /// Badge
+  ///
+  /// In en, this message translates to:
+  /// **'Part refunded'**
+  String get salesHistoryPartRefunded;
+
+  /// Screen title and button
+  ///
+  /// In en, this message translates to:
+  /// **'Refund / Return'**
+  String get refundTitle;
+
+  /// No description provided for @refundOverrideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow return after the period?'**
+  String get refundOverrideTitle;
+
+  /// No description provided for @refundOverrideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This refund will be marked as an override.'**
+  String get refundOverrideBody;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get refundAllow;
+
+  /// No description provided for @refundSaleNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale isn\'t on this phone yet. Try again after it syncs.'**
+  String get refundSaleNotOnPhone;
+
+  /// No description provided for @refundAllRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this sale has been refunded.'**
+  String get refundAllRefunded;
+
+  /// No description provided for @refundCreditWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale was on credit. Only give money back if the customer already paid.'**
+  String get refundCreditWarning;
+
+  /// No description provided for @refundOverrideOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Override on: items past their return period can be returned.'**
+  String get refundOverrideOn;
+
+  /// No description provided for @refundPastPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items are past their return period.'**
+  String get refundPastPeriod;
+
+  /// No description provided for @refundPastPeriodAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items are past their return period. Ask the owner to override.'**
+  String get refundPastPeriodAskOwner;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Override'**
+  String get refundOverride;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get refundItems;
+
+  /// Section title
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get refundReasonOptional;
+
+  /// No description provided for @refundMoneyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Money back'**
+  String get refundMoneyBack;
+
+  /// No description provided for @refundNotReturnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not returnable'**
+  String get refundNotReturnable;
+
+  /// No description provided for @refundReturnBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Return by {date}'**
+  String refundReturnBy(String date);
+
+  /// No description provided for @refundPeriodEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Return period ended {date}'**
+  String refundPeriodEnded(String date);
+
+  /// No description provided for @refundSold.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} × {count} sold'**
+  String refundSold(String price, int count);
+
+  /// No description provided for @refundAlreadyReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already returned'**
+  String refundAlreadyReturned(int count);
+
+  /// No description provided for @refundAllReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'All returned'**
+  String get refundAllReturned;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Remove one'**
+  String get refundRemoveOne;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add one'**
+  String get refundAddOne;
+
+  /// No description provided for @refundProductDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Product deleted'**
+  String get refundProductDeleted;
+
+  /// No description provided for @refundBackToStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to stock'**
+  String get refundBackToStock;
+
+  /// No description provided for @refundNotRestocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not restocked'**
+  String get refundNotRestocked;
+
+  /// Field label and summary row
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get refundReason;
+
+  /// No description provided for @refundRateAt.
+  ///
+  /// In en, this message translates to:
+  /// **'at {rate} LBP/USD'**
+  String refundRateAt(String rate);
+
+  /// Whish is a payment app; keep its name
+  ///
+  /// In en, this message translates to:
+  /// **'Send {amount} by Whish. The app only records it.'**
+  String refundWhishInfo(String amount);
+
+  /// No description provided for @refundGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give {amount}'**
+  String refundGive(String amount);
+
+  /// No description provided for @refundGiveAtRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Give {amount} ({rate})'**
+  String refundGiveAtRate(String amount, String rate);
+
+  /// No description provided for @refundPlusAtRate.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {amount} ({rate})'**
+  String refundPlusAtRate(String amount, String rate);
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'USD part'**
+  String get refundUsdPart;
+
+  /// No description provided for @refundMixedMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount'**
+  String get refundMixedMissing;
+
+  /// No description provided for @refundMixedTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'More than the refund total'**
+  String get refundMixedTooHigh;
+
+  /// No description provided for @refundTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund total'**
+  String get refundTotal;
+
+  /// Button and sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Review refund'**
+  String get refundReview;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm refund'**
+  String get refundConfirm;
+
+  /// No description provided for @refundPeriodOverridden.
+  ///
+  /// In en, this message translates to:
+  /// **'Return period overridden'**
+  String get refundPeriodOverridden;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Recorded'**
+  String get refundRecordedTitle;
+
+  /// Screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Receipt'**
+  String get refundReceiptTitle;
+
+  /// Tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get refundClose;
+
+  /// No description provided for @refundNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This refund is not on this phone.'**
+  String get refundNotOnPhone;
+
+  /// No description provided for @refundRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund recorded'**
+  String get refundRecorded;
+
+  /// No description provided for @refundReceiptHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'REFUND RECEIPT'**
+  String get refundReceiptHeader;
+
+  /// No description provided for @refundForSaleOf.
+  ///
+  /// In en, this message translates to:
+  /// **'For sale of {date}'**
+  String refundForSaleOf(String date);
+
+  /// No description provided for @refundUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund (USD)'**
+  String get refundUsd;
+
+  /// No description provided for @refundLbp.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund (LBP)'**
+  String get refundLbp;
+
+  /// No description provided for @refundReasonIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String refundReasonIs(String reason);
+
+  /// No description provided for @refundMoneyCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash: {amount}'**
+  String refundMoneyCash(String amount);
+
+  /// Whish is a payment app; keep its name
+  ///
+  /// In en, this message translates to:
+  /// **'Whish: {amount}'**
+  String refundMoneyWhish(String amount);
+
+  /// Refund reason chip
+  ///
+  /// In en, this message translates to:
+  /// **'Changed mind'**
+  String get refundReasonChangedMind;
+
+  /// Refund reason chip
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged / faulty'**
+  String get refundReasonDamaged;
+
+  /// Refund reason chip
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong item'**
+  String get refundReasonWrongItem;
+
+  /// Refund reason chip
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get refundReasonExpired;
+
+  /// Refund reason chip; asks for text
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get refundReasonOther;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Share via WhatsApp'**
+  String get whatsappShare;
+
+  /// No description provided for @whatsappOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening WhatsApp…'**
+  String get whatsappOpening;
+
+  /// No description provided for @whatsappOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open WhatsApp — is it installed?'**
+  String get whatsappOpenFailed;
+
+  /// WhatsApp message; *text* is bold
+  ///
+  /// In en, this message translates to:
+  /// **'🧾 *Receipt from {business}*'**
+  String whatsappReceiptFrom(String business);
+
+  /// No description provided for @whatsappTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'💵 *Total: {usd}*  ({lbp})'**
+  String whatsappTotal(String usd, String lbp);
+
+  /// No description provided for @whatsappPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'💳 Payment: {type}'**
+  String whatsappPayment(String type);
+
+  /// No description provided for @whatsappThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your purchase! 🙏'**
+  String get whatsappThanks;
+
+  /// No description provided for @whatsappRefundFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'↩️ *Refund from {business}*'**
+  String whatsappRefundFrom(String business);
+
+  /// No description provided for @whatsappForPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'For your purchase on {date}'**
+  String whatsappForPurchase(String date);
+
+  /// No description provided for @whatsappRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'💵 *Refunded: {usd}*'**
+  String whatsappRefunded(String usd);
+
+  /// No description provided for @whatsappMoneyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'💳 Money back: {money}'**
+  String whatsappMoneyBack(String money);
+
+  /// No description provided for @whatsappReason.
+  ///
+  /// In en, this message translates to:
+  /// **'📝 Reason: {reason}'**
+  String whatsappReason(String reason);
+
+  /// No description provided for @whatsappSeeYou.
+  ///
+  /// In en, this message translates to:
+  /// **'We hope to see you again! 🙏'**
+  String get whatsappSeeYou;
 }
 
 class _AppLocalizationsDelegate

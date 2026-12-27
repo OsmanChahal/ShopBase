@@ -16,6 +16,7 @@ import '../widgets/tag_picker_sheet.dart';
 import 'customer_form_screen.dart';
 import 'receipt_screen.dart';
 import '../utils/formatters.dart';
+import '../l10n/app_localizations.dart';
 import '../utils/phone.dart';
 import '../services/whatsapp_service.dart';
 import '../utils/error_text.dart';

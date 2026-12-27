@@ -1036,4 +1036,377 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customerPickerAddTag => '+ Tag';
+
+  @override
+  String get month1 => 'Jan';
+
+  @override
+  String get month2 => 'Feb';
+
+  @override
+  String get month3 => 'Mar';
+
+  @override
+  String get month4 => 'Apr';
+
+  @override
+  String get month5 => 'May';
+
+  @override
+  String get month6 => 'Jun';
+
+  @override
+  String get month7 => 'Jul';
+
+  @override
+  String get month8 => 'Aug';
+
+  @override
+  String get month9 => 'Sep';
+
+  @override
+  String get month10 => 'Oct';
+
+  @override
+  String get month11 => 'Nov';
+
+  @override
+  String get month12 => 'Dec';
+
+  @override
+  String get timeAm => 'AM';
+
+  @override
+  String get timePm => 'PM';
+
+  @override
+  String get paymentCredit => 'Credit';
+
+  @override
+  String get paymentUnknown => 'Unknown';
+
+  @override
+  String get receiptTitle => 'Receipt';
+
+  @override
+  String get receiptTitleComplete => 'Sale Complete';
+
+  @override
+  String get receiptSaleCompleted => 'Sale Completed!';
+
+  @override
+  String get receiptBusinessFallback => 'Business';
+
+  @override
+  String get receiptOurStore => 'Our Store';
+
+  @override
+  String get receiptSaleHeader => 'SALE RECEIPT';
+
+  @override
+  String receiptDateAt(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get receiptItem => 'Item';
+
+  @override
+  String get receiptQty => 'Qty';
+
+  @override
+  String get receiptPrice => 'Price';
+
+  @override
+  String get receiptTotal => 'Total';
+
+  @override
+  String get receiptRefundsHeader => 'REFUNDS';
+
+  @override
+  String receiptRefundLine(String date, String time) {
+    return 'Refund · $date $time';
+  }
+
+  @override
+  String get receiptNetUsd => 'Net total (USD)';
+
+  @override
+  String get receiptNetLbp => 'Net total (LBP)';
+
+  @override
+  String get receiptNewSale => 'New Sale';
+
+  @override
+  String get salesHistoryTitle => 'Sales History';
+
+  @override
+  String get salesHistoryLoadFailed => 'Failed to load sales history';
+
+  @override
+  String get salesHistoryEmpty => 'No sales yet';
+
+  @override
+  String get salesHistoryEmptyHint => 'Completed sales will appear here';
+
+  @override
+  String salesHistoryWas(String amount) {
+    return 'was $amount';
+  }
+
+  @override
+  String get salesHistoryRefunded => 'Refunded';
+
+  @override
+  String get salesHistoryPartRefunded => 'Part refunded';
+
+  @override
+  String get refundTitle => 'Refund / Return';
+
+  @override
+  String get refundOverrideTitle => 'Allow return after the period?';
+
+  @override
+  String get refundOverrideBody => 'This refund will be marked as an override.';
+
+  @override
+  String get refundAllow => 'Allow';
+
+  @override
+  String get refundSaleNotOnPhone =>
+      'This sale isn\'t on this phone yet. Try again after it syncs.';
+
+  @override
+  String get refundAllRefunded => 'Everything on this sale has been refunded.';
+
+  @override
+  String get refundCreditWarning =>
+      'This sale was on credit. Only give money back if the customer already paid.';
+
+  @override
+  String get refundOverrideOn =>
+      'Override on: items past their return period can be returned.';
+
+  @override
+  String get refundPastPeriod => 'Some items are past their return period.';
+
+  @override
+  String get refundPastPeriodAskOwner =>
+      'Some items are past their return period. Ask the owner to override.';
+
+  @override
+  String get refundOverride => 'Override';
+
+  @override
+  String get refundItems => 'Items';
+
+  @override
+  String get refundReasonOptional => 'Reason (optional)';
+
+  @override
+  String get refundMoneyBack => 'Money back';
+
+  @override
+  String get refundNotReturnable => 'Not returnable';
+
+  @override
+  String refundReturnBy(String date) {
+    return 'Return by $date';
+  }
+
+  @override
+  String refundPeriodEnded(String date) {
+    return 'Return period ended $date';
+  }
+
+  @override
+  String refundSold(String price, int count) {
+    return '$price × $count sold';
+  }
+
+  @override
+  String refundAlreadyReturned(int count) {
+    return '$count already returned';
+  }
+
+  @override
+  String get refundAllReturned => 'All returned';
+
+  @override
+  String get refundRemoveOne => 'Remove one';
+
+  @override
+  String get refundAddOne => 'Add one';
+
+  @override
+  String get refundProductDeleted => 'Product deleted';
+
+  @override
+  String get refundBackToStock => 'Back to stock';
+
+  @override
+  String get refundNotRestocked => 'Not restocked';
+
+  @override
+  String get refundReason => 'Reason';
+
+  @override
+  String refundRateAt(String rate) {
+    return 'at $rate LBP/USD';
+  }
+
+  @override
+  String refundWhishInfo(String amount) {
+    return 'Send $amount by Whish. The app only records it.';
+  }
+
+  @override
+  String refundGive(String amount) {
+    return 'Give $amount';
+  }
+
+  @override
+  String refundGiveAtRate(String amount, String rate) {
+    return 'Give $amount ($rate)';
+  }
+
+  @override
+  String refundPlusAtRate(String amount, String rate) {
+    return '+ $amount ($rate)';
+  }
+
+  @override
+  String get refundUsdPart => 'USD part';
+
+  @override
+  String get refundMixedMissing => 'Enter an amount';
+
+  @override
+  String get refundMixedTooHigh => 'More than the refund total';
+
+  @override
+  String get refundTotal => 'Refund total';
+
+  @override
+  String get refundReview => 'Review refund';
+
+  @override
+  String get refundConfirm => 'Confirm refund';
+
+  @override
+  String get refundPeriodOverridden => 'Return period overridden';
+
+  @override
+  String get refundRecordedTitle => 'Refund Recorded';
+
+  @override
+  String get refundReceiptTitle => 'Refund Receipt';
+
+  @override
+  String get refundClose => 'Close';
+
+  @override
+  String get refundNotOnPhone => 'This refund is not on this phone.';
+
+  @override
+  String get refundRecorded => 'Refund recorded';
+
+  @override
+  String get refundReceiptHeader => 'REFUND RECEIPT';
+
+  @override
+  String refundForSaleOf(String date) {
+    return 'For sale of $date';
+  }
+
+  @override
+  String get refundUsd => 'Refund (USD)';
+
+  @override
+  String get refundLbp => 'Refund (LBP)';
+
+  @override
+  String refundReasonIs(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String refundMoneyCash(String amount) {
+    return 'Cash: $amount';
+  }
+
+  @override
+  String refundMoneyWhish(String amount) {
+    return 'Whish: $amount';
+  }
+
+  @override
+  String get refundReasonChangedMind => 'Changed mind';
+
+  @override
+  String get refundReasonDamaged => 'Damaged / faulty';
+
+  @override
+  String get refundReasonWrongItem => 'Wrong item';
+
+  @override
+  String get refundReasonExpired => 'Expired';
+
+  @override
+  String get refundReasonOther => 'Other';
+
+  @override
+  String get whatsappShare => 'Share via WhatsApp';
+
+  @override
+  String get whatsappOpening => 'Opening WhatsApp…';
+
+  @override
+  String get whatsappOpenFailed => 'Could not open WhatsApp — is it installed?';
+
+  @override
+  String whatsappReceiptFrom(String business) {
+    return '🧾 *Receipt from $business*';
+  }
+
+  @override
+  String whatsappTotal(String usd, String lbp) {
+    return '💵 *Total: $usd*  ($lbp)';
+  }
+
+  @override
+  String whatsappPayment(String type) {
+    return '💳 Payment: $type';
+  }
+
+  @override
+  String get whatsappThanks => 'Thank you for your purchase! 🙏';
+
+  @override
+  String whatsappRefundFrom(String business) {
+    return '↩️ *Refund from $business*';
+  }
+
+  @override
+  String whatsappForPurchase(String date) {
+    return 'For your purchase on $date';
+  }
+
+  @override
+  String whatsappRefunded(String usd) {
+    return '💵 *Refunded: $usd*';
+  }
+
+  @override
+  String whatsappMoneyBack(String money) {
+    return '💳 Money back: $money';
+  }
+
+  @override
+  String whatsappReason(String reason) {
+    return '📝 Reason: $reason';
+  }
+
+  @override
+  String get whatsappSeeYou => 'We hope to see you again! 🙏';
 }

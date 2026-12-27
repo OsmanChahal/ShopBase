@@ -10,3 +10,9 @@ String lbpText(AppLocalizations l, double amount) {
   final digits = formatLbpFull(amount);
   return l.lbpAmount(digits.startsWith('-') ? '\u2066$digits\u2069' : digits);
 }
+
+/// [amount] kept left-to-right inside a plain-text Arabic sentence, such as a
+/// WhatsApp message, where no widget can do it (Unicode isolate marks).
+/// Unchanged in left-to-right languages.
+String isolateAmount(AppLocalizations l, String amount) =>
+    l.localeName == 'ar' ? '\u2066$amount\u2069' : amount;

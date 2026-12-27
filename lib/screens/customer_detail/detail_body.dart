@@ -390,7 +390,10 @@ class _CustomerDetailBody extends ConsumerWidget {
                                   ),
                                 ),
                                 Text(
-                                  monthAbbr(local.month),
+                                  monthAbbr(
+                                    AppLocalizations.of(context),
+                                    local.month,
+                                  ),
                                   style: const TextStyle(
                                     color: AppColors.primaryPurple,
                                     fontSize: 9,
@@ -409,7 +412,8 @@ class _CustomerDetailBody extends ConsumerWidget {
                           ),
                         ),
                         subtitle: Text(
-                          '${formatTime12h(local)} · ${paymentTypeLabel(sale.paymentType)}',
+                          '${formatTime12h(AppLocalizations.of(context), local)} · '
+                          '${paymentTypeLabel(AppLocalizations.of(context), sale.paymentType)}',
                           style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary),

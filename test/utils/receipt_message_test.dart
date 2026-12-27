@@ -20,7 +20,7 @@ String legacyReceiptMessage(Sale sale, String businessName) {
   final items = sale.items ?? [];
   final localTime = sale.createdAt.toLocal();
   final dateStr = formatDate(localTime);
-  final timeStr = formatTime12h(localTime);
+  final timeStr = formatTime12h(_en, localTime);
   final paymentLabel = sale.paymentType == 'cash' ? 'Cash' : 'Card';
 
   final buffer = StringBuffer();
@@ -177,8 +177,8 @@ void main() {
   });
 
   test('formatDateDayMonYear', () {
-    expect(formatDateDayMonYear(DateTime(2026, 3, 5)), '5 Mar 2026');
-    expect(formatDateDayMonYear(DateTime(2026, 12, 31)), '31 Dec 2026');
+    expect(formatDateDayMonYear(_en, DateTime(2026, 3, 5)), '5 Mar 2026');
+    expect(formatDateDayMonYear(_en, DateTime(2026, 12, 31)), '31 Dec 2026');
   });
 
   group('buildWhatsAppUri', () {
@@ -196,7 +196,7 @@ void main() {
           legacy.toString());
     });
 
-    test('in Arabic, the payment detail lines are in Arabic', () {
+    test('in Arabic, every line is in Arabic', () {
       final msg = buildReceiptMessage(
         l: _ar,
         sale: Sale(
@@ -217,6 +217,15 @@ void main() {
         businessName: 'Shop',
       );
       expect(msg, contains('   المستلم: \$20.00 · الباقي: 580,000 ل.ل.\n'));
+      expect(msg, startsWith('🧾 *إيصال من Shop*\n\n📅 5 مارس 2026 - '));
+      expect(
+        msg,
+        contains(
+          '💵 *المجموع: \u2066\$13.50\u2069*  (\u20661,208,250 ل.ل.\u2069)\n'
+          '💳 الدفع: نقداً\n',
+        ),
+      );
+      expect(msg, endsWith('شكراً لشرائك! 🙏'));
     });
   });
 }

@@ -1,5 +1,6 @@
+import '../l10n/app_localizations.dart';
 import '../models/refund.dart';
-import 'formatters.dart';
+import 'money_text.dart';
 
 /// How cash is handed back for a refund.
 enum CashCurrency { usd, lbp, mixed }
@@ -45,12 +46,29 @@ CashSplit cashSplit({
   }
 }
 
-/// Error text for the USD part of a mixed refund, or null when it's valid.
-String? mixedUsdError(double? mixedUsd, double totalUsd) {
-  if (mixedUsd == null || mixedUsd < 0) return 'Enter an amount';
-  if (_cents(mixedUsd) > _cents(totalUsd)) return 'More than the refund total';
+/// What is wrong with the USD part of a mixed refund.
+enum MixedUsdError {
+  /// No amount, or a negative one.
+  missing,
+
+  /// More than the whole refund.
+  moreThanTotal,
+}
+
+/// What is wrong with the USD part of a mixed refund, or null when it's
+/// valid. Put it into words with [mixedUsdErrorText].
+MixedUsdError? mixedUsdError(double? mixedUsd, double totalUsd) {
+  if (mixedUsd == null || mixedUsd < 0) return MixedUsdError.missing;
+  if (_cents(mixedUsd) > _cents(totalUsd)) return MixedUsdError.moreThanTotal;
   return null;
 }
+
+/// [error] in the user's language.
+String mixedUsdErrorText(AppLocalizations l, MixedUsdError error) =>
+    switch (error) {
+      MixedUsdError.missing => l.refundMixedMissing,
+      MixedUsdError.moreThanTotal => l.refundMixedTooHigh,
+    };
 
 /// Refund total for the chosen lines: each line rounded to the cent, as the
 /// refund is stored.
@@ -62,16 +80,22 @@ double refundLinesTotal(Iterable<({double unitPriceUsd, int quantity})> lines) {
   return _cents(total);
 }
 
-/// Money back as one line, e.g. "Cash: $10.00 + LBP 492,250".
-String refundMoneyLabel(String method, double totalUsd, CashSplit cash) {
+/// Money back as one line, e.g. "Cash: $10.00 + LBP 492,250", in the
+/// user's language.
+String refundMoneyLabel(
+  AppLocalizations l,
+  String method,
+  double totalUsd,
+  CashSplit cash,
+) {
   if (method == RefundMethod.whish) {
-    return 'Whish: \$${totalUsd.toStringAsFixed(2)}';
+    return l.refundMoneyWhish('\$${totalUsd.toStringAsFixed(2)}');
   }
   final parts = [
     if (cash.usd > 0 || cash.lbp == 0) '\$${cash.usd.toStringAsFixed(2)}',
-    if (cash.lbp > 0) 'LBP ${formatLbpFull(cash.lbp)}',
+    if (cash.lbp > 0) lbpText(l, cash.lbp),
   ];
-  return 'Cash: ${parts.join(' + ')}';
+  return l.refundMoneyCash(parts.join(' + '));
 }
 
 double _cents(double usd) => (usd * 100).roundToDouble() / 100;
