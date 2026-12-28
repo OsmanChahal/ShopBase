@@ -3175,4 +3175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorAuthRateLimit => 'Email rate limit exceeded';
+
+  @override
+  String get staffAddEmailHint => 'e.g. employee@example.com';
 }

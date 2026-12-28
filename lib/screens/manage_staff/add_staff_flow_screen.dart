@@ -174,7 +174,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
             textDirection: TextDirection.ltr,
             decoration: InputDecoration(
               labelText: _l.staffAddEmailLabel,
-              hintText: 'e.g. employee@example.com',
+              hintText: _l.staffAddEmailHint,
               prefixIcon: const Icon(Icons.email_outlined),
               errorText: _emailError,
             ),

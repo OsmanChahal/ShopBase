@@ -5425,6 +5425,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email rate limit exceeded'**
   String get errorAuthRateLimit;
+
+  /// Example in a left-to-right email field; Arabic keeps only the address
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. employee@example.com'**
+  String get staffAddEmailHint;
 }
 
 class _AppLocalizationsDelegate

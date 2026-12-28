@@ -41,8 +41,10 @@ in English and Arabic (right-to-left).
 - **Languages:** English and Arabic.
   - The app follows the phone's language, and can be switched in the side
     menu.
-  - Arabic is laid out right-to-left. The Arabic translation is in
-    progress.
+  - Every screen, receipt, WhatsApp message and error message is
+    translated, and Arabic is laid out right-to-left.
+  - Names the shop types (products, customers, tags…) stay as typed, and
+    digits are Western (0-9).
 
 ## Tech stack
 
@@ -113,6 +115,16 @@ flutter gen-l10n
 flutter build apk --release   # -> build/app/outputs/flutter-apk/app-release.apk
 ```
 
+**Translations**
+- **New text:** add it to both `lib/l10n/app_en.arb` and `lib/l10n/app_ar.arb`,
+  then run `flutter gen-l10n`. The generated files are committed.
+- **Errors shown to users:** throw `AppError((l) => l.someKey)`
+  (`lib/utils/app_error.dart`) and show them with `errorText(e)`
+  (`lib/utils/error_text.dart`), so they follow the app's language.
+- **Emails, phone numbers and amounts:** show them with `LtrText` or
+  `ltrInline` (`lib/widgets/ltr_text.dart`) so they stay left-to-right
+  inside Arabic text.
+
 **Tests**
 - **Local tests:** most run against an in-memory Drift database.
 - **Layout tests:** they check every main screen for overflow on 4 phone and
@@ -154,5 +166,5 @@ them.
 - Pilot release APKs are signed with the debug keys
   (`android/app/build.gradle.kts`). Add a real signing key before publishing
   to a store.
-- The Arabic translation is still in progress, so some screens are English
-  inside the right-to-left layout.
+- Error texts the server sends that the app doesn't know yet are shown as
+  they come, in English.

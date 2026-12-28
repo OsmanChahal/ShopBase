@@ -946,5 +946,7 @@
   "errorAuthEmailNotConfirmed": "لم يتم تأكيد البريد الإلكتروني",
   "errorAuthUserExists": "هذا البريد الإلكتروني مسجّل مسبقاً",
   "errorAuthWeakPassword": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
-  "errorAuthRateLimit": "تم تجاوز عدد الرسائل المسموح به. حاول لاحقاً."
+  "errorAuthRateLimit": "تم تجاوز عدد الرسائل المسموح به. حاول لاحقاً.",
+
+  "staffAddEmailHint": "employee@example.com"
 }

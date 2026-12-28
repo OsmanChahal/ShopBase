@@ -3337,4 +3337,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorAuthRateLimit =>
       'تم تجاوز عدد الرسائل المسموح به. حاول لاحقاً.';
+
+  @override
+  String get staffAddEmailHint => 'employee@example.com';
 }

@@ -140,9 +140,55 @@ recurring expenses coming up, and a simple 30-day forecast.
 - **Suppliers, purchase orders and stock counts.** Supplier payments feed the
   cash flow's "what I owe".
 - **Quick PIN switch between cashiers** on a shared phone.
-- **Arabic and right-to-left layout.** English-only was decided for now; this
-  stays here until the owner chooses to do it.
+- **Arabic and right-to-left layout.** **Done** (`feature/arabic-rtl`,
+  December 2026).
+- **AI business assistant.** See "AI business assistant" below.
 - **VAT (11%)**, for shops registered for VAT.
+
+### AI business assistant
+
+**Status:** agreed idea, not built. Recorded on 2026-12-28, at the owner's
+request. Suggested place: P1, after cash flow.
+
+**What it is.** A chat for the owner and admins, in English or Arabic, that
+answers questions about their own business, for example:
+- "How much did I sell last month?"
+- "Who are my top 5 customers?"
+- "Which products are running low in the Hamra branch?"
+
+**Step 1: Text-to-SQL.**
+- An AI model turns the question into one read-only SQL query over the
+  business's Supabase tables (see "Backend tables" in the README).
+- The query runs, and the model explains the result in plain language, with
+  amounts in USD and LBP.
+
+**Step 2: RAG, only if needed.** For questions plain SQL answers badly:
+- how-to questions ("how do I transfer stock?"), answered from help text;
+- fuzzy matches on product or customer names.
+
+Embeddings could live in Supabase (`pgvector`).
+
+**Safety, required before building.**
+- **API key stays on the server:** it runs in a Supabase Edge Function, so
+  the AI provider's API key never ships inside the app.
+- **Database access:** a read-only database role, with row-level security
+  that limits every query to the asking user's business.
+- **Query limits:** only one `SELECT` per question, with a row limit and a
+  timeout; anything else is refused before it runs.
+- **Logging:** the generated SQL is logged so wrong answers can be reviewed.
+- **Who can use it:** owner and admins by default; staff only with a new
+  permission next to the others in `lib/constants/permissions.dart`.
+
+**What to check before building.**
+- **Online only:** it needs a connection; the screen should say so offline,
+  using `OfflineScopeBoundary`.
+- **Provider, model and cost:** which AI provider and model, the cost per
+  question, and whether usage is capped per business or plan.
+- **Privacy:** business data is sent to the AI provider, so owners need a
+  short notice, and possibly an opt-in.
+- **Where it lives:** the side menu or the dashboard.
+- **Re-check the stack:** the Edge Function and `pgvector` choices above must
+  be re-checked when this is actually planned.
 
 ### If an investor comes in: printing
 

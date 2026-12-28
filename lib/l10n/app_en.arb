@@ -1303,5 +1303,8 @@
   "errorAuthEmailNotConfirmed": "Email not confirmed",
   "errorAuthUserExists": "User already registered",
   "errorAuthWeakPassword": "Password should be at least 6 characters",
-  "errorAuthRateLimit": "Email rate limit exceeded"
+  "errorAuthRateLimit": "Email rate limit exceeded",
+
+  "staffAddEmailHint": "e.g. employee@example.com",
+  "@staffAddEmailHint": { "description": "Example in a left-to-right email field; Arabic keeps only the address" }
 }

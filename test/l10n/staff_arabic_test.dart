@@ -177,6 +177,7 @@ void main() {
 
       expect(find.text('من تريد أن تدعو؟'), findsOneWidget);
       expect(find.text('البريد الإلكتروني'), findsOneWidget);
+      expect(find.text('employee@example.com'), findsOneWidget); // the hint
 
       await tester.tap(find.text('التالي'));
       await _settle(tester);
@@ -291,6 +292,7 @@ void main() {
     expect(staffStatusLabel(_enL, 'something_new'), 'something_new');
     expect(_enL.staffMemberSummary(1, 'active'), '1 permissions • active');
     expect(_enL.staffAddGranted(2), '2 permissions granted');
+    expect(_enL.staffAddEmailHint, 'e.g. employee@example.com');
     expect(
       _enL.staffEditNowStatus('inactive'),
       'Staff member is now inactive.',
