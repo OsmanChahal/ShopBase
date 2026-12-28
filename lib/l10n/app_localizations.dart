@@ -4669,6 +4669,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Permissions'**
   String get staffEditSave;
+
+  /// No description provided for @expenseLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load expenses'**
+  String get expenseLoadFailed;
+
+  /// No description provided for @expenseEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses yet'**
+  String get expenseEmpty;
+
+  /// No description provided for @expenseEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add your first expense'**
+  String get expenseEmptyHint;
+
+  /// No description provided for @expenseRecurringSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring Monthly ({count})'**
+  String expenseRecurringSection(int count);
+
+  /// No description provided for @expenseOneOffSection.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Off ({count})'**
+  String expenseOneOffSection(int count);
+
+  /// No description provided for @expenseAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get expenseAddTooltip;
+
+  /// No description provided for @expenseMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get expenseMonthly;
+
+  /// No description provided for @expenseOneOff.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off'**
+  String get expenseOneOff;
+
+  /// No description provided for @expenseInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid positive number'**
+  String get expenseInvalidAmount;
+
+  /// No description provided for @expenseUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense updated'**
+  String get expenseUpdated;
+
+  /// No description provided for @expenseAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense added'**
+  String get expenseAdded;
+
+  /// No description provided for @expenseDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Expense'**
+  String get expenseDeleteTitle;
+
+  /// No description provided for @expenseDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this expense? This can\'t be undone.'**
+  String get expenseDeleteBody;
+
+  /// No description provided for @expenseDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted'**
+  String get expenseDeleted;
+
+  /// No description provided for @expenseEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Expense'**
+  String get expenseEditTitle;
+
+  /// No description provided for @expenseAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Expense'**
+  String get expenseAddTitle;
+
+  /// No description provided for @expenseDeleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete expense'**
+  String get expenseDeleteTooltip;
+
+  /// No description provided for @expenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Label *'**
+  String get expenseLabel;
+
+  /// No description provided for @expenseLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Store rent, Staff salary - Ali'**
+  String get expenseLabelHint;
+
+  /// No description provided for @expenseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (USD) *'**
+  String get expenseAmount;
+
+  /// No description provided for @expenseRecurringQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring monthly expense?'**
+  String get expenseRecurringQuestion;
+
+  /// No description provided for @expenseRecurringHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a fixed monthly cost (e.g. rent, salary)'**
+  String get expenseRecurringHint;
+
+  /// No description provided for @expenseOneOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a one-time expense'**
+  String get expenseOneOffHint;
+
+  /// No description provided for @expenseUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Expense'**
+  String get expenseUpdate;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs an internet connection to load'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to access this screen'**
+  String get offlineSubtitle;
 }
 
 class _AppLocalizationsDelegate

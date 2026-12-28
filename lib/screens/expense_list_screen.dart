@@ -5,6 +5,7 @@ import '../providers/expense_provider.dart';
 import '../widgets/offline_scope_boundary.dart';
 import 'expense_form_screen.dart';
 import '../utils/error_text.dart';
+import '../l10n/app_localizations.dart';
 
 class ExpenseListScreen extends ConsumerWidget {
   const ExpenseListScreen({super.key});
@@ -13,14 +14,15 @@ class ExpenseListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final expensesAsync = ref.watch(expenseListProvider);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Expenses'),
+        title: Text(l.dashboardExpenses),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: l.commonRefresh,
             onPressed: () => ref.invalidate(expenseListProvider),
           ),
         ],
@@ -35,7 +37,7 @@ class ExpenseListScreen extends ConsumerWidget {
                 Icon(Icons.error_outline,
                     size: 56, color: theme.colorScheme.error),
                 const SizedBox(height: 16),
-                Text('Failed to load expenses',
+                Text(l.expenseLoadFailed,
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
@@ -45,7 +47,7 @@ class ExpenseListScreen extends ConsumerWidget {
                 ElevatedButton.icon(
                   onPressed: () => ref.invalidate(expenseListProvider),
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(l.commonRetry),
                 ),
               ],
             ),
@@ -61,7 +63,7 @@ class ExpenseListScreen extends ConsumerWidget {
                         color:
                             theme.colorScheme.primary.withValues(alpha: 0.3)),
                     const SizedBox(height: 16),
-                    Text('No expenses yet',
+                    Text(l.expenseEmpty,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w600,
@@ -69,7 +71,7 @@ class ExpenseListScreen extends ConsumerWidget {
                               .withValues(alpha: 0.7),
                         )),
                     const SizedBox(height: 8),
-                    Text('Tap + to add your first expense',
+                    Text(l.expenseEmptyHint,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface
@@ -95,8 +97,7 @@ class ExpenseListScreen extends ConsumerWidget {
               children: [
                 if (recurring.isNotEmpty) ...[
                   _SectionHeader(
-                    title: 'Recurring Monthly',
-                    count: recurring.length,
+                    title: l.expenseRecurringSection(recurring.length),
                     total: groups.recurringTotal,
                     theme: theme,
                   ),
@@ -107,8 +108,7 @@ class ExpenseListScreen extends ConsumerWidget {
                 ],
                 if (oneOff.isNotEmpty) ...[
                   _SectionHeader(
-                    title: 'One-Off',
-                    count: oneOff.length,
+                    title: l.expenseOneOffSection(oneOff.length),
                     total: groups.oneOffTotal,
                     theme: theme,
                   ),
@@ -127,7 +127,7 @@ class ExpenseListScreen extends ConsumerWidget {
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const ExpenseFormScreen()),
         ),
-        tooltip: 'Add expense',
+        tooltip: l.expenseAddTooltip,
         child: const Icon(Icons.add),
       ),
     );
@@ -159,14 +159,13 @@ class ExpenseListScreen extends ConsumerWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
+  /// The section name with its count, e.g. "Recurring Monthly (3)".
   final String title;
-  final int count;
   final double total;
   final ThemeData theme;
 
   const _SectionHeader({
     required this.title,
-    required this.count,
     required this.total,
     required this.theme,
   });
@@ -179,7 +178,7 @@ class _SectionHeader extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '$title ($count)',
+              title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.labelMedium?.copyWith(
@@ -258,7 +257,9 @@ class _ExpenseTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      expense.isRecurring ? 'Monthly' : 'One-off',
+                      expense.isRecurring
+                          ? AppLocalizations.of(context).expenseMonthly
+                          : AppLocalizations.of(context).expenseOneOff,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurface
                             .withValues(alpha: 0.4),

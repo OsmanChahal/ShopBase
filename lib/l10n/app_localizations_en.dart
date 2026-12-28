@@ -2716,4 +2716,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffEditSave => 'Save Permissions';
+
+  @override
+  String get expenseLoadFailed => 'Failed to load expenses';
+
+  @override
+  String get expenseEmpty => 'No expenses yet';
+
+  @override
+  String get expenseEmptyHint => 'Tap + to add your first expense';
+
+  @override
+  String expenseRecurringSection(int count) {
+    return 'Recurring Monthly ($count)';
+  }
+
+  @override
+  String expenseOneOffSection(int count) {
+    return 'One-Off ($count)';
+  }
+
+  @override
+  String get expenseAddTooltip => 'Add expense';
+
+  @override
+  String get expenseMonthly => 'Monthly';
+
+  @override
+  String get expenseOneOff => 'One-off';
+
+  @override
+  String get expenseInvalidAmount => 'Enter a valid positive number';
+
+  @override
+  String get expenseUpdated => 'Expense updated';
+
+  @override
+  String get expenseAdded => 'Expense added';
+
+  @override
+  String get expenseDeleteTitle => 'Delete Expense';
+
+  @override
+  String get expenseDeleteBody => 'Delete this expense? This can\'t be undone.';
+
+  @override
+  String get expenseDeleted => 'Expense deleted';
+
+  @override
+  String get expenseEditTitle => 'Edit Expense';
+
+  @override
+  String get expenseAddTitle => 'Add Expense';
+
+  @override
+  String get expenseDeleteTooltip => 'Delete expense';
+
+  @override
+  String get expenseLabel => 'Expense Label *';
+
+  @override
+  String get expenseLabelHint => 'e.g. Store rent, Staff salary - Ali';
+
+  @override
+  String get expenseAmount => 'Amount (USD) *';
+
+  @override
+  String get expenseRecurringQuestion => 'Recurring monthly expense?';
+
+  @override
+  String get expenseRecurringHint =>
+      'This is a fixed monthly cost (e.g. rent, salary)';
+
+  @override
+  String get expenseOneOffHint => 'This is a one-time expense';
+
+  @override
+  String get expenseUpdate => 'Update Expense';
+
+  @override
+  String get offlineTitle => 'This needs an internet connection to load';
+
+  @override
+  String get offlineSubtitle => 'Connect to the internet to access this screen';
 }

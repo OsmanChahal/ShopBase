@@ -5,6 +5,8 @@ import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/widgets/connectivity_banner.dart';
 import 'package:crm_pos/widgets/offline_scope_boundary.dart';
 
+import 'helpers/l10n.dart';
+
 void main() {
   group('ConnectivityBanner Widget Tests', () {
     testWidgets('renders persistent offline banner when isOnline = false',
@@ -89,6 +91,8 @@ void main() {
             isOnlineProvider.overrideWith((ref) => false),
           ],
           child: const MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
             home: Scaffold(
               body: OfflineScopeBoundary(
                 child: Text('Live Dashboard Data'),
@@ -118,6 +122,8 @@ void main() {
             isOnlineProvider.overrideWith((ref) => true),
           ],
           child: const MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
             home: Scaffold(
               body: OfflineScopeBoundary(
                 child: Text('Live Dashboard Data'),

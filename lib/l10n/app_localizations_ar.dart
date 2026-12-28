@@ -2893,4 +2893,87 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffEditSave => 'حفظ الصلاحيات';
+
+  @override
+  String get expenseLoadFailed => 'تعذّر تحميل المصاريف';
+
+  @override
+  String get expenseEmpty => 'لا مصاريف بعد';
+
+  @override
+  String get expenseEmptyHint => 'اضغط + لإضافة أول مصروف';
+
+  @override
+  String expenseRecurringSection(int count) {
+    return 'مصاريف شهرية دورية ($count)';
+  }
+
+  @override
+  String expenseOneOffSection(int count) {
+    return 'مصاريف لمرة واحدة ($count)';
+  }
+
+  @override
+  String get expenseAddTooltip => 'إضافة مصروف';
+
+  @override
+  String get expenseMonthly => 'شهري';
+
+  @override
+  String get expenseOneOff => 'لمرة واحدة';
+
+  @override
+  String get expenseInvalidAmount => 'أدخل رقماً موجباً صحيحاً';
+
+  @override
+  String get expenseUpdated => 'تم تحديث المصروف';
+
+  @override
+  String get expenseAdded => 'تمت إضافة المصروف';
+
+  @override
+  String get expenseDeleteTitle => 'حذف المصروف';
+
+  @override
+  String get expenseDeleteBody => 'حذف هذا المصروف؟ لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get expenseDeleted => 'تم حذف المصروف';
+
+  @override
+  String get expenseEditTitle => 'تعديل المصروف';
+
+  @override
+  String get expenseAddTitle => 'إضافة مصروف';
+
+  @override
+  String get expenseDeleteTooltip => 'حذف المصروف';
+
+  @override
+  String get expenseLabel => 'اسم المصروف *';
+
+  @override
+  String get expenseLabelHint => 'مثلاً: إيجار المحل، راتب موظف - علي';
+
+  @override
+  String get expenseAmount => 'المبلغ (دولار) *';
+
+  @override
+  String get expenseRecurringQuestion => 'مصروف شهري دوري؟';
+
+  @override
+  String get expenseRecurringHint =>
+      'هذه تكلفة شهرية ثابتة (مثل الإيجار أو الراتب)';
+
+  @override
+  String get expenseOneOffHint => 'هذا مصروف لمرة واحدة';
+
+  @override
+  String get expenseUpdate => 'تحديث المصروف';
+
+  @override
+  String get offlineTitle => 'تحتاج هذه الصفحة إلى اتصال بالإنترنت لتحميلها';
+
+  @override
+  String get offlineSubtitle => 'اتصل بالإنترنت للوصول إلى هذه الصفحة';
 }
