@@ -18,6 +18,7 @@ import 'package:crm_pos/screens/manage_staff_screen.dart';
 import 'package:crm_pos/services/staff_service.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/widgets/inventory_switcher_sheet.dart';
+import 'package:crm_pos/widgets/location_form_widgets.dart';
 import 'package:crm_pos/widgets/transfer_stock_sheet.dart';
 
 import 'helpers/layout_harness.dart';
@@ -320,6 +321,17 @@ void main() {
         () => _pumpLocations(tester, screen: const ManageLocationsScreen()),
       );
     });
+  });
+
+  testWidgets('Manage Locations: the Add button keeps its size and the list '
+      'shows', (tester) async {
+    setLayout(tester, size: const Size(360, 640));
+    await _pumpLocations(tester, screen: const ManageLocationsScreen());
+
+    // The button used to stretch over the whole screen and hide the list.
+    expect(tester.getSize(find.byType(LocPrimaryButton)).height, lessThan(120));
+    expect(tester.getSize(find.byType(ListView)).height, greaterThan(300));
+    expect(find.text('Main Warehouse Downtown Beirut'), findsOneWidget);
   });
 
   group('Manage Staff never overflows', () {

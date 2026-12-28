@@ -119,10 +119,13 @@ class ManageLocationsScreen extends ConsumerWidget {
                                       ),
                                       if (s.inventory.id == primaryId) ...[
                                         const SizedBox(width: 8),
-                                        LocBadge(
-                                          l.locationSwitchPrimary,
-                                          bg: LocDesign.purple,
-                                          fg: Colors.white,
+                                        // Shrinks on narrow phones with large text.
+                                        Flexible(
+                                          child: LocBadge(
+                                            l.locationSwitchPrimary,
+                                            bg: LocDesign.purple,
+                                            fg: Colors.white,
+                                          ),
                                         ),
                                       ],
                                     ],

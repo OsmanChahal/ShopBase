@@ -230,13 +230,9 @@ void main() {
     );
 
     expect(find.text('إدارة الفروع'), findsOneWidget);
-    // skipOffstage: the Add button currently covers the list on this screen
-    // (a layout bug already on main, reported separately). This test only
-    // checks the language.
-    Finder hidden(String text) => find.text(text, skipOffstage: false);
-    expect(hidden('3 منتجات • 52 وحدة'), findsOneWidget);
-    expect(hidden('مؤرشفة'), findsOneWidget);
-    expect(hidden('استعادة'), findsOneWidget);
+    expect(find.text('3 منتجات • 52 وحدة'), findsOneWidget);
+    expect(find.text('مؤرشفة'), findsOneWidget);
+    expect(find.text('استعادة'), findsOneWidget);
     expect(find.text('إضافة مستودع / فرع جديد'), findsOneWidget);
     expectNoEnglishText(tester, allowed: _data);
   });

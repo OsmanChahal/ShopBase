@@ -249,7 +249,9 @@ class LocPrimaryButton extends StatelessWidget {
                   horizontal: 16,
                   vertical: 12,
                 ),
+                // heightFactor: as tall as the content, not the whole bar.
                 child: Center(
+                  heightFactor: 1,
                   child: loading
                       ? const SizedBox(
                           width: 20,
