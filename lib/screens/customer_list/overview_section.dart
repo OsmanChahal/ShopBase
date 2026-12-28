@@ -11,6 +11,7 @@ class _OverviewSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final business = ref.watch(currentBusinessProvider);
     final rate = business?.currencyRate ?? 0;
+    final l = AppLocalizations.of(context);
 
     final revenueAsync = ref.watch(crmRevenueOverTimeProvider);
     final topProductsAsync = ref.watch(crmTopSellingProductsProvider);
@@ -51,10 +52,10 @@ class _OverviewSection extends ConsumerWidget {
                   const Icon(Icons.error_outline_rounded,
                       size: 48, color: AppColors.statusError),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Failed to load overview data',
+                  Text(
+                    l.crmLoadFailed,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -70,7 +71,7 @@ class _OverviewSection extends ConsumerWidget {
                       ref.invalidate(crmNewCustomersOverTimeProvider);
                     },
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Retry'),
+                    label: Text(l.commonRetry),
                   ),
                 ],
               ),
@@ -122,12 +123,13 @@ class _OverviewSection extends ConsumerWidget {
 class _PeriodSelector extends ConsumerWidget {
   const _PeriodSelector();
 
-  static const _labels = {
-    CrmPeriod.thisWeek: 'This Week',
-    CrmPeriod.thisMonth: 'This Month',
-    CrmPeriod.lastMonth: 'Last Month',
-    CrmPeriod.custom: 'Custom',
-  };
+  static String _label(AppLocalizations l, CrmPeriod period) =>
+      switch (period) {
+        CrmPeriod.thisWeek => l.periodThisWeek,
+        CrmPeriod.thisMonth => l.periodThisMonth,
+        CrmPeriod.lastMonth => l.periodLastMonth,
+        CrmPeriod.custom => l.periodCustom,
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,7 +143,7 @@ class _PeriodSelector extends ConsumerWidget {
           return Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
             child: ChoiceChip(
-              label: Text(_labels[period]!),
+              label: Text(_label(AppLocalizations.of(context), period)),
               selected: isActive,
               onSelected: (_) async {
                 if (period == CrmPeriod.custom) {

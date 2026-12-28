@@ -3913,6 +3913,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel & Return to Inventory'**
   String get transferCancel;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search...'**
+  String get commonSearch;
+
+  /// No description provided for @periodAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All Time'**
+  String get periodAllTime;
+
+  /// No description provided for @periodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get periodThisWeek;
+
+  /// No description provided for @periodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get periodThisMonth;
+
+  /// No description provided for @periodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Month'**
+  String get periodLastMonth;
+
+  /// No description provided for @periodCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get periodCustom;
+
+  /// No description provided for @customersTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get customersTabOverview;
+
+  /// No description provided for @customersTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 total customer} other{{count} total customers}}'**
+  String customersTotal(int count);
+
+  /// No description provided for @customersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load customers'**
+  String get customersLoadFailed;
+
+  /// No description provided for @customersNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers match \"{query}\"'**
+  String customersNoMatch(String query);
+
+  /// No description provided for @customersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet'**
+  String get customersEmpty;
+
+  /// No description provided for @customersEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add your first customer'**
+  String get customersEmptyHint;
+
+  /// Orders this month, on a customer row
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String customersOrders(int count);
+
+  /// No description provided for @crmLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load overview data'**
+  String get crmLoadFailed;
+
+  /// No description provided for @crmRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue Over Time'**
+  String get crmRevenue;
+
+  /// No description provided for @crmNoSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in this period'**
+  String get crmNoSales;
+
+  /// No description provided for @crmTopProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-Selling Products'**
+  String get crmTopProducts;
+
+  /// No description provided for @crmNoProductsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'No products sold in this period'**
+  String get crmNoProductsSold;
+
+  /// No description provided for @crmAverageOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Order Value'**
+  String get crmAverageOrder;
+
+  /// No description provided for @crmOrdersPerPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders Per Period'**
+  String get crmOrdersPerPeriod;
+
+  /// No description provided for @crmNoOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders in this period'**
+  String get crmNoOrders;
+
+  /// English has no singular form here on purpose (unchanged wording)
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders'**
+  String crmOrders(int count);
+
+  /// No description provided for @crmNewCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'New Customers'**
+  String get crmNewCustomers;
+
+  /// No description provided for @crmNoNewCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No new customers in this period'**
+  String get crmNoNewCustomers;
+
+  /// No description provided for @crmCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 customer} other{{count} customers}}'**
+  String crmCustomers(int count);
+
+  /// No description provided for @customerDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customerDetailTitle;
+
+  /// No description provided for @customerDetailEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get customerDetailEditProfile;
+
+  /// No description provided for @customerDetailAllTimeOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'All-Time Orders'**
+  String get customerDetailAllTimeOrders;
+
+  /// No description provided for @customerDetailTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} total'**
+  String customerDetailTotal(int count);
+
+  /// No description provided for @customerDetailFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Product'**
+  String get customerDetailFavorite;
+
+  /// No description provided for @customerDetailFavoriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load favorite product'**
+  String get customerDetailFavoriteFailed;
+
+  /// No description provided for @customerDetailNoOrdersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders recorded yet'**
+  String get customerDetailNoOrdersYet;
+
+  /// No description provided for @customerDetailUnitsBought.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} units bought in total'**
+  String customerDetailUnitsBought(int count);
+
+  /// No description provided for @customerDetailHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'ORDER HISTORY'**
+  String get customerDetailHistory;
+
+  /// No description provided for @customerDetailHistoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load order history: {error}'**
+  String customerDetailHistoryFailed(String error);
+
+  /// No description provided for @customerDetailNoPastOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No past orders found'**
+  String get customerDetailNoPastOrders;
+
+  /// No description provided for @customerDetailNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid phone number on file'**
+  String get customerDetailNoPhone;
+
+  /// No description provided for @customerDetailTags.
+  ///
+  /// In en, this message translates to:
+  /// **'TAGS'**
+  String get customerDetailTags;
+
+  /// No description provided for @customerDetailRemoveTagFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove tag: {error}'**
+  String customerDetailRemoveTagFailed(String error);
+
+  /// No description provided for @customerDetailMaxTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Max {count} tags'**
+  String customerDetailMaxTags(int count);
+
+  /// No description provided for @customerFormRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get customerFormRequired;
+
+  /// No description provided for @customerFormUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer updated'**
+  String get customerFormUpdated;
+
+  /// No description provided for @customerFormAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer added'**
+  String get customerFormAdded;
+
+  /// No description provided for @customerFormDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Customer'**
+  String get customerFormDeleteTitle;
+
+  /// No description provided for @customerFormDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This action cannot be undone.'**
+  String customerFormDeleteBody(String name);
+
+  /// No description provided for @customerFormDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer deleted'**
+  String get customerFormDeleted;
+
+  /// No description provided for @customerFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Customer'**
+  String get customerFormEditTitle;
+
+  /// No description provided for @customerFormDeleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete customer'**
+  String get customerFormDeleteTooltip;
+
+  /// No description provided for @customerFormName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Name *'**
+  String get customerFormName;
+
+  /// No description provided for @customerFormPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (Optional)'**
+  String get customerFormPhone;
+
+  /// No description provided for @customerFormUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Customer'**
+  String get customerFormUpdate;
+
+  /// No description provided for @tagPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tag'**
+  String get tagPickerTitle;
+
+  /// No description provided for @tagPickerAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add tag: {error}'**
+  String tagPickerAddFailed(String error);
+
+  /// No description provided for @tagPickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet'**
+  String get tagPickerEmpty;
+
+  /// No description provided for @tagPickerEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first tag below, or manage tags in Settings'**
+  String get tagPickerEmptyHint;
+
+  /// No description provided for @tagPickerAllAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'All tags are already attached to this customer'**
+  String get tagPickerAllAttached;
+
+  /// No description provided for @tagPickerOrCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Or create a new tag'**
+  String get tagPickerOrCreate;
+
+  /// No description provided for @tagPickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. VIP, Wholesale…'**
+  String get tagPickerHint;
+
+  /// No description provided for @tagPickerCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create & Add'**
+  String get tagPickerCreate;
 }
 
 class _AppLocalizationsDelegate

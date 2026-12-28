@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 /// Reusable rounded pill search input for POS, Inventory, and Customers screens.
 class AppSearchBar extends StatelessWidget {
   final TextEditingController controller;
-  final String hintText;
+  /// Defaults to a translated "Search...".
+  final String? hintText;
   final ValueChanged<String> onChanged;
   final VoidCallback? onClear;
 
   const AppSearchBar({
     super.key,
     required this.controller,
-    this.hintText = 'Search...',
+    this.hintText,
     required this.onChanged,
     this.onClear,
   });
@@ -35,7 +37,7 @@ class AppSearchBar extends StatelessWidget {
         onChanged: onChanged,
         style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
         decoration: InputDecoration(
-          hintText: hintText,
+          hintText: hintText ?? AppLocalizations.of(context).commonSearch,
           hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
           prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 20),
           suffixIcon: controller.text.isNotEmpty

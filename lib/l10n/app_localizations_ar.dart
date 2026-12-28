@@ -2402,4 +2402,251 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transferCancel => 'إلغاء والعودة إلى المخزون';
+
+  @override
+  String get commonSearch => 'بحث...';
+
+  @override
+  String get periodAllTime => 'كل الوقت';
+
+  @override
+  String get periodThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get periodThisMonth => 'هذا الشهر';
+
+  @override
+  String get periodLastMonth => 'الشهر الماضي';
+
+  @override
+  String get periodCustom => 'مخصص';
+
+  @override
+  String get customersTabOverview => 'نظرة عامة';
+
+  @override
+  String customersTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زبونًا في المجموع',
+      many: '$count زبونًا في المجموع',
+      few: '$count زبائن في المجموع',
+      two: 'زبونان في المجموع',
+      one: 'زبون واحد في المجموع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customersLoadFailed => 'تعذّر تحميل الزبائن';
+
+  @override
+  String customersNoMatch(String query) {
+    return 'لا يوجد زبائن يطابقون \"$query\"';
+  }
+
+  @override
+  String get customersEmpty => 'لا يوجد زبائن بعد';
+
+  @override
+  String get customersEmptyHint => 'اضغط + لإضافة أول زبون';
+
+  @override
+  String customersOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلبًا',
+      many: '$count طلبًا',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get crmLoadFailed => 'تعذّر تحميل بيانات النظرة العامة';
+
+  @override
+  String get crmRevenue => 'الإيرادات عبر الوقت';
+
+  @override
+  String get crmNoSales => 'لا مبيعات في هذه الفترة';
+
+  @override
+  String get crmTopProducts => 'المنتجات الأكثر مبيعاً';
+
+  @override
+  String get crmNoProductsSold => 'لم يُبَع أي منتج في هذه الفترة';
+
+  @override
+  String get crmAverageOrder => 'متوسط قيمة الطلب';
+
+  @override
+  String get crmOrdersPerPeriod => 'الطلبات لكل فترة';
+
+  @override
+  String get crmNoOrders => 'لا طلبات في هذه الفترة';
+
+  @override
+  String crmOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلبًا',
+      many: '$count طلبًا',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get crmNewCustomers => 'الزبائن الجدد';
+
+  @override
+  String get crmNoNewCustomers => 'لا زبائن جدد في هذه الفترة';
+
+  @override
+  String crmCustomers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زبونًا',
+      many: '$count زبونًا',
+      few: '$count زبائن',
+      two: 'زبونان',
+      one: 'زبون واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerDetailTitle => 'الزبون';
+
+  @override
+  String get customerDetailEditProfile => 'تعديل الملف';
+
+  @override
+  String get customerDetailAllTimeOrders => 'كل الطلبات';
+
+  @override
+  String customerDetailTotal(int count) {
+    return '$count في المجموع';
+  }
+
+  @override
+  String get customerDetailFavorite => 'المنتج المفضل';
+
+  @override
+  String get customerDetailFavoriteFailed => 'تعذّر تحميل المنتج المفضل';
+
+  @override
+  String get customerDetailNoOrdersYet => 'لا طلبات مسجلة بعد';
+
+  @override
+  String customerDetailUnitsBought(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم شراء $count وحدة في المجموع',
+      many: 'تم شراء $count وحدة في المجموع',
+      few: 'تم شراء $count وحدات في المجموع',
+      two: 'تم شراء وحدتين في المجموع',
+      one: 'تم شراء وحدة واحدة في المجموع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerDetailHistory => 'سجل الطلبات';
+
+  @override
+  String customerDetailHistoryFailed(String error) {
+    return 'تعذّر تحميل سجل الطلبات: $error';
+  }
+
+  @override
+  String get customerDetailNoPastOrders => 'لا توجد طلبات سابقة';
+
+  @override
+  String get customerDetailNoPhone => 'لا يوجد رقم هاتف صالح لهذا الزبون';
+
+  @override
+  String get customerDetailTags => 'الوسوم';
+
+  @override
+  String customerDetailRemoveTagFailed(String error) {
+    return 'تعذّرت إزالة الوسم: $error';
+  }
+
+  @override
+  String customerDetailMaxTags(int count) {
+    return '$count وسوم كحد أقصى';
+  }
+
+  @override
+  String get customerFormRequired => 'هذا الحقل مطلوب';
+
+  @override
+  String get customerFormUpdated => 'تم تحديث الزبون';
+
+  @override
+  String get customerFormAdded => 'تمت إضافة الزبون';
+
+  @override
+  String get customerFormDeleteTitle => 'حذف الزبون';
+
+  @override
+  String customerFormDeleteBody(String name) {
+    return 'حذف \"$name\"؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get customerFormDeleted => 'تم حذف الزبون';
+
+  @override
+  String get customerFormEditTitle => 'تعديل الزبون';
+
+  @override
+  String get customerFormDeleteTooltip => 'حذف الزبون';
+
+  @override
+  String get customerFormName => 'اسم الزبون *';
+
+  @override
+  String get customerFormPhone => 'الهاتف (اختياري)';
+
+  @override
+  String get customerFormUpdate => 'تحديث الزبون';
+
+  @override
+  String get tagPickerTitle => 'إضافة وسم';
+
+  @override
+  String tagPickerAddFailed(String error) {
+    return 'تعذّرت إضافة الوسم: $error';
+  }
+
+  @override
+  String get tagPickerEmpty => 'لا وسوم بعد';
+
+  @override
+  String get tagPickerEmptyHint =>
+      'أنشئ أول وسم في الأسفل، أو أدِر الوسوم من الإعدادات';
+
+  @override
+  String get tagPickerAllAttached => 'كل الوسوم مضافة لهذا الزبون مسبقاً';
+
+  @override
+  String get tagPickerOrCreate => 'أو أنشئ وسماً جديداً';
+
+  @override
+  String get tagPickerHint => 'مثلاً: VIP، جملة…';
+
+  @override
+  String get tagPickerCreate => 'إنشاء وإضافة';
 }

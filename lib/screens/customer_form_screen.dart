@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../providers/customer_provider.dart';
 import '../widgets/loading_overlay.dart';
 import '../utils/error_text.dart';
+import '../l10n/app_localizations.dart';
 
 /// What [CustomerFormScreen] did before closing; null if the user backed out.
 enum CustomerFormResult { saved, deleted }
@@ -29,6 +30,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
 
   bool _isLoading = false;
   bool get _isEditing => widget.customer != null;
+  AppLocalizations get _l => AppLocalizations.of(context);
 
   @override
   void initState() {
@@ -45,7 +47,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
 
   String? _validateRequired(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'This field is required';
+      return _l.customerFormRequired;
     }
     return null;
   }
@@ -55,7 +57,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
 
     final business = ref.read(currentBusinessProvider);
     if (business == null) {
-      _showError('No business found. Please re-login.');
+      _showError(_l.productNoBusiness);
       return;
     }
 
@@ -92,7 +94,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEditing ? 'Customer updated' : 'Customer added'),
+            content: Text(
+              _isEditing ? _l.customerFormUpdated : _l.customerFormAdded,
+            ),
           ),
         );
         Navigator.of(context).pop(CustomerFormResult.saved);
@@ -108,21 +112,21 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Customer'),
+        title: Text(_l.customerFormDeleteTitle),
         content: Text(
-          'Delete "${widget.customer!.name}"? This action cannot be undone.',
+          _l.customerFormDeleteBody(widget.customer!.name),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('Delete'),
+            child: Text(_l.commonDelete),
           ),
         ],
       ),
@@ -140,7 +144,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Customer deleted')));
+        ).showSnackBar(SnackBar(content: Text(_l.customerFormDeleted)));
         Navigator.of(context).pop(CustomerFormResult.deleted);
       }
     } catch (e) {
@@ -165,12 +169,14 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Customer' : 'Add Customer'),
+        title: Text(
+          _isEditing ? _l.customerFormEditTitle : _l.customerPickerAddTitle,
+        ),
         actions: [
           if (_isEditing)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Delete customer',
+              tooltip: _l.customerFormDeleteTooltip,
               onPressed: _handleDelete,
             ),
         ],
@@ -187,9 +193,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 TextFormField(
                   controller: _nameController,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Customer Name *',
-                    prefixIcon: Icon(Icons.person_outline),
+                  decoration: InputDecoration(
+                    labelText: _l.customerFormName,
+                    prefixIcon: const Icon(Icons.person_outline),
                   ),
                   validator: _validateRequired,
                 ),
@@ -207,11 +213,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                             ? null
                             : 'LB',
                     initialValue: widget.customer?.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone (Optional)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: _l.customerFormPhone,
+                      border: const OutlineInputBorder(),
                     ),
-                    invalidNumberMessage: 'Enter a valid phone number',
+                    invalidNumberMessage: _l.customerPickerInvalidPhone,
                     onChanged: (phone) {
                       // completeNumber is just the dial code ("+961") when the
                       // field is empty, so treat no digits as no phone.
@@ -228,7 +234,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                     onPressed: _isLoading ? null : _handleSave,
                     icon: Icon(_isEditing ? Icons.save : Icons.person_add),
                     label: Text(
-                      _isEditing ? 'Update Customer' : 'Add Customer',
+                      _isEditing
+                          ? _l.customerFormUpdate
+                          : _l.customerPickerAddTitle,
                     ),
                   ),
                 ),

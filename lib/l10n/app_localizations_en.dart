@@ -2266,4 +2266,225 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferCancel => 'Cancel & Return to Inventory';
+
+  @override
+  String get commonSearch => 'Search...';
+
+  @override
+  String get periodAllTime => 'All Time';
+
+  @override
+  String get periodThisWeek => 'This Week';
+
+  @override
+  String get periodThisMonth => 'This Month';
+
+  @override
+  String get periodLastMonth => 'Last Month';
+
+  @override
+  String get periodCustom => 'Custom';
+
+  @override
+  String get customersTabOverview => 'Overview';
+
+  @override
+  String customersTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count total customers',
+      one: '1 total customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customersLoadFailed => 'Failed to load customers';
+
+  @override
+  String customersNoMatch(String query) {
+    return 'No customers match \"$query\"';
+  }
+
+  @override
+  String get customersEmpty => 'No customers yet';
+
+  @override
+  String get customersEmptyHint => 'Tap + to add your first customer';
+
+  @override
+  String customersOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: '1 order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get crmLoadFailed => 'Failed to load overview data';
+
+  @override
+  String get crmRevenue => 'Revenue Over Time';
+
+  @override
+  String get crmNoSales => 'No sales in this period';
+
+  @override
+  String get crmTopProducts => 'Top-Selling Products';
+
+  @override
+  String get crmNoProductsSold => 'No products sold in this period';
+
+  @override
+  String get crmAverageOrder => 'Average Order Value';
+
+  @override
+  String get crmOrdersPerPeriod => 'Orders Per Period';
+
+  @override
+  String get crmNoOrders => 'No orders in this period';
+
+  @override
+  String crmOrders(int count) {
+    return '$count orders';
+  }
+
+  @override
+  String get crmNewCustomers => 'New Customers';
+
+  @override
+  String get crmNoNewCustomers => 'No new customers in this period';
+
+  @override
+  String crmCustomers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customerDetailTitle => 'Customer';
+
+  @override
+  String get customerDetailEditProfile => 'Edit Profile';
+
+  @override
+  String get customerDetailAllTimeOrders => 'All-Time Orders';
+
+  @override
+  String customerDetailTotal(int count) {
+    return '$count total';
+  }
+
+  @override
+  String get customerDetailFavorite => 'Favorite Product';
+
+  @override
+  String get customerDetailFavoriteFailed => 'Could not load favorite product';
+
+  @override
+  String get customerDetailNoOrdersYet => 'No orders recorded yet';
+
+  @override
+  String customerDetailUnitsBought(int count) {
+    return '$count units bought in total';
+  }
+
+  @override
+  String get customerDetailHistory => 'ORDER HISTORY';
+
+  @override
+  String customerDetailHistoryFailed(String error) {
+    return 'Failed to load order history: $error';
+  }
+
+  @override
+  String get customerDetailNoPastOrders => 'No past orders found';
+
+  @override
+  String get customerDetailNoPhone => 'No valid phone number on file';
+
+  @override
+  String get customerDetailTags => 'TAGS';
+
+  @override
+  String customerDetailRemoveTagFailed(String error) {
+    return 'Could not remove tag: $error';
+  }
+
+  @override
+  String customerDetailMaxTags(int count) {
+    return 'Max $count tags';
+  }
+
+  @override
+  String get customerFormRequired => 'This field is required';
+
+  @override
+  String get customerFormUpdated => 'Customer updated';
+
+  @override
+  String get customerFormAdded => 'Customer added';
+
+  @override
+  String get customerFormDeleteTitle => 'Delete Customer';
+
+  @override
+  String customerFormDeleteBody(String name) {
+    return 'Delete \"$name\"? This action cannot be undone.';
+  }
+
+  @override
+  String get customerFormDeleted => 'Customer deleted';
+
+  @override
+  String get customerFormEditTitle => 'Edit Customer';
+
+  @override
+  String get customerFormDeleteTooltip => 'Delete customer';
+
+  @override
+  String get customerFormName => 'Customer Name *';
+
+  @override
+  String get customerFormPhone => 'Phone (Optional)';
+
+  @override
+  String get customerFormUpdate => 'Update Customer';
+
+  @override
+  String get tagPickerTitle => 'Add Tag';
+
+  @override
+  String tagPickerAddFailed(String error) {
+    return 'Could not add tag: $error';
+  }
+
+  @override
+  String get tagPickerEmpty => 'No tags yet';
+
+  @override
+  String get tagPickerEmptyHint =>
+      'Create your first tag below, or manage tags in Settings';
+
+  @override
+  String get tagPickerAllAttached =>
+      'All tags are already attached to this customer';
+
+  @override
+  String get tagPickerOrCreate => 'Or create a new tag';
+
+  @override
+  String get tagPickerHint => 'e.g. VIP, Wholesale…';
+
+  @override
+  String get tagPickerCreate => 'Create & Add';
 }
