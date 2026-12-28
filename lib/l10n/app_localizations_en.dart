@@ -2101,4 +2101,169 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryAccessNoLocations => 'No locations yet.';
+
+  @override
+  String get transferTitle => 'Transfer Stock';
+
+  @override
+  String get transferBatch => 'Batch #—';
+
+  @override
+  String get transferSubtitle => 'Move inventory between active locations';
+
+  @override
+  String get transferNotEnough =>
+      'You need at least two locations you are allowed to edit before you can move stock.';
+
+  @override
+  String get transferNoMoreProducts =>
+      'No more products with stock in this location';
+
+  @override
+  String transferUnitsAvailable(int count) {
+    return '$count units available';
+  }
+
+  @override
+  String transferDone(int count) {
+    return 'Transferred $count units';
+  }
+
+  @override
+  String get transferFrom => 'SOURCE LOCATION (FROM)';
+
+  @override
+  String get transferTo => 'DESTINATION (TO)';
+
+  @override
+  String transferLowBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Low Stock Alert ($count items)',
+      one: 'Low Stock Alert (1 item)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferUnitsInStock(int count) {
+    return '$count Units In Stock';
+  }
+
+  @override
+  String get transferSelectLocation => 'Select location';
+
+  @override
+  String get transferPrimary => 'Primary';
+
+  @override
+  String transferProducts(int count) {
+    return '$count products';
+  }
+
+  @override
+  String transferUnits(int count) {
+    return '$count units';
+  }
+
+  @override
+  String transferUnitsLow(int count) {
+    return '$count units (Low)';
+  }
+
+  @override
+  String get transferSelectProduct => 'SELECT PRODUCT TO MOVE';
+
+  @override
+  String get transferAddMore => '+ Add Multiple Items';
+
+  @override
+  String get transferTapToChoose => 'Tap to choose a product';
+
+  @override
+  String transferPerUnit(String price) {
+    return '$price / unit';
+  }
+
+  @override
+  String transferAt(String location) {
+    return 'At $location: ';
+  }
+
+  @override
+  String get transferChange => 'Change';
+
+  @override
+  String get transferRemove => 'Remove';
+
+  @override
+  String get transferQuantity => 'Transfer Quantity';
+
+  @override
+  String get transferPresets => 'Presets:';
+
+  @override
+  String transferMax(int count) {
+    return 'Max ($count)';
+  }
+
+  @override
+  String get transferProjected => 'Projected Stock After Transfer';
+
+  @override
+  String get transferResolved => 'Low Stock Resolved';
+
+  @override
+  String get transferStillHealthy => 'Still Healthy';
+
+  @override
+  String get transferOptimal => 'Optimal (Healthy)';
+
+  @override
+  String transferItemsLow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items low',
+      one: '1 item low',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferReason => 'TRANSFER REASON & DISPATCH';
+
+  @override
+  String get transferInstant => 'Instant Transfer';
+
+  @override
+  String get transferInstantSub => 'Immediate stock update';
+
+  @override
+  String get transferInTransit => 'In-Transit Dispatch';
+
+  @override
+  String get transferInTransitSub => 'Requires arrival check';
+
+  @override
+  String get transferNoteHint =>
+      'Add transfer note (e.g., Driver: Ahmad, Van #2)...';
+
+  @override
+  String get transferConfirm => 'Confirm Transfer';
+
+  @override
+  String transferConfirmUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Confirm Transfer ($count Units)',
+      one: 'Confirm Transfer (1 Unit)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferCancel => 'Cancel & Return to Inventory';
 }

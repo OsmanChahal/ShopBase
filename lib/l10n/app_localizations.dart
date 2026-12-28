@@ -3673,6 +3673,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No locations yet.'**
   String get inventoryAccessNoLocations;
+
+  /// No description provided for @transferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Stock'**
+  String get transferTitle;
+
+  /// Placeholder: batch numbers are not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Batch #—'**
+  String get transferBatch;
+
+  /// No description provided for @transferSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move inventory between active locations'**
+  String get transferSubtitle;
+
+  /// No description provided for @transferNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'You need at least two locations you are allowed to edit before you can move stock.'**
+  String get transferNotEnough;
+
+  /// No description provided for @transferNoMoreProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No more products with stock in this location'**
+  String get transferNoMoreProducts;
+
+  /// No description provided for @transferUnitsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} units available'**
+  String transferUnitsAvailable(int count);
+
+  /// No description provided for @transferDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred {count} units'**
+  String transferDone(int count);
+
+  /// No description provided for @transferFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'SOURCE LOCATION (FROM)'**
+  String get transferFrom;
+
+  /// No description provided for @transferTo.
+  ///
+  /// In en, this message translates to:
+  /// **'DESTINATION (TO)'**
+  String get transferTo;
+
+  /// No description provided for @transferLowBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Low Stock Alert (1 item)} other{Low Stock Alert ({count} items)}}'**
+  String transferLowBadge(int count);
+
+  /// No description provided for @transferUnitsInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Units In Stock'**
+  String transferUnitsInStock(int count);
+
+  /// No description provided for @transferSelectLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Select location'**
+  String get transferSelectLocation;
+
+  /// No description provided for @transferPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get transferPrimary;
+
+  /// No description provided for @transferProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String transferProducts(int count);
+
+  /// No description provided for @transferUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} units'**
+  String transferUnits(int count);
+
+  /// No description provided for @transferUnitsLow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} units (Low)'**
+  String transferUnitsLow(int count);
+
+  /// No description provided for @transferSelectProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'SELECT PRODUCT TO MOVE'**
+  String get transferSelectProduct;
+
+  /// No description provided for @transferAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add Multiple Items'**
+  String get transferAddMore;
+
+  /// No description provided for @transferTapToChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a product'**
+  String get transferTapToChoose;
+
+  /// No description provided for @transferPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / unit'**
+  String transferPerUnit(String price);
+
+  /// No description provided for @transferAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At {location}: '**
+  String transferAt(String location);
+
+  /// No description provided for @transferChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get transferChange;
+
+  /// No description provided for @transferRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get transferRemove;
+
+  /// No description provided for @transferQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Quantity'**
+  String get transferQuantity;
+
+  /// No description provided for @transferPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets:'**
+  String get transferPresets;
+
+  /// No description provided for @transferMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max ({count})'**
+  String transferMax(int count);
+
+  /// No description provided for @transferProjected.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected Stock After Transfer'**
+  String get transferProjected;
+
+  /// No description provided for @transferResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Resolved'**
+  String get transferResolved;
+
+  /// No description provided for @transferStillHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Still Healthy'**
+  String get transferStillHealthy;
+
+  /// No description provided for @transferOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimal (Healthy)'**
+  String get transferOptimal;
+
+  /// No description provided for @transferItemsLow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item low} other{{count} items low}}'**
+  String transferItemsLow(int count);
+
+  /// No description provided for @transferReason.
+  ///
+  /// In en, this message translates to:
+  /// **'TRANSFER REASON & DISPATCH'**
+  String get transferReason;
+
+  /// No description provided for @transferInstant.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant Transfer'**
+  String get transferInstant;
+
+  /// No description provided for @transferInstantSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediate stock update'**
+  String get transferInstantSub;
+
+  /// No description provided for @transferInTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'In-Transit Dispatch'**
+  String get transferInTransit;
+
+  /// No description provided for @transferInTransitSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires arrival check'**
+  String get transferInTransitSub;
+
+  /// No description provided for @transferNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transfer note (e.g., Driver: Ahmad, Van #2)...'**
+  String get transferNoteHint;
+
+  /// No description provided for @transferConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Transfer'**
+  String get transferConfirm;
+
+  /// No description provided for @transferConfirmUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Confirm Transfer (1 Unit)} other{Confirm Transfer ({count} Units)}}'**
+  String transferConfirmUnits(int count);
+
+  /// No description provided for @transferCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel & Return to Inventory'**
+  String get transferCancel;
 }
 
 class _AppLocalizationsDelegate

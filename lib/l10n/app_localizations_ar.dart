@@ -2175,4 +2175,231 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventoryAccessNoLocations => 'لا فروع بعد.';
+
+  @override
+  String get transferTitle => 'نقل البضاعة';
+
+  @override
+  String get transferBatch => 'دفعة #—';
+
+  @override
+  String get transferSubtitle => 'انقل المخزون بين الفروع النشطة';
+
+  @override
+  String get transferNotEnough =>
+      'تحتاج إلى فرعين على الأقل يحق لك تعديلهما قبل أن تتمكن من نقل البضاعة.';
+
+  @override
+  String get transferNoMoreProducts => 'لا منتجات أخرى فيها مخزون في هذا الفرع';
+
+  @override
+  String transferUnitsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وحدة متاحة',
+      many: '$count وحدة متاحة',
+      few: '$count وحدات متاحة',
+      two: 'وحدتان متاحتان',
+      one: 'وحدة واحدة متاحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم نقل $count وحدة',
+      many: 'تم نقل $count وحدة',
+      few: 'تم نقل $count وحدات',
+      two: 'تم نقل وحدتين',
+      one: 'تم نقل وحدة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferFrom => 'الفرع المصدر (من)';
+
+  @override
+  String get transferTo => 'الوجهة (إلى)';
+
+  @override
+  String transferLowBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنبيه مخزون منخفض ($count صنفًا)',
+      many: 'تنبيه مخزون منخفض ($count صنفًا)',
+      few: 'تنبيه مخزون منخفض ($count أصناف)',
+      two: 'تنبيه مخزون منخفض (صنفان)',
+      one: 'تنبيه مخزون منخفض (صنف واحد)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferUnitsInStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وحدة في المخزون',
+      many: '$count وحدة في المخزون',
+      few: '$count وحدات في المخزون',
+      two: 'وحدتان في المخزون',
+      one: 'وحدة واحدة في المخزون',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferSelectLocation => 'اختر الفرع';
+
+  @override
+  String get transferPrimary => 'رئيسي';
+
+  @override
+  String transferProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتجًا',
+      many: '$count منتجًا',
+      few: '$count منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وحدة',
+      many: '$count وحدة',
+      few: '$count وحدات',
+      two: 'وحدتان',
+      one: 'وحدة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferUnitsLow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وحدة (منخفض)',
+      many: '$count وحدة (منخفض)',
+      few: '$count وحدات (منخفض)',
+      two: 'وحدتان (منخفض)',
+      one: 'وحدة واحدة (منخفض)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferSelectProduct => 'اختر المنتج المراد نقله';
+
+  @override
+  String get transferAddMore => '+ إضافة أصناف أخرى';
+
+  @override
+  String get transferTapToChoose => 'اضغط لاختيار منتج';
+
+  @override
+  String transferPerUnit(String price) {
+    return '$price / وحدة';
+  }
+
+  @override
+  String transferAt(String location) {
+    return 'في $location: ';
+  }
+
+  @override
+  String get transferChange => 'تغيير';
+
+  @override
+  String get transferRemove => 'إزالة';
+
+  @override
+  String get transferQuantity => 'الكمية المنقولة';
+
+  @override
+  String get transferPresets => 'اختصارات:';
+
+  @override
+  String transferMax(int count) {
+    return 'الحد الأقصى ($count)';
+  }
+
+  @override
+  String get transferProjected => 'المخزون المتوقع بعد النقل';
+
+  @override
+  String get transferResolved => 'تم حل نقص المخزون';
+
+  @override
+  String get transferStillHealthy => 'لا يزال جيداً';
+
+  @override
+  String get transferOptimal => 'مثالي (جيد)';
+
+  @override
+  String transferItemsLow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنفًا منخفضًا',
+      many: '$count صنفًا منخفضًا',
+      few: '$count أصناف منخفضة',
+      two: 'صنفان منخفضان',
+      one: 'صنف واحد منخفض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferReason => 'سبب النقل والإرسال';
+
+  @override
+  String get transferInstant => 'نقل فوري';
+
+  @override
+  String get transferInstantSub => 'تحديث المخزون فوراً';
+
+  @override
+  String get transferInTransit => 'إرسال قيد التوصيل';
+
+  @override
+  String get transferInTransitSub => 'يتطلب تأكيد الوصول';
+
+  @override
+  String get transferNoteHint =>
+      'أضف ملاحظة للنقل (مثلاً: السائق: أحمد، الشاحنة رقم 2)...';
+
+  @override
+  String get transferConfirm => 'تأكيد النقل';
+
+  @override
+  String transferConfirmUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تأكيد النقل ($count وحدة)',
+      many: 'تأكيد النقل ($count وحدة)',
+      few: 'تأكيد النقل ($count وحدات)',
+      two: 'تأكيد النقل (وحدتان)',
+      one: 'تأكيد النقل (وحدة واحدة)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferCancel => 'إلغاء والعودة إلى المخزون';
 }
