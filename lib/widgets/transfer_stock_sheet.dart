@@ -11,6 +11,7 @@ import '../providers/inventory_provider.dart';
 import '../providers/product_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/inventory_design.dart';
+import '../utils/error_text.dart';
 import 'ltr_text.dart';
 
 const _p50 = Color(0xFFFAF5FF);
@@ -311,7 +312,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = e.toString().replaceAll('Exception: ', '');
+        _error = errorText(e);
       });
     }
   }

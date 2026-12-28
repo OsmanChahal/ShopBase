@@ -4825,6 +4825,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect to the internet to access this screen'**
   String get offlineSubtitle;
+
+  /// No description provided for @syncAllSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes synced'**
+  String get syncAllSynced;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes are pending and will sync automatically'**
+  String get syncPending;
+
+  /// No description provided for @syncRejectedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'A change was rejected: {reason}'**
+  String syncRejectedOne(String reason);
+
+  /// Shown when two or more queued changes were refused by the server; reason is the last refusal
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} changes were rejected. Last: {reason}}}'**
+  String syncRejectedMany(int count, String reason);
+
+  /// No description provided for @errorNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission for this change'**
+  String get errorNoPermission;
+
+  /// No description provided for @errorAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'That already exists'**
+  String get errorAlreadyExists;
+
+  /// No description provided for @errorServerInsufficientStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient stock: have {have}, need {need}'**
+  String errorServerInsufficientStock(String have, String need);
+
+  /// No description provided for @errorServerRefundNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed to refund this sale'**
+  String get errorServerRefundNotAllowed;
+
+  /// No description provided for @errorServerProductInventoryMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Product and inventory do not belong to the same business'**
+  String get errorServerProductInventoryMismatch;
+
+  /// No description provided for @errorServerRefundSaleMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund does not belong to the sale'**
+  String get errorServerRefundSaleMismatch;
+
+  /// No description provided for @errorServerRefundTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund is more than was sold'**
+  String get errorServerRefundTooMuch;
+
+  /// No description provided for @errorServerRefundItemNotInSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded item is not part of this sale'**
+  String get errorServerRefundItemNotInSale;
+
+  /// No description provided for @errorServerRefundSaleItemNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale item not found for refund'**
+  String get errorServerRefundSaleItemNotFound;
+
+  /// No description provided for @errorServerRefundSaleNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale not found for refund'**
+  String get errorServerRefundSaleNotFound;
+
+  /// No description provided for @errorServerUnknownStockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown stock reason: {reason}'**
+  String errorServerUnknownStockReason(String reason);
+
+  /// No description provided for @errorInventoryNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory name is required'**
+  String get errorInventoryNameRequired;
+
+  /// No description provided for @errorInventoryNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the name under {max} characters'**
+  String errorInventoryNameTooLong(int max);
+
+  /// No description provided for @errorInventoryNameDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'An inventory with this name already exists'**
+  String get errorInventoryNameDuplicate;
+
+  /// No description provided for @errorInventoryNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory not found'**
+  String get errorInventoryNotFound;
+
+  /// No description provided for @errorInventoryNotFoundOrArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory not found or archived'**
+  String get errorInventoryNotFoundOrArchived;
+
+  /// No description provided for @errorInventoryLastActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot archive the last active inventory'**
+  String get errorInventoryLastActive;
+
+  /// No description provided for @errorInventoryHoldsUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory still holds {units} units. Transfer them out first'**
+  String errorInventoryHoldsUnits(int units);
+
+  /// No description provided for @errorOwnerAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner or an admin can manage inventories'**
+  String get errorOwnerAdminOnly;
+
+  /// No description provided for @errorNoMovePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to move stock'**
+  String get errorNoMovePermission;
+
+  /// No description provided for @errorTransferSameInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Source and destination must differ'**
+  String get errorTransferSameInventory;
+
+  /// No description provided for @errorTransferNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items to transfer'**
+  String get errorTransferNoItems;
+
+  /// No description provided for @errorTransferQuantityPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantities must be above 0'**
+  String get errorTransferQuantityPositive;
+
+  /// No description provided for @errorTransferInsufficientStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient stock for \"{name}\": have {have}, need {need}'**
+  String errorTransferInsufficientStock(String name, int have, int need);
+
+  /// No description provided for @errorProductNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Product not found'**
+  String get errorProductNotFound;
+
+  /// No description provided for @errorProductNotStockedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Product is not stocked in this inventory'**
+  String get errorProductNotStockedHere;
+
+  /// No description provided for @errorStockBelowZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock cannot go below zero.'**
+  String get errorStockBelowZero;
+
+  /// No description provided for @errorRefundNegativeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash amounts cannot be negative'**
+  String get errorRefundNegativeCash;
+
+  /// No description provided for @errorRefundWhishNoCash.
+  ///
+  /// In en, this message translates to:
+  /// **'A Whish refund has no cash amounts'**
+  String get errorRefundWhishNoCash;
+
+  /// No description provided for @errorRefundNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to refund'**
+  String get errorRefundNothing;
+
+  /// No description provided for @errorRefundQuantityMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity must be at least 1: {product}'**
+  String errorRefundQuantityMin(String product);
+
+  /// No description provided for @errorRefundOnlyLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {left} of {product} can be refunded'**
+  String errorRefundOnlyLeft(int left, String product);
+
+  /// No description provided for @errorOnlyLeftInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} left in stock'**
+  String errorOnlyLeftInStock(int count);
+
+  /// No description provided for @errorOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is out of stock'**
+  String errorOutOfStock(String name);
+
+  /// amount is a formatted USD amount such as $2.50
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received is short by {amount}'**
+  String errorCashShort(String amount);
+
+  /// No description provided for @errorCartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart is empty'**
+  String get errorCartEmpty;
+
+  /// No description provided for @errorItemNotStockedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is not stocked in this inventory'**
+  String errorItemNotStockedHere(String name);
+
+  /// No description provided for @errorProductGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Product \"{name}\" no longer exists'**
+  String errorProductGone(String name);
+
+  /// No description provided for @errorNotEnoughStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock for \"{name}\". Requested: {requested}, Available: {available}'**
+  String errorNotEnoughStock(String name, int requested, int available);
 }
 
 class _AppLocalizationsDelegate

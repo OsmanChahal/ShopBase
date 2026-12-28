@@ -2976,4 +2976,178 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offlineSubtitle => 'اتصل بالإنترنت للوصول إلى هذه الصفحة';
+
+  @override
+  String get syncAllSynced => 'تمت مزامنة كل التغييرات';
+
+  @override
+  String get syncPending => 'بعض التغييرات بانتظار المزامنة وستُزامَن تلقائياً';
+
+  @override
+  String syncRejectedOne(String reason) {
+    return 'تم رفض تغيير: $reason';
+  }
+
+  @override
+  String syncRejectedMany(int count, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم رفض $count تغيير. آخرها: $reason',
+      many: 'تم رفض $count تغييراً. آخرها: $reason',
+      few: 'تم رفض $count تغييرات. آخرها: $reason',
+      two: 'تم رفض تغييرين. آخرها: $reason',
+      one: 'تم رفض تغيير واحد. آخرها: $reason',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorNoPermission => 'ليست لديك صلاحية لهذا التغيير';
+
+  @override
+  String get errorAlreadyExists => 'هذا موجود مسبقاً';
+
+  @override
+  String errorServerInsufficientStock(String have, String need) {
+    return 'الكمية غير كافية: المتوفر $have، المطلوب $need';
+  }
+
+  @override
+  String get errorServerRefundNotAllowed => 'غير مسموح بإرجاع هذا البيع';
+
+  @override
+  String get errorServerProductInventoryMismatch =>
+      'المنتج والفرع لا يتبعان المتجر نفسه';
+
+  @override
+  String get errorServerRefundSaleMismatch => 'هذا الإرجاع لا يخص هذا البيع';
+
+  @override
+  String get errorServerRefundTooMuch => 'الإرجاع أكثر مما تم بيعه';
+
+  @override
+  String get errorServerRefundItemNotInSale =>
+      'الصنف المُرجَع ليس من هذا البيع';
+
+  @override
+  String get errorServerRefundSaleItemNotFound =>
+      'لم يُعثر على صنف البيع المراد إرجاعه';
+
+  @override
+  String get errorServerRefundSaleNotFound =>
+      'لم يُعثر على البيع المراد إرجاعه';
+
+  @override
+  String errorServerUnknownStockReason(String reason) {
+    return 'سبب غير معروف لحركة المخزون: $reason';
+  }
+
+  @override
+  String get errorInventoryNameRequired => 'اسم الفرع مطلوب';
+
+  @override
+  String errorInventoryNameTooLong(int max) {
+    return 'اجعل الاسم أقل من $max حرفاً';
+  }
+
+  @override
+  String get errorInventoryNameDuplicate => 'يوجد فرع بهذا الاسم مسبقاً';
+
+  @override
+  String get errorInventoryNotFound => 'لم يُعثر على الفرع';
+
+  @override
+  String get errorInventoryNotFoundOrArchived => 'الفرع غير موجود أو مؤرشف';
+
+  @override
+  String get errorInventoryLastActive => 'لا يمكن أرشفة آخر فرع نشط';
+
+  @override
+  String errorInventoryHoldsUnits(int units) {
+    return 'لا يزال في الفرع $units وحدة. انقلها منه أولاً';
+  }
+
+  @override
+  String get errorOwnerAdminOnly => 'فقط المالك أو المسؤول يمكنه إدارة الفروع';
+
+  @override
+  String get errorNoMovePermission => 'ليست لديك صلاحية لنقل البضاعة';
+
+  @override
+  String get errorTransferSameInventory =>
+      'يجب أن يختلف الفرع المصدر عن الوجهة';
+
+  @override
+  String get errorTransferNoItems => 'لا أصناف للنقل';
+
+  @override
+  String get errorTransferQuantityPositive => 'يجب أن تكون الكميات أكبر من 0';
+
+  @override
+  String errorTransferInsufficientStock(String name, int have, int need) {
+    return 'الكمية غير كافية لـ\"$name\": المتوفر $have، المطلوب $need';
+  }
+
+  @override
+  String get errorProductNotFound => 'لم يُعثر على المنتج';
+
+  @override
+  String get errorProductNotStockedHere =>
+      'هذا المنتج غير موجود في مخزون هذا الفرع';
+
+  @override
+  String get errorStockBelowZero => 'لا يمكن أن يقل المخزون عن صفر.';
+
+  @override
+  String get errorRefundNegativeCash => 'لا يمكن أن تكون المبالغ النقدية سالبة';
+
+  @override
+  String get errorRefundWhishNoCash => 'الإرجاع عبر Whish لا يتضمن مبالغ نقدية';
+
+  @override
+  String get errorRefundNothing => 'لا شيء لإرجاعه';
+
+  @override
+  String errorRefundQuantityMin(String product) {
+    return 'يجب أن تكون الكمية 1 على الأقل: $product';
+  }
+
+  @override
+  String errorRefundOnlyLeft(int left, String product) {
+    return 'يمكن إرجاع $left فقط من $product';
+  }
+
+  @override
+  String errorOnlyLeftInStock(int count) {
+    return 'تبقّى $count فقط في المخزون';
+  }
+
+  @override
+  String errorOutOfStock(String name) {
+    return '$name غير متوفر في المخزون';
+  }
+
+  @override
+  String errorCashShort(String amount) {
+    return 'المبلغ النقدي المستلم ناقص $amount';
+  }
+
+  @override
+  String get errorCartEmpty => 'السلة فارغة';
+
+  @override
+  String errorItemNotStockedHere(String name) {
+    return '\"$name\" غير موجود في مخزون هذا الفرع';
+  }
+
+  @override
+  String errorProductGone(String name) {
+    return 'المنتج \"$name\" لم يعد موجوداً';
+  }
+
+  @override
+  String errorNotEnoughStock(String name, int requested, int available) {
+    return 'المخزون غير كافٍ لـ\"$name\". المطلوب: $requested، المتوفر: $available';
+  }
 }

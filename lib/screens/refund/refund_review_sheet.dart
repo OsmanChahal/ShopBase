@@ -86,7 +86,7 @@ class _RefundReviewSheetState extends ConsumerState<RefundReviewSheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = e is RefundException ? e.message : errorText(e);
+        _error = errorText(e);
       });
     }
   }

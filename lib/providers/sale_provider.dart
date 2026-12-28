@@ -11,6 +11,7 @@ import '../utils/cash_payment.dart';
 import 'auth_provider.dart';
 import 'customer_provider.dart';
 import 'product_provider.dart';
+import '../utils/app_error.dart';
 
 /// Provides the SaleService instance (still used by CRM customer detail screen).
 final saleServiceProvider = Provider<SaleService>((ref) {
@@ -97,10 +98,8 @@ SalePaymentDetails salePaymentDetails({
     mode: payment.changeMode,
   );
   if (cash.isShort) {
-    throw Exception(
-      'Cash received is short by '
-      '\$${cash.shortUsd(exchangeRate).toStringAsFixed(2)}',
-    );
+    final short = '\$${cash.shortUsd(exchangeRate).toStringAsFixed(2)}';
+    throw AppError((l) => l.errorCashShort(short));
   }
 
   return SalePaymentDetails(
@@ -145,7 +144,7 @@ class SaleActions {
     CheckoutPayment? payment,
   }) async {
     if (cartItems.isEmpty) {
-      throw Exception('Cart is empty');
+      throw AppError((l) => l.errorCartEmpty);
     }
 
     final inventoryId = await ref.read(
@@ -161,22 +160,20 @@ class SaleActions {
           inventoryId,
         );
         if (stock == null) {
-          throw Exception(
-            '"${item.productName}" is not stocked in this inventory',
-          );
+          throw AppError((l) => l.errorItemNotStockedHere(item.productName));
         }
         available = stock.quantity;
       } else {
         final product = await _productRepo.getProductById(item.productId);
         if (product == null) {
-          throw Exception('Product "${item.productName}" no longer exists');
+          throw AppError((l) => l.errorProductGone(item.productName));
         }
         available = product.quantity;
       }
       if (available < item.quantity) {
-        throw Exception(
-          'Not enough stock for "${item.productName}". '
-          'Requested: ${item.quantity}, Available: $available',
+        throw AppError(
+          (l) =>
+              l.errorNotEnoughStock(item.productName, item.quantity, available),
         );
       }
     }

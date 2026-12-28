@@ -7,6 +7,7 @@ import '../providers/inventory_actions_provider.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/staff_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/error_text.dart';
 import 'location_form_widgets.dart';
 import '../constants/permissions.dart';
 
@@ -51,7 +52,7 @@ Future<void> saveAccessGrant(
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(e.toString().replaceAll('Exception: ', '')),
+        content: Text(errorText(e)),
         backgroundColor: AppColors.statusError,
       ),
     );

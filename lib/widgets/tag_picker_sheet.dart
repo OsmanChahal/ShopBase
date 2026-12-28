@@ -4,6 +4,7 @@ import '../models/tag.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/tag_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/error_text.dart';
 
 /// Maximum number of tags allowed per customer.
 const int kMaxTagsPerCustomer = 4;
@@ -80,7 +81,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
           SnackBar(
             content: Text(
               _l.tagPickerAddFailed(
-                e.toString().replaceAll('Exception: ', ''),
+                errorText(e),
               ),
             ),
           ),
@@ -111,7 +112,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
       if (mounted) {
         setState(() {
           _isCreating = false;
-          _errorText = e.toString().replaceAll('Exception: ', '');
+          _errorText = errorText(e);
         });
       }
     }

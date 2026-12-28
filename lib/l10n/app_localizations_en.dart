@@ -2799,4 +2799,179 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineSubtitle => 'Connect to the internet to access this screen';
+
+  @override
+  String get syncAllSynced => 'All changes synced';
+
+  @override
+  String get syncPending =>
+      'Some changes are pending and will sync automatically';
+
+  @override
+  String syncRejectedOne(String reason) {
+    return 'A change was rejected: $reason';
+  }
+
+  @override
+  String syncRejectedMany(int count, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes were rejected. Last: $reason',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorNoPermission => 'You don\'t have permission for this change';
+
+  @override
+  String get errorAlreadyExists => 'That already exists';
+
+  @override
+  String errorServerInsufficientStock(String have, String need) {
+    return 'Insufficient stock: have $have, need $need';
+  }
+
+  @override
+  String get errorServerRefundNotAllowed => 'Not allowed to refund this sale';
+
+  @override
+  String get errorServerProductInventoryMismatch =>
+      'Product and inventory do not belong to the same business';
+
+  @override
+  String get errorServerRefundSaleMismatch =>
+      'Refund does not belong to the sale';
+
+  @override
+  String get errorServerRefundTooMuch => 'Refund is more than was sold';
+
+  @override
+  String get errorServerRefundItemNotInSale =>
+      'Refunded item is not part of this sale';
+
+  @override
+  String get errorServerRefundSaleItemNotFound =>
+      'Sale item not found for refund';
+
+  @override
+  String get errorServerRefundSaleNotFound => 'Sale not found for refund';
+
+  @override
+  String errorServerUnknownStockReason(String reason) {
+    return 'Unknown stock reason: $reason';
+  }
+
+  @override
+  String get errorInventoryNameRequired => 'Inventory name is required';
+
+  @override
+  String errorInventoryNameTooLong(int max) {
+    return 'Keep the name under $max characters';
+  }
+
+  @override
+  String get errorInventoryNameDuplicate =>
+      'An inventory with this name already exists';
+
+  @override
+  String get errorInventoryNotFound => 'Inventory not found';
+
+  @override
+  String get errorInventoryNotFoundOrArchived =>
+      'Inventory not found or archived';
+
+  @override
+  String get errorInventoryLastActive =>
+      'Cannot archive the last active inventory';
+
+  @override
+  String errorInventoryHoldsUnits(int units) {
+    return 'Inventory still holds $units units. Transfer them out first';
+  }
+
+  @override
+  String get errorOwnerAdminOnly =>
+      'Only the owner or an admin can manage inventories';
+
+  @override
+  String get errorNoMovePermission =>
+      'You don\'t have permission to move stock';
+
+  @override
+  String get errorTransferSameInventory => 'Source and destination must differ';
+
+  @override
+  String get errorTransferNoItems => 'No items to transfer';
+
+  @override
+  String get errorTransferQuantityPositive => 'Quantities must be above 0';
+
+  @override
+  String errorTransferInsufficientStock(String name, int have, int need) {
+    return 'Insufficient stock for \"$name\": have $have, need $need';
+  }
+
+  @override
+  String get errorProductNotFound => 'Product not found';
+
+  @override
+  String get errorProductNotStockedHere =>
+      'Product is not stocked in this inventory';
+
+  @override
+  String get errorStockBelowZero => 'Stock cannot go below zero.';
+
+  @override
+  String get errorRefundNegativeCash => 'Cash amounts cannot be negative';
+
+  @override
+  String get errorRefundWhishNoCash => 'A Whish refund has no cash amounts';
+
+  @override
+  String get errorRefundNothing => 'Nothing to refund';
+
+  @override
+  String errorRefundQuantityMin(String product) {
+    return 'Quantity must be at least 1: $product';
+  }
+
+  @override
+  String errorRefundOnlyLeft(int left, String product) {
+    return 'Only $left of $product can be refunded';
+  }
+
+  @override
+  String errorOnlyLeftInStock(int count) {
+    return 'Only $count left in stock';
+  }
+
+  @override
+  String errorOutOfStock(String name) {
+    return '$name is out of stock';
+  }
+
+  @override
+  String errorCashShort(String amount) {
+    return 'Cash received is short by $amount';
+  }
+
+  @override
+  String get errorCartEmpty => 'Cart is empty';
+
+  @override
+  String errorItemNotStockedHere(String name) {
+    return '\"$name\" is not stocked in this inventory';
+  }
+
+  @override
+  String errorProductGone(String name) {
+    return 'Product \"$name\" no longer exists';
+  }
+
+  @override
+  String errorNotEnoughStock(String name, int requested, int available) {
+    return 'Not enough stock for \"$name\". Requested: $requested, Available: $available';
+  }
 }

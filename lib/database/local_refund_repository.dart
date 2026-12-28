@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../models/refund.dart';
 import 'app_database.dart';
 import 'sync_queue_repository.dart';
+import '../utils/app_error.dart';
 
 const _uuid = Uuid();
 
@@ -22,9 +23,15 @@ class RefundLineInput {
 }
 
 /// A refund request the app must not record (nothing was written).
-class RefundException implements Exception {
-  final String message;
-  const RefundException(this.message);
+/// Its text follows the app's language through `errorText(e)`.
+class RefundException extends AppError {
+  const RefundException(super.text);
+
+  /// For a check no screen shows: the same English text in every language.
+  RefundException.internal(String message) : super((_) => message);
+
+  /// The English text.
+  String get message => text(englishLocalizations);
 
   @override
   String toString() => 'RefundException: $message';
@@ -174,22 +181,22 @@ class LocalRefundRepository {
     // a refund saved locally but never queued for sync.
     return _db.transaction(() async {
       if (!RefundMethod.all.contains(refundMethod)) {
-        throw RefundException('Unknown refund method: $refundMethod');
+        throw RefundException.internal('Unknown refund method: $refundMethod');
       }
       if (cashUsd < 0 || cashLbp < 0) {
-        throw const RefundException('Cash amounts cannot be negative');
+        throw RefundException((l) => l.errorRefundNegativeCash);
       }
       if (refundMethod == RefundMethod.whish && (cashUsd > 0 || cashLbp > 0)) {
-        throw const RefundException('A Whish refund has no cash amounts');
+        throw RefundException((l) => l.errorRefundWhishNoCash);
       }
       if (lines.isEmpty) {
-        throw const RefundException('Nothing to refund');
+        throw RefundException((l) => l.errorRefundNothing);
       }
 
       final sale = await (_db.select(
         _db.localSales,
       )..where((t) => t.id.equals(saleId))).getSingleOrNull();
-      if (sale == null) throw RefundException('Unknown sale: $saleId');
+      if (sale == null) throw RefundException.internal('Unknown sale: $saleId');
 
       final saleItems = {
         for (final i in await (_db.select(
@@ -202,21 +209,25 @@ class LocalRefundRepository {
       final seen = <String>{};
       for (final line in lines) {
         if (!seen.add(line.saleItemId)) {
-          throw RefundException('Item listed twice: ${line.saleItemId}');
+          throw RefundException.internal(
+            'Item listed twice: ${line.saleItemId}',
+          );
         }
         final item = saleItems[line.saleItemId];
         if (item == null) {
-          throw RefundException('Item is not in this sale: ${line.saleItemId}');
+          throw RefundException.internal(
+            'Item is not in this sale: ${line.saleItemId}',
+          );
         }
         if (line.quantity <= 0) {
           throw RefundException(
-            'Quantity must be at least 1: ${item.productNameSnapshot}',
+            (l) => l.errorRefundQuantityMin(item.productNameSnapshot),
           );
         }
         final left = item.quantity - (alreadyRefunded[item.id] ?? 0);
         if (line.quantity > left) {
           throw RefundException(
-            'Only $left of ${item.productNameSnapshot} can be refunded',
+            (l) => l.errorRefundOnlyLeft(left, item.productNameSnapshot),
           );
         }
       }
