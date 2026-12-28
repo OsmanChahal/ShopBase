@@ -2487,4 +2487,233 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagPickerCreate => 'Create & Add';
+
+  @override
+  String get permissionViewDashboard => 'View Dashboard';
+
+  @override
+  String get permissionViewCrmOverview => 'View CRM Overview';
+
+  @override
+  String get permissionManageCustomers => 'Manage Customers';
+
+  @override
+  String get permissionManageCustomersDetailed =>
+      'Manage Customers (View/Edit profiles, tags, WhatsApp)';
+
+  @override
+  String get permissionViewInventory => 'View Inventory';
+
+  @override
+  String get permissionEditInventory => 'Edit Inventory';
+
+  @override
+  String get permissionEditInventoryDetailed =>
+      'Edit Inventory (Add/Edit/Delete products, adjust stock)';
+
+  @override
+  String get permissionUsePos => 'Use POS';
+
+  @override
+  String get permissionUsePosDetailed => 'Use POS (Make sales/checkout)';
+
+  @override
+  String get permissionProcessRefunds => 'Process Refunds';
+
+  @override
+  String get permissionProcessRefundsDetailed =>
+      'Process Refunds (Return items and give money back)';
+
+  @override
+  String get permissionManageExpenses => 'Manage Expenses';
+
+  @override
+  String get staffStatusInvited => 'invited';
+
+  @override
+  String get staffStatusAwaiting => 'awaiting approval';
+
+  @override
+  String get staffStatusAccepted => 'accepted';
+
+  @override
+  String get staffStatusActive => 'active';
+
+  @override
+  String get staffStatusDeclined => 'declined';
+
+  @override
+  String get staffStatusInactive => 'inactive';
+
+  @override
+  String get staffTabMembers => 'Staff Members';
+
+  @override
+  String get staffTabInvitations => 'Invitations';
+
+  @override
+  String get staffMembersLoadFailed => 'Failed to load staff members';
+
+  @override
+  String get staffMembersEmpty => 'No active staff members';
+
+  @override
+  String get staffAddButton => 'Add Staff';
+
+  @override
+  String get staffMemberFallback => 'Staff Member';
+
+  @override
+  String staffMemberSummary(int count, String status) {
+    return '$count permissions • $status';
+  }
+
+  @override
+  String get staffInvitationsLoadFailed => 'Failed to load invitations';
+
+  @override
+  String get staffInvitationsEmpty => 'No staff invitations';
+
+  @override
+  String get staffDecline => 'Decline';
+
+  @override
+  String get staffAccept => 'Accept';
+
+  @override
+  String staffAcceptFailed(String error) {
+    return 'Failed to accept: $error';
+  }
+
+  @override
+  String get staffDeclineTitle => 'Decline Request?';
+
+  @override
+  String get staffDeclineBody =>
+      'Are you sure you want to decline this staff member?';
+
+  @override
+  String staffDeclineFailed(String error) {
+    return 'Failed to decline: $error';
+  }
+
+  @override
+  String get staffCancelTitle => 'Cancel Invitation?';
+
+  @override
+  String get staffCancelBody =>
+      'Are you sure you want to cancel this invitation?';
+
+  @override
+  String get staffCancelKeep => 'Keep';
+
+  @override
+  String get staffCancelConfirm => 'Cancel Invite';
+
+  @override
+  String get staffCancelled => 'Invitation cancelled.';
+
+  @override
+  String staffCancelFailed(String error) {
+    return 'Failed to cancel: $error';
+  }
+
+  @override
+  String get staffAddEmailRequired => 'Please enter an email address';
+
+  @override
+  String get staffAddEmailInvalid => 'Please enter a valid email address';
+
+  @override
+  String get staffAddEmailTaken =>
+      'This email already has a pending or accepted invitation.';
+
+  @override
+  String staffAddSent(String email) {
+    return 'Invitation sent to $email';
+  }
+
+  @override
+  String get staffAddWho => 'Who are you inviting?';
+
+  @override
+  String get staffAddWhoHint =>
+      'Enter the email address they will use to sign in.';
+
+  @override
+  String get staffAddEmailLabel => 'Email Address';
+
+  @override
+  String get staffAddSetPermissions => 'Set Permissions';
+
+  @override
+  String get staffAddSetPermissionsHint =>
+      'Choose what this staff member can access.';
+
+  @override
+  String get staffAddReview => 'Review Invitation';
+
+  @override
+  String get staffAddPermissions => 'Permissions';
+
+  @override
+  String staffAddGranted(int count) {
+    return '$count permissions granted';
+  }
+
+  @override
+  String get staffAddBack => 'Back';
+
+  @override
+  String get staffAddNext => 'Next';
+
+  @override
+  String get staffAddFinish => 'Finish';
+
+  @override
+  String get staffEditSaved => 'Permissions updated successfully.';
+
+  @override
+  String staffEditSaveFailed(String error) {
+    return 'Failed to update: $error';
+  }
+
+  @override
+  String get staffEditDeactivate => 'Deactivate';
+
+  @override
+  String get staffEditReactivate => 'Reactivate';
+
+  @override
+  String get staffEditDeactivateTitle => 'Deactivate Staff Member?';
+
+  @override
+  String get staffEditReactivateTitle => 'Reactivate Staff Member?';
+
+  @override
+  String get staffEditDeactivateBody =>
+      'Are you sure you want to Deactivate this staff member?';
+
+  @override
+  String get staffEditReactivateBody =>
+      'Are you sure you want to Reactivate this staff member?';
+
+  @override
+  String staffEditNowStatus(String status) {
+    return 'Staff member is now $status.';
+  }
+
+  @override
+  String staffEditStatusFailed(String error) {
+    return 'Failed to update status: $error';
+  }
+
+  @override
+  String get staffEditPermissions => 'Edit Permissions';
+
+  @override
+  String get staffEditLocationAccess => 'Location access';
+
+  @override
+  String get staffEditSave => 'Save Permissions';
 }

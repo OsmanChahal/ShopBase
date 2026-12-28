@@ -8,6 +8,9 @@ import '../theme/app_colors.dart';
 import '../widgets/inventory_access_widgets.dart';
 import '../utils/error_text.dart';
 import '../constants/permissions.dart';
+import '../l10n/app_localizations.dart';
+import '../utils/staff_labels.dart';
+import '../widgets/ltr_text.dart';
 
 part 'manage_staff/edit_staff_member_sheet.dart';
 part 'manage_staff/add_staff_flow_screen.dart';
@@ -67,15 +70,16 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
     final invitationsAsync = ref.watch(staffInvitationsProvider);
     final membersAsync = ref.watch(staffMembersProvider);
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Staff'),
+        title: Text(l.menuManageStaff),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(text: 'Staff Members'),
-            Tab(text: 'Invitations'),
+          tabs: [
+            Tab(text: l.staffTabMembers),
+            Tab(text: l.staffTabInvitations),
           ],
         ),
       ),
@@ -92,14 +96,11 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                 color: theme.colorScheme.error,
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Failed to load staff members',
-                textAlign: TextAlign.center,
-              ),
+              Text(l.staffMembersLoadFailed, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => ref.invalidate(staffMembersProvider),
-                child: const Text('Retry'),
+                child: Text(l.commonRetry),
               ),
             ]),
             data: (members) {
@@ -112,7 +113,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No active staff members',
+                    l.staffMembersEmpty,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: AppColors.textGray,
@@ -122,7 +123,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                   ElevatedButton.icon(
                     onPressed: () => _openAddStaffFlow(context),
                     icon: const Icon(Icons.person_add),
-                    label: const Text('Add Staff'),
+                    label: Text(l.staffAddButton),
                   ),
                 ]);
               }
@@ -149,7 +150,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                         ),
                       ),
                       title: Text(
-                        member.displayName ?? 'Staff Member',
+                        member.displayName ?? l.staffMemberFallback,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -164,7 +165,10 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${member.permissions.values.where((v) => v).length} permissions • ${member.status}',
+                            l.staffMemberSummary(
+                              member.permissions.values.where((v) => v).length,
+                              staffStatusLabel(l, member.status),
+                            ),
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textGray,
@@ -196,14 +200,11 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                 color: theme.colorScheme.error,
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Failed to load invitations',
-                textAlign: TextAlign.center,
-              ),
+              Text(l.staffInvitationsLoadFailed, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => ref.invalidate(staffInvitationsProvider),
-                child: const Text('Retry'),
+                child: Text(l.commonRetry),
               ),
             ]),
             data: (invitations) {
@@ -216,7 +217,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No staff invitations',
+                    l.staffInvitationsEmpty,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: AppColors.textGray,
@@ -226,7 +227,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                   ElevatedButton.icon(
                     onPressed: () => _openAddStaffFlow(context),
                     icon: const Icon(Icons.person_add),
-                    label: const Text('Add Staff'),
+                    label: Text(l.staffAddButton),
                   ),
                 ]);
               }
@@ -288,7 +289,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                                     onPressed: () =>
                                         _handleDecline(context, inv.id),
                                     icon: const Icon(Icons.close),
-                                    label: const Text('Decline'),
+                                    label: Text(l.staffDecline),
                                     style: TextButton.styleFrom(
                                       foregroundColor: AppColors.statusError,
                                     ),
@@ -297,7 +298,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                                     onPressed: () =>
                                         _handleAccept(context, inv.id),
                                     icon: const Icon(Icons.check),
-                                    label: const Text('Accept'),
+                                    label: Text(l.staffAccept),
                                     style: TextButton.styleFrom(
                                       foregroundColor: AppColors.statusSuccess,
                                     ),
@@ -307,7 +308,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
                                   onPressed: () =>
                                       _handleCancelInvitation(context, inv.id),
                                   icon: const Icon(Icons.delete_outline),
-                                  label: const Text('Cancel'),
+                                  label: Text(l.commonCancel),
                                   style: TextButton.styleFrom(
                                     foregroundColor: AppColors.textGray,
                                   ),
@@ -327,7 +328,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openAddStaffFlow(context),
         icon: const Icon(Icons.person_add),
-        label: const Text('Add Staff'),
+        label: Text(l.staffAddButton),
       ),
     );
   }
@@ -335,14 +336,16 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
   Widget _buildStatusBadge(String status) {
     Color bgColor;
     Color textColor;
-    String label = status.toUpperCase();
+    final label = staffStatusLabel(
+      AppLocalizations.of(context),
+      status,
+    ).toUpperCase();
 
     switch (status) {
       case 'invited':
       case 'awaiting_approval':
         bgColor = AppColors.warningOrangeBg;
         textColor = AppColors.warningOrange;
-        if (status == 'awaiting_approval') label = 'AWAITING APPROVAL';
         break;
       case 'accepted':
       case 'active':
@@ -426,7 +429,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to accept: $e'),
+            content: Text(AppLocalizations.of(context).staffAcceptFailed('$e')),
             backgroundColor: AppColors.statusError,
           ),
         );
@@ -438,20 +441,18 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Decline Request?'),
-        content: const Text(
-          'Are you sure you want to decline this staff member?',
-        ),
+        title: Text(AppLocalizations.of(ctx).staffDeclineTitle),
+        content: Text(AppLocalizations.of(ctx).staffDeclineBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(ctx).commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Decline',
-              style: TextStyle(color: AppColors.statusError),
+            child: Text(
+              AppLocalizations.of(ctx).staffDecline,
+              style: const TextStyle(color: AppColors.statusError),
             ),
           ),
         ],
@@ -469,7 +470,9 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to decline: $e'),
+            content: Text(
+              AppLocalizations.of(context).staffDeclineFailed('$e'),
+            ),
             backgroundColor: AppColors.statusError,
           ),
         );
@@ -484,18 +487,18 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Invitation?'),
-        content: const Text('Are you sure you want to cancel this invitation?'),
+        title: Text(AppLocalizations.of(ctx).staffCancelTitle),
+        content: Text(AppLocalizations.of(ctx).staffCancelBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep'),
+            child: Text(AppLocalizations.of(ctx).staffCancelKeep),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Cancel Invite',
-              style: TextStyle(color: AppColors.statusError),
+            child: Text(
+              AppLocalizations.of(ctx).staffCancelConfirm,
+              style: const TextStyle(color: AppColors.statusError),
             ),
           ),
         ],
@@ -507,8 +510,8 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
       await ref.read(staffServiceProvider).cancelInvitation(invitationId);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Invitation cancelled.'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).staffCancelled),
             backgroundColor: AppColors.statusSuccess,
           ),
         );
@@ -518,7 +521,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to cancel: $e'),
+            content: Text(AppLocalizations.of(context).staffCancelFailed('$e')),
             backgroundColor: AppColors.statusError,
           ),
         );

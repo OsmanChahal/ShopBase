@@ -4267,6 +4267,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create & Add'**
   String get tagPickerCreate;
+
+  /// No description provided for @permissionViewDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'View Dashboard'**
+  String get permissionViewDashboard;
+
+  /// No description provided for @permissionViewCrmOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'View CRM Overview'**
+  String get permissionViewCrmOverview;
+
+  /// No description provided for @permissionManageCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Customers'**
+  String get permissionManageCustomers;
+
+  /// No description provided for @permissionManageCustomersDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Customers (View/Edit profiles, tags, WhatsApp)'**
+  String get permissionManageCustomersDetailed;
+
+  /// No description provided for @permissionViewInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'View Inventory'**
+  String get permissionViewInventory;
+
+  /// No description provided for @permissionEditInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Inventory'**
+  String get permissionEditInventory;
+
+  /// No description provided for @permissionEditInventoryDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Inventory (Add/Edit/Delete products, adjust stock)'**
+  String get permissionEditInventoryDetailed;
+
+  /// No description provided for @permissionUsePos.
+  ///
+  /// In en, this message translates to:
+  /// **'Use POS'**
+  String get permissionUsePos;
+
+  /// No description provided for @permissionUsePosDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Use POS (Make sales/checkout)'**
+  String get permissionUsePosDetailed;
+
+  /// No description provided for @permissionProcessRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Process Refunds'**
+  String get permissionProcessRefunds;
+
+  /// No description provided for @permissionProcessRefundsDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Process Refunds (Return items and give money back)'**
+  String get permissionProcessRefundsDetailed;
+
+  /// No description provided for @permissionManageExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Expenses'**
+  String get permissionManageExpenses;
+
+  /// Staff status; upper-cased on the English badge
+  ///
+  /// In en, this message translates to:
+  /// **'invited'**
+  String get staffStatusInvited;
+
+  /// No description provided for @staffStatusAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'awaiting approval'**
+  String get staffStatusAwaiting;
+
+  /// No description provided for @staffStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'accepted'**
+  String get staffStatusAccepted;
+
+  /// No description provided for @staffStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get staffStatusActive;
+
+  /// No description provided for @staffStatusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'declined'**
+  String get staffStatusDeclined;
+
+  /// No description provided for @staffStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'inactive'**
+  String get staffStatusInactive;
+
+  /// No description provided for @staffTabMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Members'**
+  String get staffTabMembers;
+
+  /// No description provided for @staffTabInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get staffTabInvitations;
+
+  /// No description provided for @staffMembersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load staff members'**
+  String get staffMembersLoadFailed;
+
+  /// No description provided for @staffMembersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active staff members'**
+  String get staffMembersEmpty;
+
+  /// No description provided for @staffAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Staff'**
+  String get staffAddButton;
+
+  /// Shown when a staff member has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Member'**
+  String get staffMemberFallback;
+
+  /// English has no singular form here on purpose (unchanged wording)
+  ///
+  /// In en, this message translates to:
+  /// **'{count} permissions • {status}'**
+  String staffMemberSummary(int count, String status);
+
+  /// No description provided for @staffInvitationsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load invitations'**
+  String get staffInvitationsLoadFailed;
+
+  /// No description provided for @staffInvitationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff invitations'**
+  String get staffInvitationsEmpty;
+
+  /// No description provided for @staffDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get staffDecline;
+
+  /// No description provided for @staffAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get staffAccept;
+
+  /// No description provided for @staffAcceptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to accept: {error}'**
+  String staffAcceptFailed(String error);
+
+  /// No description provided for @staffDeclineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline Request?'**
+  String get staffDeclineTitle;
+
+  /// No description provided for @staffDeclineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to decline this staff member?'**
+  String get staffDeclineBody;
+
+  /// No description provided for @staffDeclineFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to decline: {error}'**
+  String staffDeclineFailed(String error);
+
+  /// No description provided for @staffCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Invitation?'**
+  String get staffCancelTitle;
+
+  /// No description provided for @staffCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this invitation?'**
+  String get staffCancelBody;
+
+  /// No description provided for @staffCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get staffCancelKeep;
+
+  /// No description provided for @staffCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Invite'**
+  String get staffCancelConfirm;
+
+  /// No description provided for @staffCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation cancelled.'**
+  String get staffCancelled;
+
+  /// No description provided for @staffCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to cancel: {error}'**
+  String staffCancelFailed(String error);
+
+  /// No description provided for @staffAddEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an email address'**
+  String get staffAddEmailRequired;
+
+  /// No description provided for @staffAddEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address'**
+  String get staffAddEmailInvalid;
+
+  /// No description provided for @staffAddEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has a pending or accepted invitation.'**
+  String get staffAddEmailTaken;
+
+  /// No description provided for @staffAddSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent to {email}'**
+  String staffAddSent(String email);
+
+  /// No description provided for @staffAddWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who are you inviting?'**
+  String get staffAddWho;
+
+  /// No description provided for @staffAddWhoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address they will use to sign in.'**
+  String get staffAddWhoHint;
+
+  /// No description provided for @staffAddEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get staffAddEmailLabel;
+
+  /// No description provided for @staffAddSetPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Permissions'**
+  String get staffAddSetPermissions;
+
+  /// No description provided for @staffAddSetPermissionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what this staff member can access.'**
+  String get staffAddSetPermissionsHint;
+
+  /// No description provided for @staffAddReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Invitation'**
+  String get staffAddReview;
+
+  /// No description provided for @staffAddPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get staffAddPermissions;
+
+  /// English has no singular form here on purpose (unchanged wording)
+  ///
+  /// In en, this message translates to:
+  /// **'{count} permissions granted'**
+  String staffAddGranted(int count);
+
+  /// No description provided for @staffAddBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get staffAddBack;
+
+  /// No description provided for @staffAddNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get staffAddNext;
+
+  /// No description provided for @staffAddFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get staffAddFinish;
+
+  /// No description provided for @staffEditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions updated successfully.'**
+  String get staffEditSaved;
+
+  /// No description provided for @staffEditSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update: {error}'**
+  String staffEditSaveFailed(String error);
+
+  /// No description provided for @staffEditDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get staffEditDeactivate;
+
+  /// No description provided for @staffEditReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get staffEditReactivate;
+
+  /// No description provided for @staffEditDeactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate Staff Member?'**
+  String get staffEditDeactivateTitle;
+
+  /// No description provided for @staffEditReactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate Staff Member?'**
+  String get staffEditReactivateTitle;
+
+  /// No description provided for @staffEditDeactivateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to Deactivate this staff member?'**
+  String get staffEditDeactivateBody;
+
+  /// No description provided for @staffEditReactivateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to Reactivate this staff member?'**
+  String get staffEditReactivateBody;
+
+  /// No description provided for @staffEditNowStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff member is now {status}.'**
+  String staffEditNowStatus(String status);
+
+  /// No description provided for @staffEditStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update status: {error}'**
+  String staffEditStatusFailed(String error);
+
+  /// No description provided for @staffEditPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Permissions'**
+  String get staffEditPermissions;
+
+  /// No description provided for @staffEditLocationAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access'**
+  String get staffEditLocationAccess;
+
+  /// No description provided for @staffEditSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Permissions'**
+  String get staffEditSave;
 }
 
 class _AppLocalizationsDelegate

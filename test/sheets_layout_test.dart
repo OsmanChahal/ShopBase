@@ -157,7 +157,7 @@ Future<void> _pumpAddStaff(WidgetTester tester) async {
   await tester.pump();
   await tester.tap(find.byType(FloatingActionButton));
   await _settle(tester);
-  expect(find.text('Who are you inviting?'), findsOneWidget);
+  expect(find.text(l10nOf(tester).staffAddWho), findsOneWidget);
 }
 
 final _main = LocalInventory(

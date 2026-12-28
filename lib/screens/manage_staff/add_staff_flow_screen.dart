@@ -19,7 +19,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
   // Step 2: Permissions
   final Map<String, bool> _permissions = Permissions.noneGranted();
 
-  final Map<String, String> _permissionLabels = Permissions.detailedLabels;
+  AppLocalizations get _l => AppLocalizations.of(context);
 
   // Step 3: Finish
   bool _isSubmitting = false;
@@ -38,11 +38,11 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
   Future<void> _handleNextFromEmail() async {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      setState(() => _emailError = 'Please enter an email address');
+      setState(() => _emailError = _l.staffAddEmailRequired);
       return;
     }
     if (!_isValidEmail(email)) {
-      setState(() => _emailError = 'Please enter a valid email address');
+      setState(() => _emailError = _l.staffAddEmailInvalid);
       return;
     }
 
@@ -62,8 +62,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
       if (!mounted) return;
       if (isDuplicate) {
         setState(() {
-          _emailError =
-              'This email already has a pending or accepted invitation.';
+          _emailError = _l.staffAddEmailTaken;
         });
       } else {
         setState(() => _currentStep = 1);
@@ -96,7 +95,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Invitation sent to ${_emailController.text.trim()}'),
+            content: Text(_l.staffAddSent(_emailController.text.trim())),
             backgroundColor: AppColors.statusSuccess,
           ),
         );
@@ -121,7 +120,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Staff'),
+        title: Text(_l.staffAddButton),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.of(context).pop(),
@@ -157,15 +156,15 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Who are you inviting?',
+            _l.staffAddWho,
             style: Theme.of(
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Enter the email address they will use to sign in.',
-            style: TextStyle(color: AppColors.textGray),
+          Text(
+            _l.staffAddWhoHint,
+            style: const TextStyle(color: AppColors.textGray),
           ),
           const SizedBox(height: 24),
           TextField(
@@ -174,7 +173,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
             // Emails read left-to-right, also in Arabic.
             textDirection: TextDirection.ltr,
             decoration: InputDecoration(
-              labelText: 'Email Address',
+              labelText: _l.staffAddEmailLabel,
               hintText: 'e.g. employee@example.com',
               prefixIcon: const Icon(Icons.email_outlined),
               errorText: _emailError,
@@ -197,23 +196,23 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Text(
-            'Set Permissions',
+            _l.staffAddSetPermissions,
             style: Theme.of(
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
-            'Choose what this staff member can access.',
-            style: TextStyle(color: AppColors.textGray),
+            _l.staffAddSetPermissionsHint,
+            style: const TextStyle(color: AppColors.textGray),
           ),
         ),
         const SizedBox(height: 16),
         ..._permissions.keys.map((key) {
           return CheckboxListTile(
-            title: Text(_permissionLabels[key]!),
+            title: Text(permissionLabel(_l, key, detailed: true)),
             value: _permissions[key],
             activeColor: AppColors.primaryPurple,
             onChanged: (val) {
@@ -237,7 +236,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Review Invitation',
+            _l.staffAddReview,
             style: Theme.of(
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -250,12 +249,12 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Email',
-                    style: TextStyle(color: AppColors.textGray),
+                  Text(
+                    _l.authEmail,
+                    style: const TextStyle(color: AppColors.textGray),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  LtrText(
                     _emailController.text.trim(),
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
@@ -263,13 +262,13 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
                     ),
                   ),
                   const Divider(height: 32),
-                  const Text(
-                    'Permissions',
-                    style: TextStyle(color: AppColors.textGray),
+                  Text(
+                    _l.staffAddPermissions,
+                    style: const TextStyle(color: AppColors.textGray),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '$checkedCount permissions granted',
+                    _l.staffAddGranted(checkedCount),
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 16,
@@ -299,7 +298,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
               onPressed: _isSubmitting
                   ? null
                   : () => setState(() => _currentStep--),
-              child: const Text('Back'),
+              child: Text(_l.staffAddBack),
             )
           else
             const SizedBox.shrink(), // Spacer
@@ -316,12 +315,12 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Next'),
+                  : Text(_l.staffAddNext),
             )
           else if (_currentStep == 1)
             ElevatedButton(
               onPressed: () => setState(() => _currentStep = 2),
-              child: const Text('Next'),
+              child: Text(_l.staffAddNext),
             )
           else
             ElevatedButton(
@@ -335,7 +334,7 @@ class _AddStaffFlowScreenState extends ConsumerState<_AddStaffFlowScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Finish'),
+                  : Text(_l.staffAddFinish),
             ),
         ],
       ),

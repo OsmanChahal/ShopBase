@@ -2649,4 +2649,248 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tagPickerCreate => 'إنشاء وإضافة';
+
+  @override
+  String get permissionViewDashboard => 'عرض لوحة التحكم';
+
+  @override
+  String get permissionViewCrmOverview => 'عرض نظرة الزبائن العامة';
+
+  @override
+  String get permissionManageCustomers => 'إدارة الزبائن';
+
+  @override
+  String get permissionManageCustomersDetailed =>
+      'إدارة الزبائن (عرض/تعديل الملفات، الوسوم، واتساب)';
+
+  @override
+  String get permissionViewInventory => 'عرض المخزون';
+
+  @override
+  String get permissionEditInventory => 'تعديل المخزون';
+
+  @override
+  String get permissionEditInventoryDetailed =>
+      'تعديل المخزون (إضافة/تعديل/حذف المنتجات، تعديل الكمية)';
+
+  @override
+  String get permissionUsePos => 'استخدام نقطة البيع';
+
+  @override
+  String get permissionUsePosDetailed => 'استخدام نقطة البيع (البيع والدفع)';
+
+  @override
+  String get permissionProcessRefunds => 'إجراء الإرجاع والاسترداد';
+
+  @override
+  String get permissionProcessRefundsDetailed =>
+      'إجراء الإرجاع والاسترداد (إرجاع الأصناف وردّ المال)';
+
+  @override
+  String get permissionManageExpenses => 'إدارة المصاريف';
+
+  @override
+  String get staffStatusInvited => 'تمت الدعوة';
+
+  @override
+  String get staffStatusAwaiting => 'بانتظار الموافقة';
+
+  @override
+  String get staffStatusAccepted => 'مقبول';
+
+  @override
+  String get staffStatusActive => 'نشط';
+
+  @override
+  String get staffStatusDeclined => 'مرفوض';
+
+  @override
+  String get staffStatusInactive => 'غير نشط';
+
+  @override
+  String get staffTabMembers => 'الموظفون';
+
+  @override
+  String get staffTabInvitations => 'الدعوات';
+
+  @override
+  String get staffMembersLoadFailed => 'تعذّر تحميل الموظفين';
+
+  @override
+  String get staffMembersEmpty => 'لا يوجد موظفون نشطون';
+
+  @override
+  String get staffAddButton => 'إضافة موظف';
+
+  @override
+  String get staffMemberFallback => 'موظف';
+
+  @override
+  String staffMemberSummary(int count, String status) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صلاحية • $status',
+      many: '$count صلاحية • $status',
+      few: '$count صلاحيات • $status',
+      two: 'صلاحيتان • $status',
+      one: 'صلاحية واحدة • $status',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffInvitationsLoadFailed => 'تعذّر تحميل الدعوات';
+
+  @override
+  String get staffInvitationsEmpty => 'لا توجد دعوات موظفين';
+
+  @override
+  String get staffDecline => 'رفض';
+
+  @override
+  String get staffAccept => 'قبول';
+
+  @override
+  String staffAcceptFailed(String error) {
+    return 'تعذّر القبول: $error';
+  }
+
+  @override
+  String get staffDeclineTitle => 'رفض الطلب؟';
+
+  @override
+  String get staffDeclineBody => 'هل أنت متأكد أنك تريد رفض هذا الموظف؟';
+
+  @override
+  String staffDeclineFailed(String error) {
+    return 'تعذّر الرفض: $error';
+  }
+
+  @override
+  String get staffCancelTitle => 'إلغاء الدعوة؟';
+
+  @override
+  String get staffCancelBody => 'هل أنت متأكد أنك تريد إلغاء هذه الدعوة؟';
+
+  @override
+  String get staffCancelKeep => 'إبقاء';
+
+  @override
+  String get staffCancelConfirm => 'إلغاء الدعوة';
+
+  @override
+  String get staffCancelled => 'تم إلغاء الدعوة.';
+
+  @override
+  String staffCancelFailed(String error) {
+    return 'تعذّر الإلغاء: $error';
+  }
+
+  @override
+  String get staffAddEmailRequired => 'يرجى إدخال البريد الإلكتروني';
+
+  @override
+  String get staffAddEmailInvalid => 'يرجى إدخال بريد إلكتروني صحيح';
+
+  @override
+  String get staffAddEmailTaken => 'لهذا البريد دعوة معلّقة أو مقبولة مسبقاً.';
+
+  @override
+  String staffAddSent(String email) {
+    return 'تم إرسال الدعوة إلى $email';
+  }
+
+  @override
+  String get staffAddWho => 'من تريد أن تدعو؟';
+
+  @override
+  String get staffAddWhoHint =>
+      'أدخل البريد الإلكتروني الذي سيستخدمه لتسجيل الدخول.';
+
+  @override
+  String get staffAddEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get staffAddSetPermissions => 'تحديد الصلاحيات';
+
+  @override
+  String get staffAddSetPermissionsHint =>
+      'اختر ما يمكن لهذا الموظف الوصول إليه.';
+
+  @override
+  String get staffAddReview => 'مراجعة الدعوة';
+
+  @override
+  String get staffAddPermissions => 'الصلاحيات';
+
+  @override
+  String staffAddGranted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم منح $count صلاحية',
+      many: 'تم منح $count صلاحية',
+      few: 'تم منح $count صلاحيات',
+      two: 'تم منح صلاحيتين',
+      one: 'تم منح صلاحية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffAddBack => 'رجوع';
+
+  @override
+  String get staffAddNext => 'التالي';
+
+  @override
+  String get staffAddFinish => 'إنهاء';
+
+  @override
+  String get staffEditSaved => 'تم تحديث الصلاحيات بنجاح.';
+
+  @override
+  String staffEditSaveFailed(String error) {
+    return 'تعذّر التحديث: $error';
+  }
+
+  @override
+  String get staffEditDeactivate => 'إيقاف';
+
+  @override
+  String get staffEditReactivate => 'إعادة تفعيل';
+
+  @override
+  String get staffEditDeactivateTitle => 'إيقاف الموظف؟';
+
+  @override
+  String get staffEditReactivateTitle => 'إعادة تفعيل الموظف؟';
+
+  @override
+  String get staffEditDeactivateBody =>
+      'هل أنت متأكد أنك تريد إيقاف هذا الموظف؟';
+
+  @override
+  String get staffEditReactivateBody =>
+      'هل أنت متأكد أنك تريد إعادة تفعيل هذا الموظف؟';
+
+  @override
+  String staffEditNowStatus(String status) {
+    return 'أصبحت حالة الموظف: $status.';
+  }
+
+  @override
+  String staffEditStatusFailed(String error) {
+    return 'تعذّر تحديث الحالة: $error';
+  }
+
+  @override
+  String get staffEditPermissions => 'تعديل الصلاحيات';
+
+  @override
+  String get staffEditLocationAccess => 'الوصول إلى الفروع';
+
+  @override
+  String get staffEditSave => 'حفظ الصلاحيات';
 }

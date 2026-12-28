@@ -235,7 +235,7 @@ Future<_FakeStaffService> _pumpStaff(
   await tester.pump();
   await tester.pump();
   if (invitationsTab) {
-    await tester.tap(find.text('Invitations'));
+    await tester.tap(find.text(l10nOf(tester).staffTabInvitations));
     await _settle(tester);
   }
   return service;
