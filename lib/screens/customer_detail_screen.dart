@@ -16,9 +16,12 @@ import '../widgets/tag_picker_sheet.dart';
 import 'customer_form_screen.dart';
 import 'receipt_screen.dart';
 import '../utils/formatters.dart';
+import '../l10n/app_localizations.dart';
 import '../utils/phone.dart';
 import '../services/whatsapp_service.dart';
 import '../utils/error_text.dart';
+import '../utils/money_text.dart';
+import '../widgets/ltr_text.dart';
 
 part 'customer_detail/detail_body.dart';
 part 'customer_detail/detail_widgets.dart';
@@ -58,14 +61,15 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     final customerAsync = ref.watch(customerDetailProvider(widget.customerId));
     final business = ref.watch(currentBusinessProvider);
     final rate = business?.currencyRate ?? 0;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Customer'),
+        title: Text(l.customerDetailTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh',
+            tooltip: l.commonRefresh,
             onPressed: _invalidateAll,
           ),
         ],
@@ -96,7 +100,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                         onPressed: () => ref.invalidate(
                             customerDetailProvider(widget.customerId)),
                         icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Retry'),
+                        label: Text(l.commonRetry),
                       ),
                     ],
                   ),

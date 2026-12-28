@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart' show kLbpRoundingSteps;
 import '../../theme/app_colors.dart';
 import '../../utils/error_text.dart';
 
-/// Label for an LBP rounding step: "None" for 1, else "5,000".
-String lbpRoundingLabel(int step) => step == 1
-    ? 'None'
+/// Label for an LBP rounding step: "None" (in the user's language) for 1,
+/// else "5,000".
+String lbpRoundingLabel(AppLocalizations l, int step) => step == 1
+    ? l.roundingNone
     : step.toString().replaceAllMapped(
         RegExp(r'\B(?=(\d{3})+(?!\d))'),
         (_) => ',',
@@ -30,6 +32,7 @@ class _LbpRoundingPickerState extends ConsumerState<LbpRoundingPicker> {
       _isSavingRounding = true;
       _roundingErrorText = null;
     });
+    final l = AppLocalizations.of(context);
     try {
       await ref.read(authProvider.notifier).updateLbpRounding(step);
       if (mounted) {
@@ -37,8 +40,8 @@ class _LbpRoundingPickerState extends ConsumerState<LbpRoundingPicker> {
           SnackBar(
             content: Text(
               step == 1
-                  ? 'Change rounding turned off'
-                  : 'Change rounding set to ${lbpRoundingLabel(step)} LBP',
+                  ? l.roundingOff
+                  : l.roundingSet(lbpRoundingLabel(l, step)),
             ),
             backgroundColor: AppColors.statusSuccess,
           ),
@@ -55,6 +58,7 @@ class _LbpRoundingPickerState extends ConsumerState<LbpRoundingPicker> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final current = ref.watch(currentBusinessProvider)?.lbpChangeRounding ?? 1;
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -75,7 +79,7 @@ class _LbpRoundingPickerState extends ConsumerState<LbpRoundingPicker> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Change rounding (LBP)',
+                  l.roundingTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -91,8 +95,7 @@ class _LbpRoundingPickerState extends ConsumerState<LbpRoundingPicker> {
           ),
           const SizedBox(height: 4),
           Text(
-            'LBP change is rounded down to this amount. The shop keeps the '
-            'difference.',
+            l.roundingHelp,
             style: theme.textTheme.bodySmall?.copyWith(
               color: AppColors.textGray,
             ),
@@ -105,7 +108,7 @@ class _LbpRoundingPickerState extends ConsumerState<LbpRoundingPicker> {
               for (final step in kLbpRoundingSteps)
                 ChoiceChip(
                   key: Key('lbp-rounding-$step'),
-                  label: Text(lbpRoundingLabel(step)),
+                  label: Text(lbpRoundingLabel(l, step)),
                   selected: step == current,
                   // The current chip stays enabled (a disabled chip looks
                   // greyed out) but tapping it again does nothing.

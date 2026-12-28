@@ -9,6 +9,8 @@ import 'package:crm_pos/providers/sale_provider.dart';
 import 'package:crm_pos/screens/receipt_screen.dart';
 import 'package:crm_pos/screens/sales_history_screen.dart';
 
+import 'helpers/l10n.dart';
+
 final _business = Business(
   id: 'b1',
   ownerId: 'o1',
@@ -39,7 +41,11 @@ Future<void> _pump(WidgetTester tester, Widget screen, {List<Sale>? sales}) {
         refundSummariesProvider.overrideWith((ref) async => {}),
         if (sales != null) salesListProvider.overrideWith((ref) async => sales),
       ],
-      child: MaterialApp(home: screen),
+      child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: screen,
+      ),
     ),
   );
 }

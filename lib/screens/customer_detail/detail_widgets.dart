@@ -14,7 +14,9 @@ class _WhatsAppButton extends StatelessWidget {
     final digits = _waPhone;
     if (digits.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No valid phone number on file')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).customerDetailNoPhone),
+        ),
       );
       return;
     }
@@ -24,13 +26,17 @@ class _WhatsAppButton extends StatelessWidget {
       final launched = await launchWhatsApp(uri);
       if (!launched && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(whatsAppLaunchFailedMessage)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).whatsappOpenFailed),
+          ),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(whatsAppLaunchFailedMessage)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).whatsappOpenFailed),
+          ),
         );
       }
     }
@@ -69,13 +75,14 @@ class _HistoryPeriodFilter extends StatelessWidget {
   final DateTimeRange? customRange;
   final void Function(HistoryPeriod) onChanged;
 
-  static const _labels = {
-    HistoryPeriod.allTime: 'All Time',
-    HistoryPeriod.thisWeek: 'This Week',
-    HistoryPeriod.thisMonth: 'This Month',
-    HistoryPeriod.lastMonth: 'Last Month',
-    HistoryPeriod.custom: 'Custom',
-  };
+  static String _label(AppLocalizations l, HistoryPeriod period) =>
+      switch (period) {
+        HistoryPeriod.allTime => l.periodAllTime,
+        HistoryPeriod.thisWeek => l.periodThisWeek,
+        HistoryPeriod.thisMonth => l.periodThisMonth,
+        HistoryPeriod.lastMonth => l.periodLastMonth,
+        HistoryPeriod.custom => l.periodCustom,
+      };
 
   const _HistoryPeriodFilter({
     required this.selected,
@@ -90,7 +97,7 @@ class _HistoryPeriodFilter extends StatelessWidget {
       child: Row(
         children: HistoryPeriod.values.map((period) {
           final isActive = selected == period;
-          String label = _labels[period]!;
+          String label = _label(AppLocalizations.of(context), period);
           // Show date range for custom when selected
           if (period == HistoryPeriod.custom &&
               isActive &&
@@ -101,7 +108,7 @@ class _HistoryPeriodFilter extends StatelessWidget {
                 '${s.day}/${s.month} – ${e.day}/${e.month}';
           }
           return Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: ChoiceChip(
               label: Text(label),
               selected: isActive,
@@ -152,7 +159,8 @@ class _CustomerTagsSection extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Could not remove tag: ${errorText(e)}',
+              AppLocalizations.of(context)
+                  .customerDetailRemoveTagFailed(errorText(e)),
             ),
           ),
         );
@@ -163,6 +171,7 @@ class _CustomerTagsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tagsAsync = ref.watch(customerTagsProvider(customerId));
+    final l = AppLocalizations.of(context);
 
     return tagsAsync.when(
       loading: () => const SizedBox.shrink(),
@@ -174,11 +183,11 @@ class _CustomerTagsSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Section label
-            const Padding(
-              padding: EdgeInsets.only(left: 4, bottom: 6),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
               child: Text(
-                'TAGS',
-                style: TextStyle(
+                l.customerDetailTags,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textSecondary,
@@ -218,7 +227,7 @@ class _CustomerTagsSection extends ConsumerWidget {
                 // Add tag button (or max message)
                 if (atMax)
                   Chip(
-                    label: const Text('Max $kMaxTagsPerCustomer tags'),
+                    label: Text(l.customerDetailMaxTags(kMaxTagsPerCustomer)),
                     avatar: const Icon(Icons.info_outline,
                         size: 14, color: AppColors.textSecondary),
                     labelStyle: const TextStyle(
@@ -237,7 +246,7 @@ class _CustomerTagsSection extends ConsumerWidget {
                   )
                 else
                   ActionChip(
-                    label: const Text('Add Tag'),
+                    label: Text(l.tagPickerTitle),
                     avatar: const Icon(Icons.add,
                         size: 16, color: AppColors.primaryPurple),
                     onPressed: () => _showTagPicker(context, tags),

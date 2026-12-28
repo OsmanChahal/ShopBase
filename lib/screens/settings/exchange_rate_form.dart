@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/error_text.dart';
@@ -34,39 +35,40 @@ class _ExchangeRateFormState extends ConsumerState<ExchangeRateForm> {
     super.dispose();
   }
 
-  String _formatUpdatedAt(DateTime? updatedAt) {
-    if (updatedAt == null) return 'Never updated';
+  String _formatUpdatedAt(AppLocalizations l, DateTime? updatedAt) {
+    if (updatedAt == null) return l.rateNeverUpdated;
 
     final now = DateTime.now();
     final local = updatedAt.toLocal();
     final diff = now.difference(local);
 
     if (diff.inMinutes < 1) {
-      return 'Just now';
+      return l.rateJustNow;
     }
     if (diff.inMinutes < 60) {
-      return '${diff.inMinutes} min ago';
+      return l.rateMinutesAgo(diff.inMinutes);
     }
     if (diff.inHours < 24) {
-      return '${diff.inHours} hour${diff.inHours == 1 ? '' : 's'} ago';
+      return l.rateHoursAgo(diff.inHours);
     }
     if (diff.inDays < 7) {
-      return '${diff.inDays} day${diff.inDays == 1 ? '' : 's'} ago';
+      return l.rateDaysAgo(diff.inDays);
     }
 
     return '${local.day}/${local.month}/${local.year}';
   }
 
   Future<void> _saveRate() async {
+    final l = AppLocalizations.of(context);
     final text = _rateController.text.trim();
     if (text.isEmpty) {
-      setState(() => _rateErrorText = 'Please enter a rate');
+      setState(() => _rateErrorText = l.rateRequired);
       return;
     }
 
     final rate = double.tryParse(text);
     if (rate == null || rate <= 0) {
-      setState(() => _rateErrorText = 'Enter a valid positive number');
+      setState(() => _rateErrorText = l.rateInvalid);
       return;
     }
 
@@ -80,9 +82,7 @@ class _ExchangeRateFormState extends ConsumerState<ExchangeRateForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Exchange rate updated to ${rate.toStringAsFixed(0)} LBP/USD',
-            ),
+            content: Text(l.rateSaved(rate.toStringAsFixed(0))),
             backgroundColor: AppColors.statusSuccess,
           ),
         );
@@ -104,6 +104,7 @@ class _ExchangeRateFormState extends ConsumerState<ExchangeRateForm> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final business = ref.watch(currentBusinessProvider);
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -124,7 +125,7 @@ class _ExchangeRateFormState extends ConsumerState<ExchangeRateForm> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Exchange Rate (LBP per USD)',
+                  l.rateTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -140,7 +141,9 @@ class _ExchangeRateFormState extends ConsumerState<ExchangeRateForm> {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  'Last updated: ${_formatUpdatedAt(business?.currencyRateUpdatedAt)}',
+                  l.rateLastUpdated(
+                    _formatUpdatedAt(l, business?.currencyRateUpdatedAt),
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppColors.textGray,
                   ),
@@ -156,14 +159,14 @@ class _ExchangeRateFormState extends ConsumerState<ExchangeRateForm> {
               FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
             ],
             decoration: InputDecoration(
-              prefixText: 'LBP ',
+              prefixText: l.ratePrefix,
               prefixStyle: theme.textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.accentDark,
               ),
-              hintText: 'e.g. 89500',
+              hintText: l.rateHint,
               errorText: _rateErrorText,
-              suffixText: '= 1 USD',
+              suffixText: l.rateSuffix,
               suffixStyle: theme.textTheme.bodySmall?.copyWith(
                 color: AppColors.textGray,
               ),
@@ -186,7 +189,7 @@ class _ExchangeRateFormState extends ConsumerState<ExchangeRateForm> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save Exchange Rate'),
+                  : Text(l.rateSave),
             ),
           ),
         ],

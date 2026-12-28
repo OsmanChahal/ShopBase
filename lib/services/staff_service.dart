@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/staff_invitation.dart';
 import '../models/invitation_lookup_result.dart';
 import '../models/business_member.dart';
+import '../utils/app_error.dart';
 
 class StaffService {
   final SupabaseClient _client;
@@ -21,7 +22,7 @@ class StaffService {
           .map((json) => StaffInvitation.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      throw Exception('Failed to load staff invitations. Please try again.');
+      throw AppError((l) => l.errorLoadInvitations);
     }
   }
 
@@ -45,7 +46,7 @@ class StaffService {
 
       return (response as List).isNotEmpty;
     } catch (e) {
-      throw Exception('Failed to check for existing invitations.');
+      throw AppError((l) => l.errorCheckInvitations);
     }
   }
 
@@ -86,7 +87,7 @@ class StaffService {
             .map((json) => BusinessMember.fromJson(json as Map<String, dynamic>))
             .toList();
       } catch (_) {
-        throw Exception('Failed to load staff members.');
+        throw AppError((l) => l.errorLoadStaff);
       }
     }
   }
@@ -102,7 +103,7 @@ class StaffService {
           .update({'permissions': permissions})
           .eq('id', memberId);
     } catch (e) {
-      throw Exception('Failed to update staff permissions.');
+      throw AppError((l) => l.errorUpdateStaffPermissions);
     }
   }
 
@@ -114,7 +115,7 @@ class StaffService {
           .update({'status': status})
           .eq('id', memberId);
     } catch (e) {
-      throw Exception('Failed to update staff status.');
+      throw AppError((l) => l.errorUpdateStaffStatus);
     }
   }
 
@@ -126,7 +127,7 @@ class StaffService {
           .delete()
           .eq('id', invitationId);
     } catch (e) {
-      throw Exception('Failed to cancel invitation.');
+      throw AppError((l) => l.errorCancelInvitation);
     }
   }
 
@@ -150,7 +151,7 @@ class StaffService {
 
       return StaffInvitation.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to create invitation. Please try again.');
+      throw AppError((l) => l.errorCreateInvitation);
     }
   }
 
@@ -169,7 +170,7 @@ class StaffService {
         rows.first as Map<String, dynamic>,
       );
     } catch (e) {
-      throw Exception('Failed to look up invitation. Please try again.');
+      throw AppError((l) => l.errorLookUpInvitation);
     }
   }
 
@@ -185,7 +186,7 @@ class StaffService {
         params: {'p_invitation_id': invitationId, 'p_full_name': fullName},
       );
     } catch (e) {
-      throw Exception('Failed to submit your details. Please try again.');
+      throw AppError((l) => l.errorSubmitDetails);
     }
   }
 
@@ -209,7 +210,7 @@ class StaffService {
         status: row['status'] as String,
       );
     } catch (e) {
-      throw Exception('Failed to check invitation status.');
+      throw AppError((l) => l.errorCheckInvitationStatus);
     }
   }
 
@@ -223,7 +224,7 @@ class StaffService {
         params: {'p_invitation_id': invitationId},
       );
     } catch (e) {
-      throw Exception('Failed to activate your account. Please try again.');
+      throw AppError((l) => l.errorActivateAccount);
     }
   }
 

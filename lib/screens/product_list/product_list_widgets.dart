@@ -39,11 +39,13 @@ class _Pill extends StatelessWidget {
             ),
     );
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: Opacity(
         opacity: enabled ? 1 : 0.45,
         child: Tooltip(
-          message: enabled ? '' : 'Coming soon',
+          message: enabled
+              ? ''
+              : AppLocalizations.of(context).inventoryComingSoon,
           child: InkWell(
             onTap: enabled ? onTap : null,
             borderRadius: BorderRadius.circular(999),
@@ -109,10 +111,11 @@ class _ProductRow extends StatelessWidget {
     final out = product.isOutOfStock;
     final low = product.isLowStock && !out;
     final restock = low || out;
+    final l = AppLocalizations.of(context);
     final sub = out
-        ? 'Out of stock'
+        ? l.inventoryOutOfStock
         : low
-        ? 'Threshold reached (≤ ${product.lowStockThreshold})'
+        ? l.inventoryThresholdReached(product.lowStockThreshold)
         : ((product.category?.isNotEmpty ?? false)
               ? product.category!
               : (product.sku ?? ''));
@@ -250,8 +253,10 @@ class _ProductRow extends StatelessWidget {
                         ),
                         child: Text(
                           out
-                              ? 'Out of Stock'
-                              : '${low ? 'Low' : 'High'} (${product.quantity})',
+                              ? l.inventoryOutOfStockBadge
+                              : low
+                              ? l.inventoryLowBadge(product.quantity)
+                              : l.inventoryHighBadge(product.quantity),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -267,7 +272,9 @@ class _ProductRow extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                restock ? 'Restock' : 'Transfer',
+                                restock
+                                    ? l.inventoryRestock
+                                    : l.inventoryTransfer,
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,

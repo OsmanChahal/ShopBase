@@ -1,4 +1,7 @@
+import 'package:crm_pos/l10n/app_localizations.dart';
+import 'package:crm_pos/models/refund.dart';
 import 'package:crm_pos/utils/refund_money.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const rate = 89500.0;
@@ -89,12 +92,55 @@ void main() {
     });
 
     test('empty or negative', () {
-      expect(mixedUsdError(null, 10), 'Enter an amount');
-      expect(mixedUsdError(-1, 10), 'Enter an amount');
+      expect(mixedUsdError(null, 10), MixedUsdError.missing);
+      expect(mixedUsdError(-1, 10), MixedUsdError.missing);
     });
 
     test('more than the refund', () {
-      expect(mixedUsdError(10.01, 10), 'More than the refund total');
+      expect(mixedUsdError(10.01, 10), MixedUsdError.moreThanTotal);
+    });
+
+    test('each error has words in both languages', () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final ar = lookupAppLocalizations(const Locale('ar'));
+      expect(mixedUsdErrorText(en, MixedUsdError.missing), 'Enter an amount');
+      expect(
+        mixedUsdErrorText(en, MixedUsdError.moreThanTotal),
+        'More than the refund total',
+      );
+      expect(mixedUsdErrorText(ar, MixedUsdError.missing), 'أدخل مبلغاً');
+      expect(
+        mixedUsdErrorText(ar, MixedUsdError.moreThanTotal),
+        'أكثر من مجموع الاسترداد',
+      );
+    });
+  });
+
+  group('refundMoneyLabel', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    const mixed = CashSplit(usd: 10, lbp: 492250);
+
+    test('English', () {
+      expect(
+        refundMoneyLabel(en, RefundMethod.cash, 15.5, mixed),
+        'Cash: \$10.00 + LBP 492,250',
+      );
+      expect(
+        refundMoneyLabel(en, RefundMethod.whish, 15.5, mixed),
+        'Whish: \$15.50',
+      );
+    });
+
+    test('Arabic', () {
+      expect(
+        refundMoneyLabel(ar, RefundMethod.cash, 15.5, mixed),
+        'نقداً: \$10.00 + 492,250 ل.ل.',
+      );
+      expect(
+        refundMoneyLabel(ar, RefundMethod.whish, 15.5, mixed),
+        'Whish: \$15.50',
+      );
     });
   });
 

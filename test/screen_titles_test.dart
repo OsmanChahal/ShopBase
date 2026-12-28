@@ -15,6 +15,7 @@ import 'package:crm_pos/screens/dashboard_screen.dart';
 import 'package:crm_pos/screens/product_form_screen.dart';
 import 'package:crm_pos/screens/welcome_screen.dart';
 import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
+import 'helpers/l10n.dart';
 
 /// A load that never finishes, so screens stay in their loading state and
 /// never reach Supabase or the local database.
@@ -31,7 +32,11 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
-      child: MaterialApp(home: screen),
+      child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: screen,
+      ),
     ),
   );
   // Loading spinners never settle, so pump a frame instead of settling.

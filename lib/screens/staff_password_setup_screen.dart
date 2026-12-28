@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/staff_provider.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../utils/validators.dart';
 import '../utils/error_text.dart';
@@ -56,10 +57,12 @@ class _StaffPasswordSetupScreenState extends ConsumerState<StaffPasswordSetupScr
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Your account was created but we could not complete setup. Please contact support.'),
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).staffPasswordSetupFailed,
+              ),
               backgroundColor: AppColors.statusError,
-              duration: Duration(seconds: 10),
+              duration: const Duration(seconds: 10),
             ),
           );
         }
@@ -82,8 +85,9 @@ class _StaffPasswordSetupScreenState extends ConsumerState<StaffPasswordSetupScr
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Set Password')),
+      appBar: AppBar(title: Text(l.staffPasswordTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
@@ -93,15 +97,15 @@ class _StaffPasswordSetupScreenState extends ConsumerState<StaffPasswordSetupScr
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Final Step',
+                  l.staffPasswordHeading,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Create a password to access your new account.',
-                  style: TextStyle(color: AppColors.textGray),
+                Text(
+                  l.staffPasswordIntro,
+                  style: const TextStyle(color: AppColors.textGray),
                 ),
                 const SizedBox(height: 32),
                 
@@ -109,9 +113,9 @@ class _StaffPasswordSetupScreenState extends ConsumerState<StaffPasswordSetupScr
                 TextFormField(
                   initialValue: widget.email,
                   enabled: false,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
+                  decoration: InputDecoration(
+                    labelText: l.authEmail,
+                    prefixIcon: const Icon(Icons.email_outlined),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -122,14 +126,14 @@ class _StaffPasswordSetupScreenState extends ConsumerState<StaffPasswordSetupScr
                   obscureText: _obscurePassword,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Password *',
+                    labelText: l.authRequiredField(l.authPassword),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(_obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
                       onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
-                  validator: validateNewPassword,
+                  validator: (value) => validateNewPassword(l, value),
                 ),
                 const SizedBox(height: 16),
                 
@@ -140,7 +144,7 @@ class _StaffPasswordSetupScreenState extends ConsumerState<StaffPasswordSetupScr
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _handleSubmit(),
                   decoration: InputDecoration(
-                    labelText: 'Confirm Password *',
+                    labelText: l.authRequiredField(l.authConfirmPassword),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(_obscureConfirm ? Icons.visibility_off_outlined : Icons.visibility_outlined),
@@ -148,6 +152,7 @@ class _StaffPasswordSetupScreenState extends ConsumerState<StaffPasswordSetupScr
                     ),
                   ),
                   validator: (value) => validatePasswordConfirmation(
+                    l,
                     value,
                     _passwordController.text,
                   ),
@@ -161,7 +166,7 @@ class _StaffPasswordSetupScreenState extends ConsumerState<StaffPasswordSetupScr
                     onPressed: _isLoading ? null : _handleSubmit,
                     child: _isLoading
                         ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                        : const Text('Complete Setup'),
+                        : Text(l.staffPasswordComplete),
                   ),
                 ),
               ],

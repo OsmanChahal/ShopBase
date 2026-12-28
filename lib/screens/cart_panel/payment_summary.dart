@@ -7,33 +7,41 @@ String _usdLabel(double usd, {bool whole = false}) =>
     : '\$${usd.toStringAsFixed(2)}';
 
 /// Notes handed over, e.g. "$10.00 + LBP 400,000".
-String _receivedLabel(CashResult cash) =>
-    receivedLabel(cash.receivedUsd, cash.receivedLbp);
+String _receivedLabel(AppLocalizations l, CashResult cash) =>
+    receivedLabel(l, cash.receivedUsd, cash.receivedLbp);
 
 /// Change given, e.g. "LBP 580,000", "$6.50" or "$6 + LBP 44,000".
-String _changeLabel(CashResult cash) =>
-    changeLabel(cash.changeUsd, cash.changeLbp);
+String _changeLabel(AppLocalizations l, CashResult cash) =>
+    changeLabel(l, cash.changeUsd, cash.changeLbp);
 
 /// "Still due $3.50 · LBP 313,250".
-String _stillDueLabel(CartPayment p) =>
-    'Still due ${_usdLabel(p.cash.shortUsd(p.rate))} · '
-    'LBP ${formatLbpFull(p.cash.shortLbp)}';
+String _stillDueLabel(AppLocalizations l, CartPayment p) => l.checkoutStillDue(
+  _usdLabel(p.cash.shortUsd(p.rate)),
+  lbpText(l, p.cash.shortLbp),
+);
+
+/// [code] ("USD" or "LBP") as a word in the user's language.
+String currencyWord(AppLocalizations l, String code) =>
+    code == 'LBP' ? l.currencyLbp : l.currencyUsd;
 
 /// One line about the cash part: exact, change, no change or still due.
 /// Returns the text and whether it is an error.
 (String, bool) _cashLine(
+  AppLocalizations l,
   CartPayment p,
   CashTender? tender,
   String displayCurrency,
 ) {
-  if (tender == null) return ('Exact amount ($displayCurrency)', false);
-  if (p.cash.isShort) return (_stillDueLabel(p), true);
-  final change = _changeLabel(p.cash);
-  if (change.isNotEmpty) return ('Change $change', false);
-  if (p.cash.keptLbp > 0) {
-    return ('No change (LBP ${formatLbpFull(p.cash.keptLbp)} kept)', false);
+  if (tender == null) {
+    return (l.checkoutExact(currencyWord(l, displayCurrency)), false);
   }
-  return ('No change', false);
+  if (p.cash.isShort) return (_stillDueLabel(l, p), true);
+  final change = _changeLabel(l, p.cash);
+  if (change.isNotEmpty) return (l.checkoutChange(change), false);
+  if (p.cash.keptLbp > 0) {
+    return (l.checkoutNoChangeKept(lbpText(l, p.cash.keptLbp)), false);
+  }
+  return (l.checkoutNoChange, false);
 }
 
 /// Row under the payment selector summing up how the sale is paid; tapping it
@@ -50,27 +58,30 @@ class _PaymentSummary extends ConsumerWidget {
     final tender = ref.watch(cashTenderProvider);
     final display = ref.watch(currencyDisplayProvider);
     final card = ref.watch(cardAmountProvider);
+    final l = AppLocalizations.of(context);
 
     final String title;
     final String subtitle;
     final bool isError;
     if (p.paymentType == 'split' && p.splitError != null) {
-      title = 'Split payment';
-      subtitle = p.splitError!;
+      title = l.checkoutSplitTitle;
+      subtitle = splitCardErrorText(l, p.splitError!);
       isError = true;
     } else {
-      final (line, error) = _cashLine(p, tender, display);
+      final (line, error) = _cashLine(l, p, tender, display);
       isError = error;
       if (p.paymentType == 'split') {
-        title =
-            'Card ${_usdLabel(card ?? 0)} · Cash ${_usdLabel(p.cashDueUsd)}';
+        title = l.checkoutSplitSummary(
+          _usdLabel(card ?? 0),
+          _usdLabel(p.cashDueUsd),
+        );
         subtitle = tender == null
             ? line
-            : 'Received ${_receivedLabel(p.cash)} · $line';
+            : '${l.checkoutReceivedLine(_receivedLabel(l, p.cash))} · $line';
       } else {
         title = tender == null
-            ? 'Cash received'
-            : 'Received ${_receivedLabel(p.cash)}';
+            ? l.checkoutCashReceived
+            : l.checkoutReceivedLine(_receivedLabel(l, p.cash));
         subtitle = line;
       }
     }
@@ -78,7 +89,7 @@ class _PaymentSummary extends ConsumerWidget {
     final errorColor = theme.colorScheme.error;
     return Semantics(
       button: true,
-      label: '$title. $subtitle. Edit payment',
+      label: '$title. $subtitle. ${l.checkoutEditPayment}',
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,

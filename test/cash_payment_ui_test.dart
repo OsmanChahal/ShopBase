@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 Business _business({int rounding = 1}) => Business(
   id: 'b1',
@@ -76,7 +77,11 @@ Future<void> _pumpCart(WidgetTester tester, {int rounding = 1}) async {
           return _saleActions = _RecordingSaleActions(ref);
         }),
       ],
-      child: const MaterialApp(home: CartPanel()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: CartPanel(),
+      ),
     ),
   );
   await tester.pump();

@@ -12,6 +12,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'helpers/l10n.dart';
+
 Map<String, dynamic> _businessRow(int rounding) => {
   'id': 'b1',
   'owner_id': 'o1',
@@ -128,6 +130,8 @@ void main() {
             isOnlineProvider.overrideWith((ref) => true),
           ],
           child: const MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
             home: Scaffold(
               body: SingleChildScrollView(child: LbpRoundingPicker()),
             ),

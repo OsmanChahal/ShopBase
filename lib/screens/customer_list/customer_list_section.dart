@@ -19,6 +19,7 @@ class _CustomerListSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filteredCustomersAsync = ref.watch(filteredCustomerListProvider);
     final totalCustomersAsync = ref.watch(customerListProvider);
+    final l = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,7 +49,7 @@ class _CustomerListSection extends ConsumerWidget {
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                       child: AppSearchBar(
                         controller: searchController,
-                        hintText: 'Search by name or phone...',
+                        hintText: l.customerPickerSearchHint,
                         onChanged: (val) {
                           ref.read(customerSearchQueryProvider.notifier).state =
                               val;
@@ -69,7 +70,7 @@ class _CustomerListSection extends ConsumerWidget {
                       padding:
                           const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                       child: Text(
-                        '${allCustomers.length} total customer${allCustomers.length == 1 ? '' : 's'}',
+                        l.customersTotal(allCustomers.length),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -95,10 +96,10 @@ class _CustomerListSection extends ConsumerWidget {
                       const Icon(Icons.error_outline_rounded,
                           size: 56, color: AppColors.statusError),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Failed to load customers',
+                      Text(
+                        l.customersLoadFailed,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary),
@@ -114,7 +115,7 @@ class _CustomerListSection extends ConsumerWidget {
                       ElevatedButton.icon(
                         onPressed: () => ref.invalidate(customerListProvider),
                         icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Retry'),
+                        label: Text(l.commonRetry),
                       ),
                     ]),
                   ],
@@ -128,7 +129,7 @@ class _CustomerListSection extends ConsumerWidget {
                                 size: 56, color: AppColors.inactiveGray),
                             const SizedBox(height: 12),
                             Text(
-                              'No customers match "$query"',
+                              l.customersNoMatch(query),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                   fontSize: 14,
@@ -147,20 +148,20 @@ class _CustomerListSection extends ConsumerWidget {
                                 AppColors.primaryPurple.withValues(alpha: 0.3),
                           ),
                           const SizedBox(height: 16),
-                          const Text(
-                            'No customers yet',
+                          Text(
+                            l.customersEmpty,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            'Tap + to add your first customer',
+                          Text(
+                            l.customersEmptyHint,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 14,
                               color: AppColors.textSecondary,
                             ),
@@ -224,7 +225,7 @@ class _CustomerRowItem extends ConsumerWidget {
 
     final badge = orderCountAsync.when(
       data: (count) => StatBadge.purple(
-        label: '$count order${count == 1 ? '' : 's'}',
+        label: AppLocalizations.of(context).customersOrders(count),
         icon: Icons.shopping_bag_outlined,
       ),
       loading: () => StatBadge.purple(label: '...'),

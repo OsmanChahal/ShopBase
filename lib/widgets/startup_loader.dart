@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../l10n/app_localizations.dart';
 import 'brand_loader.dart';
 
 /// Full-screen startup loader: the invaro logo writing and filling itself,
@@ -13,8 +14,6 @@ import 'brand_loader.dart';
 /// route is on top) and resets once no loader is left.
 class StartupLoader extends StatefulWidget {
   const StartupLoader({super.key});
-
-  static const String slogan = 'Sell. Stock. Grow.';
 
   static final Stopwatch _stopwatch = Stopwatch()..start();
   static Duration _systemNow() => _stopwatch.elapsed;
@@ -110,7 +109,7 @@ class _StartupLoaderState extends State<StartupLoader> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  StartupLoader.slogan,
+                  AppLocalizations.of(context).startupSlogan,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),

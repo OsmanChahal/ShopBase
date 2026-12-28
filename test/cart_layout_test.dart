@@ -16,6 +16,7 @@ import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/utils/cash_payment.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -96,7 +97,11 @@ Future<void> _pumpCart(
           ),
         ],
       ],
-      child: const MaterialApp(home: CartPanel()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: CartPanel(),
+      ),
     ),
   );
   await tester.pump();
@@ -119,7 +124,10 @@ Future<void> _openCustomerSheet(
   Future<List<Customer>> Function()? customers,
 }) async {
   await _pumpCart(tester, customers: customers);
-  await _tapVisible(tester, find.text('Connect Customer'));
+  await _tapVisible(
+    tester,
+    find.text(l10nOf(tester).customerPickerConnectButton),
+  );
 }
 
 void main() {
@@ -180,22 +188,28 @@ void main() {
       await expectNoOverflow(tester, () async {
         await _pumpCart(tester);
         await _tapVisible(tester, find.byIcon(Icons.edit).first);
-        expect(find.text('Apply'), findsOneWidget);
+        expect(find.text(l10nOf(tester).cartApply), findsOneWidget);
       });
     });
 
     testWidgets('add customer dialog', (tester) async {
       await expectNoOverflow(tester, () async {
         await _openCustomerSheet(tester);
-        await _tapVisible(tester, find.text('Add New'));
-        expect(find.text('Add Customer'), findsOneWidget);
+        await _tapVisible(
+          tester,
+          find.text(l10nOf(tester).customerPickerAddNew),
+        );
+        expect(
+          find.text(l10nOf(tester).customerPickerAddTitle),
+          findsOneWidget,
+        );
       });
     });
 
     testWidgets('customer search sheet with results', (tester) async {
       await expectNoOverflow(tester, () async {
         await _openCustomerSheet(tester);
-        expect(find.text('Select Customer'), findsOneWidget);
+        expect(find.text(l10nOf(tester).customerPickerTitle), findsOneWidget);
       });
     });
 
@@ -207,7 +221,10 @@ void main() {
           'nobody is called like this',
         );
         await tester.pump();
-        expect(find.text('No customers found'), findsOneWidget);
+        expect(
+          find.text(l10nOf(tester).customerPickerNoneFound),
+          findsOneWidget,
+        );
       });
     });
 
@@ -235,7 +252,7 @@ void main() {
           tender: const CashTender(usd: 9999999, lbp: 999999999),
         );
         await _tapVisible(tester, find.byKey(const Key('payment-summary')));
-        expect(find.text('Cash payment'), findsOneWidget);
+        expect(find.text(l10nOf(tester).checkoutCashTitle), findsOneWidget);
       });
     });
 
@@ -251,7 +268,10 @@ void main() {
       await expectNoOverflow(tester, () async {
         await _pumpCart(tester, paymentType: 'split', cardUsd: 99999999);
         await _tapVisible(tester, find.byKey(const Key('payment-summary')));
-        expect(find.text('Must be less than the total'), findsWidgets);
+        expect(
+          find.text(l10nOf(tester).checkoutCardAmountTooHigh),
+          findsWidgets,
+        );
       });
     });
 
@@ -321,5 +341,49 @@ void main() {
     final field = tester.getRect(find.byType(TextField).last);
     expect(field.bottom, lessThanOrEqualTo(915 - 300));
     expect(find.text(_customers[0].name), findsOneWidget);
+  });
+
+  group('swipe to remove a row', () {
+    Future<Offset> dragRow(WidgetTester tester, double dx) async {
+      setLayout(tester, size: const Size(412, 915));
+      await _pumpCart(tester, items: 1);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text(_items(1)[0].productName)),
+      );
+      // In small steps, as a finger moves.
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(Offset(dx / 12, 0));
+        await tester.pump();
+      }
+      final bin = find.byIcon(Icons.delete);
+      final where = bin.evaluate().isEmpty
+          ? Offset.zero
+          : tester.getCenter(bin);
+      // Back to the start before letting go, so the row isn't removed.
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(Offset(-dx / 12, 0));
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pump(const Duration(seconds: 1));
+      return where;
+    }
+
+    testWidgets('in English it swipes right to left, bin on the right', (
+      tester,
+    ) async {
+      final bin = await dragRow(tester, -120);
+      expect(bin.dx, greaterThan(412 / 2));
+    });
+
+    testWidgets('in Arabic it swipes left to right, bin on the left', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = [const Locale('ar')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final bin = await dragRow(tester, 120);
+      expect(bin, isNot(Offset.zero));
+      expect(bin.dx, lessThan(412 / 2));
+    });
   });
 }

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ShopBase (package name `crm_pos`) is a Flutter POS + inventory + light CRM app for small businesses in dual-currency (USD / LBP) markets. Backend is Supabase; local storage is Drift (SQLite). State management is Riverpod 2 (classic `Provider`/`FutureProvider`/`StateProvider`/`StreamProvider`, no codegen). Primary target is Android.
 
-Note: `README.md` is partly outdated — it describes the app as online-only and single-user. The app is now **offline-first** with a sync queue, and supports staff members with per-inventory access and multiple inventories (locations). `implementation_plan.md` is a historical design doc for the sync engine. `D:\Shopbase\crm_pos - Copy` is an old backup copy; don't edit it.
+`README.md` is current (offline-first, staff, multiple locations, English and Arabic). The app is **offline-first** with a sync queue, and supports staff members with per-inventory access and multiple inventories (locations). `implementation_plan.md` is a historical design doc for the sync engine. `D:\Shopbase\crm_pos - Copy` is an old backup copy; don't edit it.
 
 ## Commands
 
@@ -57,3 +57,11 @@ Stock lives per inventory in `LocalInventoryStock` (products are the catalog; ca
 - `providers/auth_provider.dart` holds auth status and `currentBusinessProvider`; most providers watch it and return empty when there is no business.
 - `models/` are plain Dart classes with `fromJson`/`toJson` for Supabase rows; providers map Drift rows to these models.
 - Screens use `rootScaffoldMessengerKey` (in `app.dart`) for global snackbars, including sync rejection messages.
+
+### Localization (English and Arabic)
+
+- Strings live in `lib/l10n/app_en.arb` and `app_ar.arb` (gen-l10n). Add every new string to both, run `flutter gen-l10n`, and commit the generated `lib/l10n/app_localizations*.dart`.
+- Errors a screen shows: throw `AppError((l) => l.someKey)` (`lib/utils/app_error.dart`) and display them with `errorText(e)` (`lib/utils/error_text.dart`), which resolves the app's language through `rootScaffoldMessengerKey`. Known server and Supabase Auth messages are mapped by `serverMessageText` / `authMessageText`.
+- Emails, phone numbers and amounts inside Arabic text use `LtrText` / `ltrInline` (`lib/widgets/ltr_text.dart`); LBP amounts use `lbpText` (`lib/utils/money_text.dart`). Digits are Western (0-9).
+- Names the user typed (products, categories, locations, staff, customers, tags, expenses, SKUs) are shown as typed, never translated.
+- Tests use `test/helpers/l10n.dart` (`localizedApp`, `l10nOf`, `expectNoEnglishText`); the layout tests in `test/helpers/layout_harness.dart` run every screen in both English and Arabic. A test that checks an `AppError` text in Arabic needs a MaterialApp with `scaffoldMessengerKey: rootScaffoldMessengerKey`.

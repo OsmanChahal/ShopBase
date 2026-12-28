@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'app_database.dart';
 import 'sync_queue_repository.dart';
 import '../utils/location_rules.dart';
+import '../utils/app_error.dart';
 
 const _uuid = Uuid();
 
@@ -40,9 +41,9 @@ class LocalInventoryRepository {
   /// Required and at most [kLocationNameMaxLength] characters. The forms
   /// check this too; enforcing it here covers every caller.
   void _checkNameLength(String clean) {
-    if (clean.isEmpty) throw Exception('Inventory name is required');
+    if (clean.isEmpty) throw AppError((l) => l.errorInventoryNameRequired);
     if (clean.length > kLocationNameMaxLength) {
-      throw Exception('Keep the name under $kLocationNameMaxLength characters');
+      throw AppError((l) => l.errorInventoryNameTooLong(kLocationNameMaxLength));
     }
   }
 
@@ -59,7 +60,7 @@ class LocalInventoryRepository {
             ))
             .get();
     if (clash.any((i) => i.id != exceptId)) {
-      throw Exception('An inventory with this name already exists');
+      throw AppError((l) => l.errorInventoryNameDuplicate);
     }
   }
 
@@ -111,7 +112,7 @@ class LocalInventoryRepository {
       final inv = await (_db.select(
         _db.localInventories,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
-      if (inv == null) throw Exception('Inventory not found');
+      if (inv == null) throw AppError((l) => l.errorInventoryNotFound);
       await _ensureNameFree(inv.businessId, clean, exceptId: id);
 
       final now = DateTime.now().toUtc();
@@ -142,13 +143,13 @@ class LocalInventoryRepository {
       final inv = await (_db.select(
         _db.localInventories,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
-      if (inv == null) throw Exception('Inventory not found');
+      if (inv == null) throw AppError((l) => l.errorInventoryNotFound);
       if (inv.isArchived == archive) return;
 
       if (archive) {
         final active = await getInventories(inv.businessId);
         if (active.length <= 1) {
-          throw Exception('Cannot archive the last active inventory');
+          throw AppError((l) => l.errorInventoryLastActive);
         }
         final sum = _db.localInventoryStock.quantity.sum();
         final row =
@@ -158,9 +159,7 @@ class LocalInventoryRepository {
                 .getSingle();
         final units = row.read(sum) ?? 0;
         if (units > 0) {
-          throw Exception(
-            'Inventory still holds $units units. Transfer them out first',
-          );
+          throw AppError((l) => l.errorInventoryHoldsUnits(units));
         }
       }
 
@@ -250,13 +249,13 @@ class LocalInventoryRepository {
     // a change saved locally but never queued for sync.
     return _db.transaction(() async {
       if (fromInventoryId == toInventoryId) {
-        throw Exception('Source and destination must differ');
+        throw AppError((l) => l.errorTransferSameInventory);
       }
-      if (items.isEmpty) throw Exception('No items to transfer');
+      if (items.isEmpty) throw AppError((l) => l.errorTransferNoItems);
 
       final merged = <String, int>{};
       for (final i in items) {
-        if (i.quantity <= 0) throw Exception('Quantities must be above 0');
+        if (i.quantity <= 0) throw AppError((l) => l.errorTransferQuantityPositive);
         merged[i.productId] = (merged[i.productId] ?? 0) + i.quantity;
       }
 
@@ -268,7 +267,7 @@ class LocalInventoryRepository {
           _db.localInventories,
         )..where((t) => t.id.isIn([fromInventoryId, toInventoryId]))).get();
         if (invs.length != 2 || invs.any((i) => i.isArchived)) {
-          throw Exception('Inventory not found or archived');
+          throw AppError((l) => l.errorInventoryNotFoundOrArchived);
         }
 
         // 1) Check everything before changing anything
@@ -287,8 +286,12 @@ class LocalInventoryRepository {
           )..where((t) => t.id.equals(e.key))).getSingleOrNull();
           final name = product?.name ?? e.key;
           if (src == null || src.quantity < e.value) {
-            throw Exception(
-              'Insufficient stock for "$name": have ${src?.quantity ?? 0}, need ${e.value}',
+            throw AppError(
+              (l) => l.errorTransferInsufficientStock(
+                name,
+                src?.quantity ?? 0,
+                e.value,
+              ),
             );
           }
           sources[e.key] = src;

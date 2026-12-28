@@ -1,6 +1,7 @@
 import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../helpers/l10n.dart';
 
 // The test window is 800 x 600, so the app moves aside by 300 when open.
 
@@ -47,6 +48,8 @@ Future<void> _pump(
   _contentTaps = 0;
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: l10nDelegates,
+      supportedLocales: l10nLocales,
       navigatorKey: _navKey,
       builder: (context, child) => Directionality(
         textDirection: direction,
@@ -213,6 +216,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home: SideMenuShell(
           menu: const SizedBox(),
           child: Builder(

@@ -18,9 +18,11 @@ import 'package:crm_pos/screens/manage_staff_screen.dart';
 import 'package:crm_pos/services/staff_service.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/widgets/inventory_switcher_sheet.dart';
+import 'package:crm_pos/widgets/location_form_widgets.dart';
 import 'package:crm_pos/widgets/transfer_stock_sheet.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -139,6 +141,8 @@ Future<void> _pumpLocations(
     ProviderScope(
       overrides: _locationOverrides,
       child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home:
             screen ??
             Scaffold(
@@ -221,13 +225,17 @@ Future<_FakeStaffService> _pumpStaff(
           (ref) => (invitations ?? () async => _invitations)(),
         ),
       ],
-      child: const MaterialApp(home: ManageStaffScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: ManageStaffScreen(),
+      ),
     ),
   );
   await tester.pump();
   await tester.pump();
   if (invitationsTab) {
-    await tester.tap(find.text('Invitations'));
+    await tester.tap(find.text(l10nOf(tester).staffTabInvitations));
     await _settle(tester);
   }
   return service;
@@ -293,7 +301,10 @@ void main() {
           tester,
           screen: const EditLocationScreen(inventoryId: 'inv1'),
         );
-        await _scrollTo(tester, find.text('Archive Location'));
+        await _scrollTo(
+          tester,
+          find.text(l10nOf(tester).locationEditArchiveButton),
+        );
       });
     });
 
@@ -310,6 +321,17 @@ void main() {
         () => _pumpLocations(tester, screen: const ManageLocationsScreen()),
       );
     });
+  });
+
+  testWidgets('Manage Locations: the Add button keeps its size and the list '
+      'shows', (tester) async {
+    setLayout(tester, size: const Size(360, 640));
+    await _pumpLocations(tester, screen: const ManageLocationsScreen());
+
+    // The button used to stretch over the whole screen and hide the list.
+    expect(tester.getSize(find.byType(LocPrimaryButton)).height, lessThan(120));
+    expect(tester.getSize(find.byType(ListView)).height, greaterThan(300));
+    expect(find.text('Main Warehouse Downtown Beirut'), findsOneWidget);
   });
 
   group('Manage Staff never overflows', () {

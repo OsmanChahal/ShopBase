@@ -20,9 +20,10 @@ import '../widgets/stat_badge.dart';
 import 'customer_detail_screen.dart';
 import 'customer_form_screen.dart';
 import '../utils/chart_buckets.dart';
-import '../utils/formatters.dart';
+import '../utils/money_text.dart';
 import '../utils/error_text.dart';
 import '../constants/permissions.dart';
+import '../l10n/app_localizations.dart';
 import '../widgets/side_menu/side_menu_button.dart';
 
 part 'customer_list/overview_section.dart';
@@ -89,15 +90,16 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
   Widget build(BuildContext context) {
     final canViewOverview = ref.watch(hasPermissionProvider(Permissions.viewCrmOverview));
     final showOverview = canViewOverview && _selectedSection == 0;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
         leading: sideMenuButton(context),
-        title: const Text('Customers'),
+        title: Text(l.homeTabCustomers),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh',
+            tooltip: l.commonRefresh,
             onPressed: () {
               if (showOverview) {
                 _invalidateOverview();
@@ -160,6 +162,7 @@ class _SectionSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       color: AppColors.cardSurface,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -171,8 +174,8 @@ class _SectionSwitcher extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         child: Row(
           children: [
-            _tab('Overview', 0),
-            _tab('Customers', 1),
+            _tab(l.customersTabOverview, 0),
+            _tab(l.homeTabCustomers, 1),
           ],
         ),
       ),

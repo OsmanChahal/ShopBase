@@ -15,6 +15,7 @@ import 'package:crm_pos/screens/home_screen.dart';
 import 'package:crm_pos/sync/sync_provider.dart';
 import 'package:crm_pos/widgets/brand_loader.dart';
 import 'package:crm_pos/widgets/startup_loader.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -75,7 +76,11 @@ Future<void> _pumpHome(
           (ref) => _neverLoads<List<Customer>>(),
         ),
       ],
-      child: const MaterialApp(home: HomeScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: HomeScreen(),
+      ),
     ),
   );
   // The initial pull runs after the first frame; the startup loader then

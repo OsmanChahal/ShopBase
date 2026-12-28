@@ -59,11 +59,12 @@ class _RevenueChart extends StatelessWidget {
     final isWeekly = shouldUseWeekly(range);
     final displayData = isWeekly ? aggregateWeekly(data) : data;
 
+    final l = AppLocalizations.of(context);
     return MetricCard(
-      title: 'Revenue Over Time',
+      title: l.crmRevenue,
       icon: Icons.trending_up_rounded,
       child: displayData.isEmpty
-          ? _emptyState('No sales in this period')
+          ? _emptyState(l.crmNoSales)
           : SizedBox(
               height: _chartHeight(context, 28),
               child: LineChart(
@@ -148,11 +149,12 @@ class _TopProductsChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return MetricCard(
-      title: 'Top-Selling Products',
+      title: l.crmTopProducts,
       icon: Icons.leaderboard_rounded,
       child: data.isEmpty
-          ? _emptyState('No products sold in this period')
+          ? _emptyState(l.crmNoProductsSold)
           : SizedBox(
               height: _chartHeight(context, 40),
               child: BarChart(
@@ -250,12 +252,13 @@ class _TopProductsChart extends StatelessWidget {
                       tooltipRoundedRadius: 8,
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         return BarTooltipItem(
-                          '${data[groupIndex].name}\n${rod.toY.toInt()} units',
+                          '${data[groupIndex].name}\n${l.transferUnits(rod.toY.toInt())}',
                           const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
+                          textDirection: Directionality.of(context),
                         );
                       },
                     ),
@@ -281,11 +284,12 @@ class _AverageOrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final l = AppLocalizations.of(context);
     return MetricCard(
-      title: 'Average Order Value',
+      title: l.crmAverageOrder,
       icon: Icons.paid_outlined,
       child: avgValue == 0
-          ? _emptyState('No sales in this period')
+          ? _emptyState(l.crmNoSales)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -311,7 +315,7 @@ class _AverageOrderCard extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        'LBP ${formatLbpFull(avgValue * rate)}',
+                        lbpText(l, avgValue * rate),
                         maxLines: 1,
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: AppColors.textSecondary,
@@ -340,11 +344,12 @@ class _OrdersChart extends StatelessWidget {
     final isWeekly = shouldUseWeekly(range);
     final displayData = isWeekly ? aggregateWeekly(data) : data;
 
+    final l = AppLocalizations.of(context);
     return MetricCard(
-      title: 'Orders Per Period',
+      title: l.crmOrdersPerPeriod,
       icon: Icons.shopping_cart_outlined,
       child: displayData.isEmpty
-          ? _emptyState('No orders in this period')
+          ? _emptyState(l.crmNoOrders)
           : SizedBox(
               height: _chartHeight(context, 28),
               child: BarChart(
@@ -391,12 +396,13 @@ class _OrdersChart extends StatelessWidget {
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         final dv = displayData[groupIndex];
                         return BarTooltipItem(
-                          '${rod.toY.toInt()} orders\n${_axisDateLabel(dv.date, isWeekly)}',
+                          '${l.crmOrders(rod.toY.toInt())}\n${_axisDateLabel(dv.date, isWeekly)}',
                           const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
+                          textDirection: Directionality.of(context),
                         );
                       },
                     ),
@@ -423,11 +429,12 @@ class _NewCustomersChart extends StatelessWidget {
     final isWeekly = shouldUseWeekly(range);
     final displayData = isWeekly ? aggregateWeekly(data) : data;
 
+    final l = AppLocalizations.of(context);
     return MetricCard(
-      title: 'New Customers',
+      title: l.crmNewCustomers,
       icon: Icons.person_add_alt_1_rounded,
       child: displayData.isEmpty
-          ? _emptyState('No new customers in this period')
+          ? _emptyState(l.crmNoNewCustomers)
           : SizedBox(
               height: _chartHeight(context, 28),
               child: LineChart(
@@ -480,12 +487,13 @@ class _NewCustomersChart extends StatelessWidget {
                       getTooltipItems: (spots) => spots.map((spot) {
                         final dv = displayData[spot.x.toInt()];
                         return LineTooltipItem(
-                          '${dv.value.toInt()} customer${dv.value.toInt() == 1 ? '' : 's'}\n${_axisDateLabel(dv.date, isWeekly)}',
+                          '${l.crmCustomers(dv.value.toInt())}\n${_axisDateLabel(dv.date, isWeekly)}',
                           const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
+                          textDirection: Directionality.of(context),
                         );
                       }).toList(),
                     ),

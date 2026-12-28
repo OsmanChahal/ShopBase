@@ -1,29 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business_member.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/inventory_access_provider.dart';
 import '../providers/inventory_actions_provider.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/staff_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/error_text.dart';
 import 'location_form_widgets.dart';
 import '../constants/permissions.dart';
 
 const _amber = Color(0xFFB45309);
 
 /// The server needs the global permission AND the location grant.
-String? permissionHint(BusinessMember m, AccessGrant g) {
+String? permissionHint(AppLocalizations l, BusinessMember m, AccessGrant g) {
   if (g.pos && !m.hasPermission(Permissions.usePos)) {
-    return "Selling also needs the 'Use POS' permission";
+    return l.inventoryAccessNeedsPos;
   }
   if (g.edit && !m.hasPermission(Permissions.editInventory)) {
-    return "Editing also needs the 'Edit Inventory' permission";
+    return l.inventoryAccessNeedsEdit;
   }
   if (g.view &&
       !(m.hasPermission(Permissions.viewInventory) ||
           m.hasPermission(Permissions.usePos) ||
           m.hasPermission(Permissions.viewDashboard))) {
-    return "Viewing needs 'View Inventory', 'Use POS' or 'View Dashboard'";
+    return l.inventoryAccessNeedsView;
   }
   return null;
 }
@@ -50,7 +52,7 @@ Future<void> saveAccessGrant(
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(e.toString().replaceAll('Exception: ', '')),
+        content: Text(errorText(e)),
         backgroundColor: AppColors.statusError,
       ),
     );
@@ -64,9 +66,7 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Text(
-      'Owners and admins always have full access. '
-      'Sell = use the POS, View = see stock and sales, Edit = change '
-      'stock and prices and move stock. $extra',
+      AppLocalizations.of(context).inventoryAccessNote(extra),
       style: const TextStyle(fontSize: 11, height: 1.4, color: LocDesign.muted),
     ),
   );
@@ -128,63 +128,66 @@ class AccessTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: LocDesign.surface,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: LocDesign.border),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-        ),
-        if (subtitle != null)
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: LocDesign.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: LocDesign.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(
-            subtitle!,
-            style: const TextStyle(fontSize: 11, color: LocDesign.muted),
+            title,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            _AccessChip(
-              'Sell',
-              grant.pos,
-              () => onChanged(grant.toggled('pos', !grant.pos)),
+          if (subtitle != null)
+            Text(
+              subtitle!,
+              style: const TextStyle(fontSize: 11, color: LocDesign.muted),
             ),
-            _AccessChip(
-              'View',
-              grant.view,
-              () => onChanged(grant.toggled('view', !grant.view)),
-            ),
-            _AccessChip(
-              'Edit',
-              grant.edit,
-              () => onChanged(grant.toggled('edit', !grant.edit)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _AccessChip(
+                l.inventoryAccessSell,
+                grant.pos,
+                () => onChanged(grant.toggled('pos', !grant.pos)),
+              ),
+              _AccessChip(
+                l.inventoryAccessView,
+                grant.view,
+                () => onChanged(grant.toggled('view', !grant.view)),
+              ),
+              _AccessChip(
+                l.inventoryAccessEdit,
+                grant.edit,
+                () => onChanged(grant.toggled('edit', !grant.edit)),
+              ),
+            ],
+          ),
+          if (warning != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              warning!,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: _amber,
+              ),
             ),
           ],
-        ),
-        if (warning != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            warning!,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: _amber,
-            ),
-          ),
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// The staff list shared by the Add and Edit location screens.
@@ -196,6 +199,7 @@ class _StaffList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(assignableStaffProvider);
+    final l = AppLocalizations.of(context);
     return async.when(
       loading: () => const Padding(
         padding: EdgeInsets.all(16),
@@ -203,31 +207,30 @@ class _StaffList extends ConsumerWidget {
       ),
       error: (e, st) => Column(
         children: [
-          const Text(
-            'Connect to the internet to load your staff list.',
-            style: TextStyle(fontSize: 12, color: LocDesign.muted),
+          Text(
+            l.inventoryAccessOffline,
+            style: const TextStyle(fontSize: 12, color: LocDesign.muted),
           ),
           TextButton(
             onPressed: () => ref.invalidate(staffMembersProvider),
-            child: const Text('Retry'),
+            child: Text(l.commonRetry),
           ),
         ],
       ),
       data: (list) {
         if (list.isEmpty) {
-          return const Text(
-            'No active staff yet. Invite people from Manage Staff, then '
-            'choose their access here.',
-            style: TextStyle(fontSize: 12, color: LocDesign.muted),
+          return Text(
+            l.inventoryAccessNoStaff,
+            style: const TextStyle(fontSize: 12, color: LocDesign.muted),
           );
         }
         return Column(
           children: [
             for (final m in list)
               AccessTile(
-                title: m.displayName ?? 'Staff member',
+                title: m.displayName ?? l.inventoryAccessStaffMember,
                 grant: grantFor(m.userId),
-                warning: permissionHint(m, grantFor(m.userId)),
+                warning: permissionHint(l, m, grantFor(m.userId)),
                 onChanged: (g) => onChange(m, g),
               ),
           ],
@@ -248,7 +251,7 @@ class InventoryStaffAccessSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _Note('Changes save instantly.'),
+        _Note(AppLocalizations.of(context).inventoryAccessSavesInstantly),
         _StaffList(
           grantFor: (u) => lookupGrant(rows, inventoryId, u),
           onChange: (m, g) => saveAccessGrant(
@@ -278,10 +281,7 @@ class DraftStaffAccessSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const _Note(
-        'Applied when you save. Leave everyone off to keep the '
-        'location private to owners and admins.',
-      ),
+      _Note(AppLocalizations.of(context).inventoryAccessDraft),
       _StaffList(
         grantFor: (u) => draft[u] ?? AccessGrant.none,
         onChange: (m, g) => onChanged(m.userId, g),
@@ -300,16 +300,17 @@ class StaffLocationAccessSection extends ConsumerWidget {
     final inventories =
         ref.watch(accessibleInventoriesProvider).valueOrNull ?? const [];
     final rows = ref.watch(inventoryAccessRowsProvider).valueOrNull ?? const [];
+    final l = AppLocalizations.of(context);
     if (inventories.isEmpty) {
-      return const Text(
-        'No locations yet.',
-        style: TextStyle(fontSize: 12, color: LocDesign.muted),
+      return Text(
+        l.inventoryAccessNoLocations,
+        style: const TextStyle(fontSize: 12, color: LocDesign.muted),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _Note('Changes save instantly.'),
+        _Note(l.inventoryAccessSavesInstantly),
         for (final inv in inventories)
           Builder(
             builder: (_) {
@@ -317,7 +318,7 @@ class StaffLocationAccessSection extends ConsumerWidget {
               return AccessTile(
                 title: inv.name,
                 grant: g,
-                warning: permissionHint(member, g),
+                warning: permissionHint(l, member, g),
                 onChanged: (next) => saveAccessGrant(
                   context,
                   ref,

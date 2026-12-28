@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/customer.dart';
 import '../models/sale.dart';
+import '../utils/app_error.dart';
 
 /// Data class for a customer's favorite product.
 class FavoriteProduct {
@@ -31,7 +32,7 @@ class CustomerService {
           .map((json) => Customer.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      throw Exception('Failed to load customers. Please try again.');
+      throw AppError((l) => l.errorLoadCustomers);
     }
   }
 
@@ -46,7 +47,7 @@ class CustomerService {
 
       return Customer.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to load customer. Please try again.');
+      throw AppError((l) => l.errorLoadCustomer);
     }
   }
 
@@ -61,7 +62,7 @@ class CustomerService {
 
       return Customer.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to add customer. Please try again.');
+      throw AppError((l) => l.errorAddCustomer);
     }
   }
 
@@ -80,7 +81,7 @@ class CustomerService {
 
       return Customer.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to update customer. Please try again.');
+      throw AppError((l) => l.errorUpdateCustomer);
     }
   }
 
@@ -89,7 +90,7 @@ class CustomerService {
     try {
       await _client.from('customers').delete().eq('id', customerId);
     } catch (e) {
-      throw Exception('Failed to delete customer. Please try again.');
+      throw AppError((l) => l.errorDeleteCustomer);
     }
   }
 
@@ -106,7 +107,7 @@ class CustomerService {
           .map((json) => Sale.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      throw Exception('Failed to load customer sales. Please try again.');
+      throw AppError((l) => l.errorLoadCustomerSales);
     }
   }
 
@@ -139,7 +140,7 @@ class CustomerService {
           .map((json) => Sale.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      throw Exception('Failed to load customer sales. Please try again.');
+      throw AppError((l) => l.errorLoadCustomerSales);
     }
   }
 
@@ -157,7 +158,7 @@ class CustomerService {
 
       return (response as List).length;
     } catch (e) {
-      throw Exception('Failed to load monthly sales count.');
+      throw AppError((l) => l.errorLoadMonthlySalesCount);
     }
   }
 
@@ -171,7 +172,7 @@ class CustomerService {
 
       return (response as List).length;
     } catch (e) {
-      throw Exception('Failed to load total sales count.');
+      throw AppError((l) => l.errorLoadTotalSalesCount);
     }
   }
 
@@ -223,7 +224,7 @@ class CustomerService {
 
       return FavoriteProduct(productName: topName, totalQuantity: topQty);
     } catch (e) {
-      throw Exception('Failed to load favorite product.');
+      throw AppError((l) => l.errorLoadFavoriteProduct);
     }
   }
 

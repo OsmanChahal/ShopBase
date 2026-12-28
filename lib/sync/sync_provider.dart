@@ -10,6 +10,7 @@ import '../providers/customer_provider.dart';
 import '../providers/refund_provider.dart';
 import '../providers/sale_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/app_error.dart';
 import 'connectivity_service.dart';
 import 'sync_engine.dart';
 import '../providers/inventory_provider.dart';
@@ -182,40 +183,42 @@ class SyncOrchestrator {
   }
 
   void _showSyncSuccessToast() {
+    final l = currentAppLocalizations();
     rootScaffoldMessengerKey.currentState?.clearSnackBars();
     rootScaffoldMessengerKey.currentState?.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Row(
           children: [
-            Icon(
+            const Icon(
               Icons.check_circle_outline_rounded,
               color: Colors.white,
               size: 20,
             ),
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
             Text(
-              'All changes synced',
-              style: TextStyle(
+              l.syncAllSynced,
+              style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
             ),
           ],
         ),
-        duration: Duration(seconds: 3),
+        duration: const Duration(seconds: 3),
         backgroundColor: AppColors.statusSuccess,
       ),
     );
   }
 
-  void _showRejectedToast(List<String> messages) {
+  void _showRejectedToast(List<AppError> reasons) {
+    final l = currentAppLocalizations();
     rootScaffoldMessengerKey.currentState?.clearSnackBars();
     rootScaffoldMessengerKey.currentState?.showSnackBar(
       SnackBar(
         content: Text(
-          messages.length == 1
-              ? 'A change was rejected: ${messages.first}'
-              : '${messages.length} changes were rejected. Last: ${messages.last}',
+          reasons.length == 1
+              ? l.syncRejectedOne(reasons.first.text(l))
+              : l.syncRejectedMany(reasons.length, reasons.last.text(l)),
           style: const TextStyle(
             fontWeight: FontWeight.w600,
             color: Colors.white,
@@ -228,17 +231,22 @@ class SyncOrchestrator {
   }
 
   void _showSyncPendingToast() {
+    final l = currentAppLocalizations();
     rootScaffoldMessengerKey.currentState?.clearSnackBars();
     rootScaffoldMessengerKey.currentState?.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Row(
           children: [
-            Icon(Icons.cloud_queue_rounded, color: Colors.white, size: 20),
-            SizedBox(width: 10),
+            const Icon(
+              Icons.cloud_queue_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Some changes are pending and will sync automatically',
-                style: TextStyle(
+                l.syncPending,
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
@@ -246,7 +254,7 @@ class SyncOrchestrator {
             ),
           ],
         ),
-        duration: Duration(seconds: 4),
+        duration: const Duration(seconds: 4),
         backgroundColor: AppColors.primaryPurpleDark,
       ),
     );

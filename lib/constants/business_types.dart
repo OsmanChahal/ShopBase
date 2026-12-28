@@ -1,3 +1,6 @@
+import '../l10n/app_localizations.dart';
+
+// Stored in English (businesses.business_type); shown with [businessTypeLabel].
 const List<String> kBusinessTypes = [
   'Restaurant',
   'Cafe',
@@ -40,3 +43,50 @@ const List<String> kBusinessTypes = [
 ];
 
 const String kOtherBusinessType = 'Other';
+
+/// The name to show for a stored business type: translated when it is one of
+/// [kBusinessTypes] or [kOtherBusinessType], otherwise the owner's own text
+/// as typed. A type added to [kBusinessTypes] without a translation shows in
+/// English.
+String businessTypeLabel(AppLocalizations l, String stored) => switch (stored) {
+  'Restaurant' => l.businessTypeRestaurant,
+  'Cafe' => l.businessTypeCafe,
+  'Bakery' => l.businessTypeBakery,
+  'Grocery / Mini Market' => l.businessTypeGroceryMiniMarket,
+  'Supermarket' => l.businessTypeSupermarket,
+  'Butcher Shop' => l.businessTypeButcherShop,
+  'Fish Market' => l.businessTypeFishMarket,
+  'Clothing Store' => l.businessTypeClothingStore,
+  'Shoe Store' => l.businessTypeShoeStore,
+  'Accessories Store' => l.businessTypeAccessoriesStore,
+  'Jewelry Store' => l.businessTypeJewelryStore,
+  'Perfume Store' => l.businessTypePerfumeStore,
+  'Cosmetics / Beauty Store' => l.businessTypeCosmeticsBeautyStore,
+  'Pharmacy' => l.businessTypePharmacy,
+  'Electronics Store' => l.businessTypeElectronicsStore,
+  'Mobile Phone Store' => l.businessTypeMobilePhoneStore,
+  'Furniture Store' => l.businessTypeFurnitureStore,
+  'Hardware Store' => l.businessTypeHardwareStore,
+  'Toy Store' => l.businessTypeToyStore,
+  'Bookstore / Stationery' => l.businessTypeBookstoreStationery,
+  'Honey / Specialty Food Store' => l.businessTypeHoneySpecialtyFoodStore,
+  'Flower Shop' => l.businessTypeFlowerShop,
+  'Pet Store' => l.businessTypePetStore,
+  'Sporting Goods Store' => l.businessTypeSportingGoodsStore,
+  'Auto Parts Store' => l.businessTypeAutoPartsStore,
+  'Gift Shop' => l.businessTypeGiftShop,
+  'Home Decor Store' => l.businessTypeHomeDecorStore,
+  'Kitchenware Store' => l.businessTypeKitchenwareStore,
+  'Craft Store' => l.businessTypeCraftStore,
+  'Photography Studio' => l.businessTypePhotographyStudio,
+  'Salon / Barbershop' => l.businessTypeSalonBarbershop,
+  'Spa' => l.businessTypeSpa,
+  'Gym / Fitness Studio' => l.businessTypeGymFitnessStudio,
+  'Laundry / Dry Cleaning' => l.businessTypeLaundryDryCleaning,
+  'Bike Shop' => l.businessTypeBikeShop,
+  'Wine / Liquor Store' => l.businessTypeWineLiquorStore,
+  'Tobacco / Vape Shop' => l.businessTypeTobaccoVapeShop,
+  'Art Supply Store' => l.businessTypeArtSupplyStore,
+  kOtherBusinessType => l.businessTypeOther,
+  _ => stored,
+};

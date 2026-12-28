@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/session_provider.dart';
 
 /// Explains why sign-out was blocked by unsynced changes.
@@ -10,22 +11,21 @@ Future<bool> showUnsyncedSignOutDialog(
   BuildContext context,
   SignOutOutcome outcome,
 ) async {
+  final l = AppLocalizations.of(context);
   final onlyFailed = outcome.pending == 0;
   final discard = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text("Can't sign out yet"),
+      title: Text(l.signOutBlockedTitle),
       content: Text(
         onlyFailed
-            ? '${outcome.failed} change(s) could not be synced to the server. '
-                  'Signing out now will permanently discard them.'
-            : '${outcome.pending} change(s) have not synced yet. '
-                  'Connect to the internet and try again, so nothing is lost.',
+            ? l.signOutUnsyncedFailed(outcome.failed)
+            : l.signOutUnsyncedPending(outcome.pending),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: Text(onlyFailed ? 'Cancel' : 'OK'),
+          child: Text(onlyFailed ? l.commonCancel : l.commonOk),
         ),
         if (onlyFailed)
           TextButton(
@@ -33,7 +33,7 @@ Future<bool> showUnsyncedSignOutDialog(
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(ctx).colorScheme.error,
             ),
-            child: const Text('Discard & sign out'),
+            child: Text(l.signOutDiscard),
           ),
       ],
     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/inventory_actions_provider.dart';
 import '../providers/inventory_provider.dart';
 import '../widgets/location_form_widgets.dart';
@@ -17,6 +18,8 @@ class EditLocationScreen extends ConsumerStatefulWidget {
 }
 
 class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   final _name = TextEditingController();
   final _nameFocus = FocusNode();
   bool _nameInit = false;
@@ -49,7 +52,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
       await ref
           .read(inventoryActionsProvider)
           .rename(s.inventory.id, _name.text.trim());
-      messenger.showSnackBar(const SnackBar(content: Text('Location renamed')));
+      messenger.showSnackBar(SnackBar(content: Text(_l.locationEditRenamed)));
       nav.pop();
     } catch (e) {
       if (!mounted) return;
@@ -64,20 +67,17 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Archive "${s.inventory.name}"?'),
-        content: const Text(
-          'It disappears from the POS, the switcher and transfers. Past sales '
-          'and history are kept, and you can restore it later from Manage.',
-        ),
+        title: Text(_l.locationEditArchiveTitle(s.inventory.name)),
+        content: Text(_l.locationEditArchiveBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: TextButton.styleFrom(foregroundColor: LocDesign.danger),
-            child: const Text('Archive'),
+            child: Text(_l.locationEditArchive),
           ),
         ],
       ),
@@ -92,7 +92,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
           .read(inventoryActionsProvider)
           .archiveAndClearCartIfCurrent(s.inventory.id);
       messenger.showSnackBar(
-        SnackBar(content: Text('"${s.inventory.name}" archived')),
+        SnackBar(content: Text(_l.locationEditArchived(s.inventory.name))),
       );
       nav.pop();
     } catch (e) {
@@ -122,14 +122,14 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
         backgroundColor: LocDesign.surface,
         appBar: locAppBar(
           context,
-          title: 'Edit Location',
-          subtitle: 'WAREHOUSE SETTINGS',
+          title: _l.locationEditTitle,
+          subtitle: _l.locationEditSubtitle,
           subtitleColor: LocDesign.muted,
         ),
         body: Center(
           child: summariesAsync.isLoading
               ? const CircularProgressIndicator()
-              : const Text('This location is no longer available.'),
+              : Text(_l.locationEditGone),
         ),
       );
     }
@@ -146,7 +146,8 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
       list
           .where((x) => x.inventory.id != s.inventory.id)
           .map((x) => x.inventory.name),
-      emptyMessage: 'Name is required',
+      emptyMessage: _l.locationNameRequired,
+      l: _l,
     );
     final dirty = typed != s.inventory.name;
     final canSave = isAdmin && dirty && nameError == null && !_isSaving;
@@ -156,6 +157,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
       isPrimary: isPrimary,
       activeLocationCount: list.length,
       allocatedUnits: s.units,
+      l: _l,
     );
     final canArchive = isAdmin && archiveBlock == null && !_isSaving;
 
@@ -168,8 +170,8 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
       backgroundColor: LocDesign.surface,
       appBar: locAppBar(
         context,
-        title: 'Edit Location',
-        subtitle: 'WAREHOUSE SETTINGS',
+        title: _l.locationEditTitle,
+        subtitle: _l.locationEditSubtitle,
         subtitleColor: LocDesign.muted,
       ),
       body: ListView(
@@ -218,8 +220,8 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                           ),
                           if (isPrimary) ...[
                             const SizedBox(width: 8),
-                            const LocBadge(
-                              'PRIMARY',
+                            LocBadge(
+                              _l.locationSwitchPrimary,
                               bg: LocDesign.purple,
                               fg: Colors.white,
                             ),
@@ -228,8 +230,8 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${s.products} ${s.products == 1 ? 'Product' : 'Products'}'
-                        ' • ${s.units} Total ${s.units == 1 ? 'Unit' : 'Units'}',
+                        '${_l.locationSwitchProducts(s.products)}'
+                        ' • ${_l.locationEditTotalUnits(s.units)}',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
@@ -256,10 +258,10 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                               Flexible(
                                 child: Text(
                                   s.products == 0
-                                      ? 'No stock yet'
+                                      ? _l.locationSwitchNoStock
                                       : (low > 0
-                                            ? 'Needs attention'
-                                            : 'Healthy Stock Level'),
+                                            ? _l.locationEditNeedsAttention
+                                            : _l.locationSwitchHealthy),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -271,7 +273,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                           ),
                           if (low > 0)
                             LocBadge(
-                              '$low ${low == 1 ? 'Alert' : 'Alerts'}',
+                              _l.locationEditAlerts(low),
                               bg: const Color(0xFFFFFBEB),
                               fg: const Color(0xFFD97706),
                             ),
@@ -289,16 +291,20 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(child: _Eyebrow('Location Profile')),
+              Expanded(child: _Eyebrow(_l.locationEditProfile)),
               if (isAdmin)
-                InkWell(
-                  onTap: _quickRename,
-                  child: const Text(
-                    'Quick Rename',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF6D28D9),
+                // Shrinks and wraps when the label meets large text.
+                Flexible(
+                  child: InkWell(
+                    onTap: _quickRename,
+                    child: Text(
+                      _l.locationEditQuickRename,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6D28D9),
+                      ),
                     ),
                   ),
                 ),
@@ -309,7 +315,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const LocLabel('Warehouse / Location Name'),
+                LocLabel(_l.locationEditNameLabel),
                 TextField(
                   controller: _name,
                   focusNode: _nameFocus,
@@ -336,7 +342,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                   ),
                   decoration:
                       locInput(
-                        'Location name',
+                        _l.locationEditNameHint,
                         error: dirty
                             ? (nameError ?? _serverError)
                             : _serverError,
@@ -353,14 +359,14 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // TODO(backend): facility type column.
-                    const Expanded(
+                    Expanded(
                       child: ComingSoon(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            LocLabel('Type'),
+                            LocLabel(_l.locationEditType),
                             _FakeField(
-                              'Central Hub',
+                              _l.locationAddTypeHub,
                               trailing: Icons.keyboard_arrow_down_rounded,
                             ),
                           ],
@@ -369,13 +375,17 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                     ),
                     const SizedBox(width: 12),
                     // TODO(backend): identifier code (WH-001) sequence column.
-                    const Expanded(
+                    Expanded(
                       child: ComingSoon(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            LocLabel('Identifier Code'),
-                            _FakeField('WH-—', mono: true, readOnly: true),
+                            LocLabel(_l.locationEditCode),
+                            const _FakeField(
+                              'WH-—',
+                              mono: true,
+                              readOnly: true,
+                            ),
                           ],
                         ),
                       ),
@@ -387,7 +397,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
           ),
           const SizedBox(height: 20),
           if (isAdmin) ...[
-            const _Eyebrow('Staff Access'),
+            _Eyebrow(_l.locationFormStaffAccess),
             const SizedBox(height: 8),
             _Card(
               child: InventoryStaffAccessSection(inventoryId: s.inventory.id),
@@ -396,23 +406,23 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
           ],
           // ── Address & operations (DISABLED) ──────────────────────────────
           // TODO(backend): physical address + operations manager columns.
-          const _Eyebrow('Address & Operations'),
+          _Eyebrow(_l.locationEditAddress),
           const SizedBox(height: 8),
-          const ComingSoon(
-            message: 'Address & contact — coming soon',
+          ComingSoon(
+            message: _l.locationFormAddressSoon,
             child: _Card(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LocLabel('Physical Storage Details'),
+                  LocLabel(_l.locationEditStorage),
                   _FakeField(
-                    'Address, aisle, sector...',
+                    _l.locationEditStorageHint,
                     leading: Icons.place_outlined,
                   ),
-                  SizedBox(height: 14),
-                  LocLabel('Operations Manager'),
+                  const SizedBox(height: 14),
+                  LocLabel(_l.locationEditOpsManager),
                   _FakeField(
-                    'Manager name and phone',
+                    _l.locationEditOpsManagerHint,
                     leading: Icons.person_outline_rounded,
                   ),
                 ],
@@ -422,9 +432,9 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
           const SizedBox(height: 20),
 
           // ── Rules & alerts (DISABLED) ────────────────────────────────────
-          const _Eyebrow('Inventory Rules & Alerts'),
+          _Eyebrow(_l.locationEditRules),
           const SizedBox(height: 8),
-          const _Card(
+          _Card(
             child: Column(
               children: [
                 // TODO(backend): per-location default threshold column.
@@ -436,15 +446,15 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Default Low Stock Alert',
-                              style: TextStyle(
+                              _l.locationEditDefaultAlert,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             Text(
-                              'Triggers reorder badge on products',
-                              style: TextStyle(
+                              _l.locationEditDefaultAlertSub,
+                              style: const TextStyle(
                                 fontSize: 11,
                                 color: LocDesign.muted,
                               ),
@@ -453,29 +463,28 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                         ),
                       ),
                       LocBadge(
-                        '15 units',
-                        bg: Color(0xFFF1F5F9),
+                        _l.locationFormUnitsBadge(15),
+                        bg: const Color(0xFFF1F5F9),
                         fg: LocDesign.ink,
                       ),
                     ],
                   ),
                 ),
-                Divider(height: 28, color: Color(0xFFF1F5F9)),
+                const Divider(height: 28, color: Color(0xFFF1F5F9)),
                 // TODO(backend): POS is per staff member (can_pos).
                 ComingSoon(
                   child: LocToggleRow(
-                    title: 'Active POS Cashier Terminal',
-                    subtitle: 'Enable direct checkouts at this facility',
+                    title: _l.locationEditPosTerminal,
+                    subtitle: _l.locationEditPosTerminalSub,
                     value: false,
                   ),
                 ),
-                Divider(height: 28, color: Color(0xFFF1F5F9)),
+                const Divider(height: 28, color: Color(0xFFF1F5F9)),
                 // TODO(backend): push notifications are not built.
                 ComingSoon(
                   child: LocToggleRow(
-                    title: 'Restock Notifications',
-                    subtitle:
-                        'Send push alerts when items fall under threshold',
+                    title: _l.locationEditRestock,
+                    subtitle: _l.locationEditRestockSub,
                     value: true,
                   ),
                 ),
@@ -485,7 +494,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
           const SizedBox(height: 20),
 
           // ── Governance (LIVE) ────────────────────────────────────────────
-          const _Eyebrow('Location Governance'),
+          _Eyebrow(_l.locationEditGovernance),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(16),
@@ -510,9 +519,9 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Deactivate or Archive Location',
-                            style: TextStyle(
+                          Text(
+                            _l.locationEditArchiveHeader,
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF4C0519),
@@ -520,10 +529,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            archiveBlock ??
-                                'Archiving hides this location from the POS '
-                                    'and transfers. History is kept and you '
-                                    'can restore it from Manage.',
+                            archiveBlock ?? _l.locationEditArchiveHint,
                             style: const TextStyle(
                               fontSize: 11,
                               height: 1.4,
@@ -545,12 +551,12 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                     children: [
                       if (s.units > 0)
                         _SmallButton(
-                          'Transfer Stock First',
+                          _l.locationEditTransferFirst,
                           onTap: _isSaving ? null : _transferOut,
                           danger: true,
                         ),
                       _SmallButton(
-                        'Archive Location',
+                        _l.locationEditArchiveButton,
                         onTap: canArchive ? () => _archive(s) : null,
                       ),
                     ],
@@ -573,7 +579,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               LocPrimaryButton(
-                label: 'Save Changes',
+                label: _l.locationEditSave,
                 icon: Icons.check_rounded,
                 gradient: false,
                 loading: _isSaving,
@@ -590,7 +596,7 @@ class _EditLocationScreenState extends ConsumerState<EditLocationScreen> {
                     color: LocDesign.purple,
                   ),
                   label: Text(
-                    'Transfer Stock Out of ${s.inventory.name}',
+                    _l.locationEditTransferOut(s.inventory.name),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 12,

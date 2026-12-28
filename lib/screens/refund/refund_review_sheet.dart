@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../database/local_refund_repository.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/refund_provider.dart';
 import '../../utils/error_text.dart';
 import '../../utils/refund_money.dart';
+import '../../utils/refund_reasons.dart';
 
 /// One returned item as shown on the review sheet.
 typedef RefundDraftLine = ({
@@ -84,7 +86,7 @@ class _RefundReviewSheetState extends ConsumerState<RefundReviewSheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = e is RefundException ? e.message : errorText(e);
+        _error = errorText(e);
       });
     }
   }
@@ -93,6 +95,7 @@ class _RefundReviewSheetState extends ConsumerState<RefundReviewSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final d = widget.draft;
+    final t = AppLocalizations.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -105,21 +108,23 @@ class _RefundReviewSheetState extends ConsumerState<RefundReviewSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 8),
-            child: Text(
-              'Review refund',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Scrolls with the lines, so a short screen (keyboard
+                  // up, large text) still fits the Confirm button.
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(bottom: 8),
+                    child: Text(
+                      t.refundReview,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                   for (final l in d.display)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -136,7 +141,9 @@ class _RefundReviewSheetState extends ConsumerState<RefundReviewSheet> {
                                   style: theme.textTheme.bodyMedium,
                                 ),
                                 Text(
-                                  l.restock ? 'Back to stock' : 'Not restocked',
+                                  l.restock
+                                      ? t.refundBackToStock
+                                      : t.refundNotRestocked,
                                   style: muted,
                                 ),
                               ],
@@ -160,23 +167,26 @@ class _RefundReviewSheetState extends ConsumerState<RefundReviewSheet> {
                     ),
                   const Divider(height: 24),
                   _SummaryRow(
-                    label: 'Refund total',
+                    label: t.refundTotal,
                     value: '\$${d.totalUsd.toStringAsFixed(2)}',
                     bold: true,
                   ),
                   const SizedBox(height: 8),
                   _SummaryRow(
-                    label: 'Money back',
-                    value: refundMoneyLabel(d.method, d.totalUsd, d.cash),
+                    label: t.refundMoneyBack,
+                    value: refundMoneyLabel(t, d.method, d.totalUsd, d.cash),
                   ),
                   if (d.reason != null) ...[
                     const SizedBox(height: 8),
-                    _SummaryRow(label: 'Reason', value: d.reason!),
+                    _SummaryRow(
+                      label: t.refundReason,
+                      value: refundReasonLabel(t, d.reason!),
+                    ),
                   ],
                   if (d.overridden) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Return period overridden',
+                      t.refundPeriodOverridden,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.error,
                         fontWeight: FontWeight.w600,
@@ -213,7 +223,7 @@ class _RefundReviewSheetState extends ConsumerState<RefundReviewSheet> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text('Confirm refund'),
+                    : Text(t.refundConfirm),
               ),
             ),
           ),

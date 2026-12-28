@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
 
@@ -61,7 +62,7 @@ class PaymentTypeChip extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            paymentTypeLabel(paymentType),
+            paymentTypeLabel(AppLocalizations.of(context), paymentType),
             maxLines: 1,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.w600,

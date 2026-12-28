@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/app_database.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/inventory_actions_provider.dart';
 import '../providers/inventory_provider.dart';
@@ -20,6 +21,8 @@ class AddLocationScreen extends ConsumerStatefulWidget {
 }
 
 class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   final _name = TextEditingController();
   bool _isSaving = false;
   String? _serverError;
@@ -38,6 +41,7 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
   String? _nameError(List<LocalInventory> existing) => validateLocationName(
         _name.text.trim(),
         existing.map((i) => i.name),
+        l: _l,
       );
 
   Future<void> _save() async {
@@ -64,10 +68,7 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
     if (failed > 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Location created, but $failed staff access setting(s) could not '
-            'be saved. Set them from Manage Locations.',
-          ),
+          content: Text(_l.locationAddAccessFailed(failed)),
           backgroundColor: AppColors.statusError,
         ),
       );
@@ -84,23 +85,20 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: Text('"$name" created'),
-        content: const Text(
-          'It is empty for now. You can switch to it, or move stock in '
-          'from another location.',
-        ),
+        title: Text(_l.locationAddCreated(name)),
+        content: Text(_l.locationAddCreatedBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop('done'),
-            child: const Text('Done'),
+            child: Text(_l.locationAddDone),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop('transfer'),
-            child: const Text('Transfer stock in'),
+            child: Text(_l.locationAddTransferIn),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop('switch'),
-            child: const Text('Switch to it'),
+            child: Text(_l.locationAddSwitchTo),
           ),
         ],
       ),
@@ -123,16 +121,16 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Discard this location?'),
-        content: const Text('What you typed will be lost.'),
+        title: Text(_l.locationAddDiscardTitle),
+        content: Text(_l.locationAddDiscardBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Keep editing'),
+            child: Text(_l.locationAddKeepEditing),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Discard'),
+            child: Text(_l.locationAddDiscard),
           ),
         ],
       ),
@@ -156,16 +154,16 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
       backgroundColor: LocDesign.surface,
       appBar: locAppBar(
         context,
-        title: 'Add Warehouse / Branch',
-        subtitle: 'LOCATION SETUP',
+        title: _l.locationAddTitle,
+        subtitle: _l.locationAddSubtitle,
         subtitleColor: LocDesign.purple,
       ),
       body: !isAdmin
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(32),
+                padding: const EdgeInsets.all(32),
                 child: Text(
-                  'Only the owner or an admin can add locations.',
+                  _l.locationAddAdminOnly,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -176,16 +174,16 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                 // ── General information (LIVE: name only) ───────────────────
                 LocSection(
                   dot: LocDesign.purple,
-                  title: 'General Information',
-                  trailing: const LocBadge(
-                    'Required',
+                  title: _l.locationAddGeneral,
+                  trailing: LocBadge(
+                    _l.locationAddRequired,
                     bg: LocDesign.purpleLight,
                     fg: LocDesign.purple,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const LocLabel('Location / Branch Name', required: true),
+                      LocLabel(_l.locationAddName, required: true),
                       TextField(
                         controller: _name,
                         autofocus: true,
@@ -207,35 +205,35 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                         onChanged: (_) => setState(() => _serverError = null),
                         style: const TextStyle(fontSize: 14),
                         decoration: locInput(
-                          'e.g., North Apiary Hub, Mall Branch POS',
+                          _l.locationAddNameHint,
                           error: nameError ?? _serverError,
                         ),
                       ),
                       const SizedBox(height: 16),
                       // TODO(backend): facility type needs an `inventories.type`
                       // column. Icons on the switcher are cosmetic until then.
-                      const ComingSoon(
-                        message: 'Facility type — coming soon',
-                        child: _TypeGrid(),
+                      ComingSoon(
+                        message: _l.locationFormFacilitySoon,
+                        child: const _TypeGrid(),
                       ),
                       const SizedBox(height: 12),
                       // TODO(backend): auto-generated system ID (WH-005) needs
                       // a per-business sequence column.
-                      const ComingSoon(
+                      ComingSoon(
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Flexible(
                               child: Text(
-                                'Auto-generated System ID',
-                                style: TextStyle(
+                                _l.locationAddSystemId,
+                                style: const TextStyle(
                                   fontSize: 12,
                                   color: LocDesign.muted,
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8),
-                            LocBadge(
+                            const SizedBox(width: 8),
+                            const LocBadge(
                               'WH-—',
                               bg: Color(0xFFF1F5F9),
                               fg: LocDesign.ink,
@@ -253,25 +251,25 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                 // phone and a map pin need new columns on `inventories`.
                 LocSection(
                   dot: LocDesign.green,
-                  title: 'Address & Branch Lead',
-                  trailing: const ComingSoon(
-                    message: 'Map pin — coming soon',
+                  title: _l.locationAddAddressSection,
+                  trailing: ComingSoon(
+                    message: _l.locationFormMapSoon,
                     child: LocBadge(
-                      'Pin on Map',
+                      _l.locationAddPinOnMap,
                       bg: LocDesign.purpleLight,
                       fg: LocDesign.purple,
                     ),
                   ),
                   child: ComingSoon(
-                    message: 'Address & contact — coming soon',
+                    message: _l.locationFormAddressSoon,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const LocLabel('Street Address'),
+                        LocLabel(_l.locationAddStreet),
                         TextField(
                           enabled: false,
                           decoration: locInput(
-                            'Building No, Street name, District',
+                            _l.locationAddStreetHint,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -281,10 +279,10 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const LocLabel('City / Municipality'),
+                                  LocLabel(_l.locationAddCity),
                                   TextField(
                                     enabled: false,
-                                    decoration: locInput('e.g. Beirut'),
+                                    decoration: locInput(_l.locationAddCityHint),
                                   ),
                                 ],
                               ),
@@ -294,10 +292,10 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const LocLabel('Postal Code'),
+                                  LocLabel(_l.locationAddPostal),
                                   TextField(
                                     enabled: false,
-                                    decoration: locInput('e.g. 11564'),
+                                    decoration: locInput(_l.locationAddPostalHint),
                                   ),
                                 ],
                               ),
@@ -305,13 +303,13 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        const LocLabel('Responsible Manager / Contact'),
+                        LocLabel(_l.locationAddManager),
                         TextField(
                           enabled: false,
-                          decoration: locInput("Manager's full name"),
+                          decoration: locInput(_l.locationAddManagerHint),
                         ),
                         const SizedBox(height: 12),
-                        const LocLabel('Phone Number'),
+                        LocLabel(_l.locationAddPhone),
                         TextField(
                           enabled: false,
                           decoration: locInput('+961 3 XXX XXX'),
@@ -325,23 +323,22 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                 // ── Inventory & POS settings (DISABLED) ─────────────────────
                 LocSection(
                   dot: const Color(0xFFF59E0B),
-                  title: 'Inventory & POS Settings',
+                  title: _l.locationAddSettings,
                   child: Column(
                     children: [
                       // TODO(backend): POS access is per staff member
                       // (inventory_access.can_pos), not a per-location switch.
-                      const ComingSoon(
+                      ComingSoon(
                         child: LocToggleRow(
-                          title: 'Enable Point of Sale (POS)',
-                          subtitle:
-                              'Allow direct sales and checkout from this branch',
+                          title: _l.locationAddPos,
+                          subtitle: _l.locationAddPosSub,
                           value: true,
                         ),
                       ),
                       const Divider(height: 24, color: Color(0xFFF3F4F6)),
                       // TODO(backend): thresholds are per product today; a
                       // per-location default needs a new column.
-                      const ComingSoon(
+                      ComingSoon(
                         child: Row(
                           children: [
                             Expanded(
@@ -349,16 +346,16 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Low Stock Alert Threshold',
-                                    style: TextStyle(
+                                    _l.locationAddThreshold,
+                                    style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  SizedBox(height: 2),
+                                  const SizedBox(height: 2),
                                   Text(
-                                    'Trigger warning tags when stock dips below',
-                                    style: TextStyle(
+                                    _l.locationAddThresholdSub,
+                                    style: const TextStyle(
                                       fontSize: 11,
                                       color: LocDesign.muted,
                                     ),
@@ -367,8 +364,8 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                               ),
                             ),
                             LocBadge(
-                              '10 units',
-                              bg: Color(0xFFF1F5F9),
+                              _l.locationFormUnitsBadge(10),
+                              bg: const Color(0xFFF1F5F9),
                               fg: LocDesign.ink,
                             ),
                           ],
@@ -377,11 +374,10 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                       const Divider(height: 24, color: Color(0xFFF3F4F6)),
                       // TODO(backend): "primary" is the oldest location and
                       // drives server routing; changing it needs a design.
-                      const ComingSoon(
+                      ComingSoon(
                         child: LocToggleRow(
-                          title: 'Set as Primary Warehouse',
-                          subtitle:
-                              'New purchases default to this hub unless chosen otherwise',
+                          title: _l.locationAddPrimary,
+                          subtitle: _l.locationAddPrimarySub,
                           value: false,
                         ),
                       ),
@@ -392,7 +388,7 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
 
                 LocSection(
                   dot: LocDesign.purple,
-                  title: 'Staff Access',
+                  title: _l.locationFormStaffAccess,
                   child: DraftStaffAccessSection(
                     draft: _draft,
                     onChanged: (userId, grant) => setState(() {
@@ -435,9 +431,9 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Next Step: Product Allocation',
-                              style: TextStyle(
+                            Text(
+                              _l.locationAddNextStep,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: Color(0xFF022C22),
@@ -445,8 +441,9 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Once saved, you can immediately transfer '
-                              'products from ${currentName ?? 'another location'}.',
+                              _l.locationAddNextStepBody(
+                                currentName ?? _l.locationAddAnotherLocation,
+                              ),
                               style: const TextStyle(
                                 fontSize: 11,
                                 height: 1.4,
@@ -475,16 +472,16 @@ class _AddLocationScreenState extends ConsumerState<AddLocationScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     LocPrimaryButton(
-                      label: 'Save & Add Location',
+                      label: _l.locationAddSave,
                       icon: Icons.add_rounded,
                       loading: _isSaving,
                       onTap: canSave ? _save : null,
                     ),
                     TextButton(
                       onPressed: _isSaving ? null : _discard,
-                      child: const Text(
-                        'Discard & Go Back',
-                        style: TextStyle(
+                      child: Text(
+                        _l.locationAddDiscardBack,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -504,56 +501,57 @@ class _TypeGrid extends StatelessWidget {
   const _TypeGrid();
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    final l = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LocLabel('Facility Type', required: true),
+        LocLabel(l.locationAddFacilityType, required: true),
         Row(
           children: [
             Expanded(
               child: _TypeCard(
-                'Central Hub',
-                'Main Warehouse',
+                l.locationAddTypeHub,
+                l.locationAddTypeHubSub,
                 Icons.apartment_rounded,
                 LocDesign.purple,
                 Colors.white,
                 true,
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Expanded(
               child: _TypeCard(
-                'Retail Kiosk',
-                'Storefront / Mall',
+                l.locationAddTypeKiosk,
+                l.locationAddTypeKioskSub,
                 Icons.shopping_bag_outlined,
-                Color(0xFFFEF3C7),
-                Color(0xFFB45309),
+                const Color(0xFFFEF3C7),
+                const Color(0xFFB45309),
                 false,
               ),
             ),
           ],
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
               child: _TypeCard(
-                'Apiary Farm',
-                'Harvest & Bulk',
+                l.locationAddTypeFarm,
+                l.locationAddTypeFarmSub,
                 Icons.home_work_outlined,
-                Color(0xFFD1FAE5),
-                Color(0xFF047857),
+                const Color(0xFFD1FAE5),
+                const Color(0xFF047857),
                 false,
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Expanded(
               child: _TypeCard(
-                'Fulfillment',
-                'E-Commerce hub',
+                l.locationAddTypeFulfillment,
+                l.locationAddTypeFulfillmentSub,
                 Icons.public_rounded,
-                Color(0xFFE0F2FE),
-                Color(0xFF0369A1),
+                const Color(0xFFE0F2FE),
+                const Color(0xFF0369A1),
                 false,
               ),
             ),

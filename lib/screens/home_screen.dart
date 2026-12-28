@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/product_provider.dart';
 import '../providers/session_provider.dart';
@@ -86,34 +87,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       hasPermissionProvider(Permissions.manageCustomers),
     );
 
+    final l = AppLocalizations.of(context);
     final tabs = <NavTab>[
       if (canViewDashboard)
-        const NavTab(
-          screen: DashboardScreen(),
+        NavTab(
+          screen: const DashboardScreen(),
           icon: Icons.dashboard_outlined,
           activeIcon: Icons.dashboard,
-          label: 'Dashboard',
+          label: l.homeTabDashboard,
         ),
       if (canUsePos)
-        const NavTab(
-          screen: PosScreen(),
+        NavTab(
+          screen: const PosScreen(),
           icon: Icons.point_of_sale_outlined,
           activeIcon: Icons.point_of_sale,
-          label: 'POS',
+          label: l.homeTabPos,
         ),
       if (canViewInventory)
-        const NavTab(
-          screen: ProductListScreen(),
+        NavTab(
+          screen: const ProductListScreen(),
           icon: Icons.inventory_2_outlined,
           activeIcon: Icons.inventory_2,
-          label: 'Inventory',
+          label: l.homeTabInventory,
         ),
       if (canManageCustomers)
-        const NavTab(
-          screen: CustomerListScreen(),
+        NavTab(
+          screen: const CustomerListScreen(),
           icon: Icons.people_outline,
           activeIcon: Icons.people,
-          label: 'Customers',
+          label: l.homeTabCustomers,
         ),
     ];
 
@@ -158,9 +160,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     color: Theme.of(context).colorScheme.error,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Failed to set up local database',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  Text(
+                    l.homeSetupFailed,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
@@ -184,7 +189,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       _runInitialPull();
                     },
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
+                    label: Text(l.commonRetry),
                   ),
                 ],
               ),
@@ -201,15 +206,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           appBar: AppBar(
             // Built below the shell, so the button can find it.
             leading: Builder(builder: (context) => sideMenuButton(context)!),
-            title: const Text('No Permissions'),
+            title: Text(l.homeNoPermissionsTitle),
           ),
-          body: const Center(
+          body: Center(
             child: Padding(
-              padding: EdgeInsets.all(32),
-              child: Text(
-                'Your staff account has no active permissions assigned. Please ask your administrator to grant you access.',
-                textAlign: TextAlign.center,
-              ),
+              padding: const EdgeInsets.all(32),
+              child: Text(l.homeNoPermissionsBody, textAlign: TextAlign.center),
             ),
           ),
         ),

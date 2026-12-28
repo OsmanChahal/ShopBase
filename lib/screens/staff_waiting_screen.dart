@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/staff_provider.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import 'staff_password_setup_screen.dart';
 import '../utils/error_text.dart';
@@ -93,20 +94,21 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (_error != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Status')),
+        appBar: AppBar(title: Text(l.staffWaitingStatusTitle)),
         body: _message(
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.error_outline, size: 48, color: AppColors.statusError),
                 const SizedBox(height: 16),
-                const Text('Failed to check status', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(l.staffWaitingCheckFailed, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGray)),
                 const SizedBox(height: 24),
-                ElevatedButton(onPressed: _init, child: const Text('Retry')),
+                ElevatedButton(onPressed: _init, child: Text(l.commonRetry)),
               ],
             ),
         ),
@@ -115,7 +117,7 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
 
     if (_status == 'declined') {
       return Scaffold(
-        appBar: AppBar(title: const Text('Request Declined')),
+        appBar: AppBar(title: Text(l.staffWaitingDeclinedTitle)),
         body: _message(
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -123,7 +125,7 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
                 const Icon(Icons.close, size: 64, color: AppColors.statusError),
                 const SizedBox(height: 16),
                 Text(
-                  'Your request was declined by ${widget.businessName}\'s owner.',
+                  l.staffWaitingDeclinedBody(widget.businessName),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
@@ -133,7 +135,7 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
                   height: 52,
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
-                    child: const Text('Back to Home'),
+                    child: Text(l.staffWaitingBackHome),
                   ),
                 ),
               ],
@@ -143,7 +145,7 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pending Approval')),
+      appBar: AppBar(title: Text(l.staffWaitingPendingTitle)),
       body: _message(
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -160,7 +162,7 @@ class _StaffWaitingScreenState extends ConsumerState<StaffWaitingScreen> {
               const CircularProgressIndicator(),
               const SizedBox(height: 24),
               Text(
-                'Waiting for ${widget.businessName} to approve your request',
+                l.staffWaitingFor(widget.businessName),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 16, color: AppColors.textGray),
               ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/app_database.dart';
+import '../l10n/app_localizations.dart';
 import '../models/cart_item.dart';
 import '../models/product.dart';
 import '../providers/auth_provider.dart';
@@ -44,6 +45,8 @@ class PosScreen extends ConsumerStatefulWidget {
 
 class _PosScreenState extends ConsumerState<PosScreen>
     with WidgetsBindingObserver {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   late final TextEditingController _searchController;
 
   @override
@@ -91,12 +94,12 @@ class _PosScreenState extends ConsumerState<PosScreen>
 
   void _addToCart(Product product, bool canSell) {
     if (!canSell) {
-      _toast("You can't sell from this location", error: true);
+      _toast(_l.posCantSellHere, error: true);
       return;
     }
     try {
       ref.read(cartProvider.notifier).addToCart(product);
-      _toast('${product.name} added to cart');
+      _toast(_l.posAddedToCart(product.name));
     } catch (e) {
       _toast(errorText(e), error: true);
     }
@@ -125,7 +128,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
     final business = ref.read(currentBusinessProvider);
     if (business == null) return;
     if (!ref.read(isOnlineProvider)) {
-      _toast('You are offline. Changes sync when you reconnect.', error: true);
+      _toast(_l.posOffline, error: true);
       return;
     }
     await ref
@@ -159,13 +162,13 @@ class _PosScreenState extends ConsumerState<PosScreen>
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 16, 24, 8),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    'Sell from',
-                    style: TextStyle(
+                    _l.posSellFrom,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: _brand,
@@ -226,7 +229,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
           a != b &&
           ref.read(cartProvider).isNotEmpty) {
         ref.read(cartProvider.notifier).clear();
-        _toast('Location changed. Cart cleared.', error: true);
+        _toast(_l.posLocationChanged, error: true);
       }
     });
 
@@ -267,11 +270,11 @@ class _PosScreenState extends ConsumerState<PosScreen>
       backgroundColor: _bg,
       appBar: AppBar(
         leading: sideMenuButton(context),
-        title: const Text('Point of Sale'),
+        title: Text(_l.posTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.history_rounded),
-            tooltip: 'Sales history',
+            tooltip: _l.posSalesHistory,
             onPressed: _openHistory,
           ),
           _syncButton(isSyncing),
@@ -367,9 +370,9 @@ class _PosScreenState extends ConsumerState<PosScreen>
             // Hidden while the keyboard is open so the search results get
             // the room; it comes back as soon as the keyboard closes.
             if (cartItemCount > 0 && !keyboardOpen)
-              Positioned(
-                left: 16,
-                right: 64, // clears the Settings button owned by HomeScreen
+              PositionedDirectional(
+                start: 16,
+                end: 16,
                 bottom: 12 + navInset,
                 child: _cartBar(cartItemCount, cartTotalUsd),
               ),
@@ -430,7 +433,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
   // Spinner while syncing (and disabled), sync icon otherwise.
   Widget _syncButton(bool isSyncing) {
     return IconButton(
-      tooltip: isSyncing ? 'Syncing…' : 'Sync now',
+      tooltip: isSyncing ? _l.posSyncing : _l.posSyncNow,
       onPressed: isSyncing ? null : _sync,
       icon: isSyncing
           ? const SizedBox(
@@ -513,7 +516,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
             child: Opacity(
               opacity: 0.45,
               child: Tooltip(
-                message: 'Terminals — coming soon',
+                message: _l.posTerminalsSoon,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -524,17 +527,21 @@ class _PosScreenState extends ConsumerState<PosScreen>
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: const Color(0x99A7F3D0)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.circle, size: 6, color: Color(0xFF059669)),
-                      SizedBox(width: 4),
+                      const Icon(
+                        Icons.circle,
+                        size: 6,
+                        color: Color(0xFF059669),
+                      ),
+                      const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          'Terminal #— Active',
+                          _l.posTerminalActive,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
                             color: Color(0xFF047857),
@@ -578,8 +585,8 @@ class _PosScreenState extends ConsumerState<PosScreen>
           Expanded(
             child: Text(
               none
-                  ? 'You have no location assigned for sales. Ask the owner to give you POS access.'
-                  : "You can't sell from ${currentName ?? 'this location'}. Switch to a location you can sell from.",
+                  ? _l.posNoLocation
+                  : _l.posCantSellFrom(currentName ?? _l.posThisLocation),
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -590,7 +597,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
           if (!none && posList.isNotEmpty)
             TextButton(
               onPressed: () => _pickLocation(posList, currentId),
-              child: const Text('Switch'),
+              child: Text(_l.posSwitch),
             ),
         ],
       ),
@@ -605,7 +612,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
       onChanged: (v) => ref.read(productSearchQueryProvider.notifier).state = v,
       style: const TextStyle(fontSize: 13, color: _slate900),
       decoration: InputDecoration(
-        hintText: 'Search products or SKU...',
+        hintText: _l.posSearchHint,
         hintStyle: const TextStyle(fontSize: 13, color: _slate400),
         filled: true,
         fillColor: Colors.white,
@@ -629,9 +636,9 @@ class _PosScreenState extends ConsumerState<PosScreen>
               )
             // TODO(backend/UI): barcode scanner needs a scanner package and a
             // barcode column on products. Disabled for now.
-            : const Tooltip(
-                message: 'Barcode scan — coming soon',
-                child: Opacity(
+            : Tooltip(
+                message: _l.posBarcodeSoon,
+                child: const Opacity(
                   opacity: 0.45,
                   child: Icon(
                     Icons.qr_code_scanner_rounded,
@@ -669,7 +676,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
       child: Row(
         children: [
           _CategoryChip(
-            label: 'All Items',
+            label: _l.posAllItems,
             count: total,
             selected: selected == null,
             onTap: () => ref.read(posCategoryProvider.notifier).state = null,
@@ -708,9 +715,9 @@ class _PosScreenState extends ConsumerState<PosScreen>
       color: AppColors.statusError,
     ),
     const SizedBox(height: 12),
-    const Text(
-      'Failed to load products',
-      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    Text(
+      _l.posLoadFailed,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
     ),
     const SizedBox(height: 6),
     Text(
@@ -722,7 +729,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
     ElevatedButton.icon(
       onPressed: () => ref.invalidate(productListProvider),
       icon: const Icon(Icons.refresh_rounded),
-      label: const Text('Retry'),
+      label: Text(_l.commonRetry),
     ),
   ]);
 
@@ -739,17 +746,17 @@ class _PosScreenState extends ConsumerState<PosScreen>
       const SizedBox(height: 12),
       Text(
         hasFilter
-            ? 'No products match your filters'
-            : 'No products in ${locationName ?? 'this location'}',
+            ? _l.posNoMatches
+            : _l.posNoProductsIn(locationName ?? _l.posThisLocation),
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),
       if (!hasFilter) ...[
         const SizedBox(height: 6),
-        const Text(
-          'Add or transfer stock in the Inventory tab first',
+        Text(
+          _l.posAddStockHint,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
       ],
     ]);
@@ -763,7 +770,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
         borderRadius: BorderRadius.circular(16),
         onTap: _openCart,
         child: Ink(
-          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [_brand, _brandEnd]),
             borderRadius: BorderRadius.circular(16),
@@ -794,9 +801,9 @@ class _PosScreenState extends ConsumerState<PosScreen>
                       color: Color(0xFFFCD34D),
                     ),
                   ),
-                  Positioned(
+                  PositionedDirectional(
                     top: -4,
-                    right: -6,
+                    end: -6,
                     child: Container(
                       width: 18,
                       height: 18,
@@ -827,7 +834,7 @@ class _PosScreenState extends ConsumerState<PosScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Cart • $count ${count == 1 ? 'item' : 'items'}',
+                      _l.posCartBar(count),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -848,10 +855,10 @@ class _PosScreenState extends ConsumerState<PosScreen>
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
                           ),
-                          children: const [
+                          children: [
                             TextSpan(
-                              text: 'USD',
-                              style: TextStyle(
+                              text: _l.currencyUsd,
+                              style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w400,
                                 color: Color(0xFFE9D5FF),
@@ -881,19 +888,19 @@ class _PosScreenState extends ConsumerState<PosScreen>
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Checkout',
-                          style: TextStyle(
+                          _l.posCheckout,
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: _brand,
                           ),
                         ),
-                        SizedBox(width: 6),
-                        Icon(
+                        const SizedBox(width: 6),
+                        const Icon(
                           Icons.arrow_forward_rounded,
                           size: 16,
                           color: _brand,

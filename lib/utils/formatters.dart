@@ -2,11 +2,11 @@
 //
 // These replaced per-screen copies. Changing output here changes what users
 // see on several screens, so update the tests in test/utils/ deliberately.
+//
+// Words (months, AM/PM, payment types) come from the user's language; digits
+// stay 0-9 in every language.
 
-const List<String> _monthAbbreviations = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
+import '../l10n/app_localizations.dart';
 
 /// Full LBP amount with comma thousands separators, no decimals
 /// (e.g. `1500000` → `"1,500,000"`, `-123456` → `"-123,456"`).
@@ -47,28 +47,34 @@ String formatLbpRounded(double amount) => amount.round().toString().replaceAllMa
 String formatSignedUsd(double amount) =>
     '${amount < 0 ? '-' : ''}\$${amount.abs().toStringAsFixed(2)}';
 
-/// 12-hour clock time, e.g. `"9:05 AM"`, `"12:30 PM"`, `"12:00 AM"`.
-String formatTime12h(DateTime dt) {
+/// 12-hour clock time, e.g. `"9:05 AM"`, `"12:30 PM"`, `"12:00 AM"`
+/// (`"9:05 ص"` in Arabic).
+String formatTime12h(AppLocalizations l, DateTime dt) {
   final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-  final amPm = dt.hour >= 12 ? 'PM' : 'AM';
+  final amPm = dt.hour >= 12 ? l.timePm : l.timeAm;
   final min = dt.minute.toString().padLeft(2, '0');
   return '$hour:$min $amPm';
 }
 
-/// Three-letter English month name for a 1-based [month] (1 → `"Jan"`).
-String monthAbbr(int month) => _monthAbbreviations[month - 1];
+/// Short month name for a 1-based [month] (1 → `"Jan"`, `"يناير"` in
+/// Arabic).
+String monthAbbr(AppLocalizations l, int month) => [
+      l.month1, l.month2, l.month3, l.month4, l.month5, l.month6,
+      l.month7, l.month8, l.month9, l.month10, l.month11, l.month12,
+    ][month - 1];
 
-/// Date as `"5 Mar 2026"`, as shown on receipts.
-String formatDateDayMonYear(DateTime dt) =>
-    '${dt.day} ${monthAbbr(dt.month)} ${dt.year}';
+/// Date as `"5 Mar 2026"` (`"5 مارس 2026"` in Arabic), as shown on receipts.
+String formatDateDayMonYear(AppLocalizations l, DateTime dt) =>
+    '${dt.day} ${monthAbbr(l, dt.month)} ${dt.year}';
 
 /// Display label for a sale's payment type. Unexpected values are shown as
 /// themselves (capitalised) rather than being passed off as another type.
-String paymentTypeLabel(String paymentType) => switch (paymentType) {
-      'cash' => 'Cash',
-      'card' => 'Card',
-      'credit' => 'Credit',
-      'split' => 'Split',
-      '' => 'Unknown',
+String paymentTypeLabel(AppLocalizations l, String paymentType) =>
+    switch (paymentType) {
+      'cash' => l.paymentCash,
+      'card' => l.paymentCard,
+      'credit' => l.paymentCredit,
+      'split' => l.paymentSplit,
+      '' => l.paymentUnknown,
       _ => paymentType[0].toUpperCase() + paymentType.substring(1),
     };

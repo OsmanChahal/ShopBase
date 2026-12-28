@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../providers/expense_provider.dart';
 import '../widgets/loading_overlay.dart';
 import '../utils/error_text.dart';
+import '../l10n/app_localizations.dart';
 
 class ExpenseFormScreen extends ConsumerStatefulWidget {
   final Expense? expense;
@@ -38,6 +39,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     _isRecurring = widget.expense?.isRecurring ?? true;
   }
 
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   @override
   void dispose() {
     _labelController.dispose();
@@ -46,14 +49,14 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   }
 
   String? _validateRequired(String? value) {
-    if (value == null || value.trim().isEmpty) return 'This field is required';
+    if (value == null || value.trim().isEmpty) return _l.customerFormRequired;
     return null;
   }
 
   String? _validatePositiveNumber(String? value) {
-    if (value == null || value.trim().isEmpty) return 'This field is required';
+    if (value == null || value.trim().isEmpty) return _l.customerFormRequired;
     final num = double.tryParse(value.trim());
-    if (num == null || num <= 0) return 'Enter a valid positive number';
+    if (num == null || num <= 0) return _l.expenseInvalidAmount;
     return null;
   }
 
@@ -62,7 +65,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
     final business = ref.read(currentBusinessProvider);
     if (business == null) {
-      _showError('No business found. Please re-login.');
+      _showError(_l.productNoBusiness);
       return;
     }
 
@@ -89,7 +92,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text(_isEditing ? 'Expense updated' : 'Expense added')),
+                  Text(_isEditing ? _l.expenseUpdated : _l.expenseAdded)),
         );
         Navigator.of(context).pop();
       }
@@ -104,20 +107,19 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Expense'),
-        content: const Text(
-            'Delete this expense? This can\'t be undone.'),
+        title: Text(_l.expenseDeleteTitle),
+        content: Text(_l.expenseDeleteBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('Delete'),
+            child: Text(_l.commonDelete),
           ),
         ],
       ),
@@ -134,7 +136,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Expense deleted')),
+          SnackBar(content: Text(_l.expenseDeleted)),
         );
         Navigator.of(context).pop();
       }
@@ -162,12 +164,12 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Expense' : 'Add Expense'),
+        title: Text(_isEditing ? _l.expenseEditTitle : _l.expenseAddTitle),
         actions: [
           if (_isEditing)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Delete expense',
+              tooltip: _l.expenseDeleteTooltip,
               onPressed: _handleDelete,
             ),
         ],
@@ -184,10 +186,10 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 TextFormField(
                   controller: _labelController,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Expense Label *',
-                    prefixIcon: Icon(Icons.label_outline),
-                    hintText: 'e.g. Store rent, Staff salary - Ali',
+                  decoration: InputDecoration(
+                    labelText: _l.expenseLabel,
+                    prefixIcon: const Icon(Icons.label_outline),
+                    hintText: _l.expenseLabelHint,
                   ),
                   validator: _validateRequired,
                 ),
@@ -200,8 +202,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'Amount (USD) *',
+                  decoration: InputDecoration(
+                    labelText: _l.expenseAmount,
                     prefixText: '\$ ',
                   ),
                   validator: _validatePositiveNumber,
@@ -235,15 +237,15 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Recurring monthly expense?',
+                              _l.expenseRecurringQuestion,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             Text(
                               _isRecurring
-                                  ? 'This is a fixed monthly cost (e.g. rent, salary)'
-                                  : 'This is a one-time expense',
+                                  ? _l.expenseRecurringHint
+                                  : _l.expenseOneOffHint,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurface
                                     .withValues(alpha: 0.5),
@@ -268,7 +270,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     onPressed: _isLoading ? null : _handleSave,
                     icon: Icon(_isEditing ? Icons.save : Icons.add),
                     label: Text(
-                        _isEditing ? 'Update Expense' : 'Add Expense'),
+                        _isEditing ? _l.expenseUpdate : _l.expenseAddTitle),
                   ),
                 ),
               ],

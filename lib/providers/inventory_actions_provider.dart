@@ -7,6 +7,7 @@ import 'cart_provider.dart';
 import 'inventory_access_provider.dart';
 import 'inventory_provider.dart';
 import 'product_provider.dart';
+import '../utils/app_error.dart';
 
 export '../database/local_inventory_repository.dart' show TransferLine;
 
@@ -32,7 +33,7 @@ class InventoryActions {
 
   void _requireAdmin() {
     if (!ref.read(isAdminProvider)) {
-      throw Exception('Only the owner or an admin can manage inventories');
+      throw AppError((l) => l.errorOwnerAdminOnly);
     }
   }
 
@@ -105,7 +106,7 @@ class InventoryActions {
     required List<TransferLine> items,
   }) async {
     if (!ref.read(hasPermissionProvider('edit_inventory'))) {
-      throw Exception("You don't have permission to move stock");
+      throw AppError((l) => l.errorNoMovePermission);
     }
     final id = await _repo.transferStock(
       businessId: _businessId,

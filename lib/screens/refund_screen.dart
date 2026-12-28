@@ -2,24 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/local_refund_repository.dart';
+import '../l10n/app_localizations.dart';
 import '../models/refund.dart';
 import '../models/sale.dart';
 import '../providers/auth_provider.dart';
 import '../providers/refund_provider.dart';
 import '../utils/error_text.dart';
 import '../utils/formatters.dart';
+import '../utils/money_text.dart';
 import '../utils/refund_money.dart';
+import '../utils/refund_reasons.dart';
 import 'receipt_screen.dart';
 import 'refund/refund_review_sheet.dart';
-
-/// Reasons offered as chips. 'Other' asks for text.
-const refundReasons = [
-  'Changed mind',
-  'Damaged / faulty',
-  'Wrong item',
-  'Expired',
-  'Other',
-];
 
 /// Return items of a sale and give money back. Once recorded, it is replaced
 /// by the refund receipt.
@@ -59,7 +53,14 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
       (unitPriceUsd: l.item.unitPriceUsd, quantity: _qty[l.item.id]!),
   ]);
 
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   double? get _mixedValue => double.tryParse(_mixedUsd.text.trim());
+
+  String? _mixedErrorText(double total) {
+    final error = mixedUsdError(_mixedValue, total);
+    return error == null ? null : mixedUsdErrorText(_l, error);
+  }
 
   CashSplit _cash(SaleRefundState s, double total) => cashSplit(
     totalUsd: total,
@@ -70,7 +71,7 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
 
   String? get _reason {
     if (_reasonChip == null) return null;
-    if (_reasonChip != 'Other') return _reasonChip;
+    if (_reasonChip != refundReasonOther) return _reasonChip;
     final text = _otherReason.text.trim();
     return text.isEmpty ? null : text;
   }
@@ -87,16 +88,16 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog.adaptive(
-        title: const Text('Allow return after the period?'),
-        content: const Text('This refund will be marked as an override.'),
+        title: Text(_l.refundOverrideTitle),
+        content: Text(_l.refundOverrideBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Allow'),
+            child: Text(_l.refundAllow),
           ),
         ],
       ),
@@ -155,7 +156,7 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(saleRefundStateProvider(widget.sale.id));
     return Scaffold(
-      appBar: AppBar(title: const Text('Refund / Return')),
+      appBar: AppBar(title: Text(_l.refundTitle)),
       body: async.when(
         loading: () =>
             const Center(child: CircularProgressIndicator.adaptive()),
@@ -164,20 +165,15 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
           action: TextButton(
             onPressed: () =>
                 ref.invalidate(saleRefundStateProvider(widget.sale.id)),
-            child: const Text('Retry'),
+            child: Text(_l.commonRetry),
           ),
         ),
         data: (s) {
           if (s == null) {
-            return const _Message(
-              text:
-                  "This sale isn't on this phone yet. Try again after it syncs.",
-            );
+            return _Message(text: _l.refundSaleNotOnPhone);
           }
           if (s.fullyRefunded) {
-            return const _Message(
-              text: 'Everything on this sale has been refunded.',
-            );
+            return _Message(text: _l.refundAllRefunded);
           }
           return _content(s);
         },
@@ -202,9 +198,7 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
               if (widget.sale.paymentType == 'credit')
                 _Banner(
                   icon: Icons.info_outline,
-                  text:
-                      'This sale was on credit. Only give money back if the '
-                      'customer already paid.',
+                  text: _l.refundCreditWarning,
                   color: theme.colorScheme.secondaryContainer,
                   onColor: theme.colorScheme.onSecondaryContainer,
                 ),
@@ -212,28 +206,26 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
                 _Banner(
                   icon: Icons.event_busy_outlined,
                   text: _overridden
-                      ? 'Override on: items past their return period can be '
-                            'returned.'
+                      ? _l.refundOverrideOn
                       : isAdmin
-                      ? 'Some items are past their return period.'
-                      : 'Some items are past their return period. Ask the '
-                            'owner to override.',
+                      ? _l.refundPastPeriod
+                      : _l.refundPastPeriodAskOwner,
                   color: theme.colorScheme.errorContainer,
                   onColor: theme.colorScheme.onErrorContainer,
                   action: isAdmin && !_overridden
                       ? TextButton(
                           onPressed: _confirmOverride,
-                          child: const Text('Override'),
+                          child: Text(_l.refundOverride),
                         )
                       : null,
                 ),
-              _sectionTitle('Items'),
+              _sectionTitle(_l.refundItems),
               for (final l in s.lines) _itemRow(l),
               const SizedBox(height: 8),
-              _sectionTitle('Reason (optional)'),
+              _sectionTitle(_l.refundReasonOptional),
               _reasonChips(),
               const SizedBox(height: 8),
-              _sectionTitle('Money back'),
+              _sectionTitle(_l.refundMoneyBack),
               _moneyBack(s, total),
               if (keyboardOpen) ...[
                 const SizedBox(height: 16),
@@ -262,9 +254,11 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
 
   String _periodText(RefundableLine l) {
     final deadline = l.deadline;
-    if (deadline == null) return 'Not returnable';
-    final date = formatDateDayMonYear(deadline);
-    return l.withinPeriod ? 'Return by $date' : 'Return period ended $date';
+    if (deadline == null) return _l.refundNotReturnable;
+    final date = formatDateDayMonYear(_l, deadline);
+    return l.withinPeriod
+        ? _l.refundReturnBy(date)
+        : _l.refundPeriodEnded(date);
   }
 
   Widget _itemRow(RefundableLine l) {
@@ -294,12 +288,17 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
               ),
             ),
             Text(
-              '\$${l.item.unitPriceUsd.toStringAsFixed(2)} × ${l.item.quantity} sold',
+              _l.refundSold(
+                '\$${l.item.unitPriceUsd.toStringAsFixed(2)}',
+                l.item.quantity,
+              ),
               style: muted,
             ),
             if (l.refunded > 0)
               Text(
-                l.left > 0 ? '${l.refunded} already returned' : 'All returned',
+                l.left > 0
+                    ? _l.refundAlreadyReturned(l.refunded)
+                    : _l.refundAllReturned,
                 style: muted,
               ),
             if (l.left > 0)
@@ -319,7 +318,7 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
                     children: [
                       IconButton(
                         key: Key('refund-remove-$id'),
-                        tooltip: 'Remove one',
+                        tooltip: _l.refundRemoveOne,
                         icon: const Icon(Icons.remove_circle_outline),
                         onPressed: enabled && qty > 0
                             ? () => setState(() => _qty[id] = qty - 1)
@@ -332,7 +331,7 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
                       ),
                       IconButton(
                         key: Key('refund-add-$id'),
-                        tooltip: 'Add one',
+                        tooltip: _l.refundAddOne,
                         icon: const Icon(Icons.add_circle_outline),
                         onPressed: enabled && qty < l.left
                             ? () => setState(() => _qty[id] = qty + 1)
@@ -347,8 +346,8 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
                         Flexible(
                           child: Text(
                             productDeleted
-                                ? 'Product deleted'
-                                : 'Back to stock',
+                                ? _l.refundProductDeleted
+                                : _l.refundBackToStock,
                             style: theme.textTheme.bodyMedium,
                           ),
                         ),
@@ -379,13 +378,13 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
           children: [
             for (final r in refundReasons)
               ChoiceChip(
-                label: Text(r),
+                label: Text(refundReasonLabel(_l, r)),
                 selected: _reasonChip == r,
                 onSelected: (on) => setState(() => _reasonChip = on ? r : null),
               ),
           ],
         ),
-        if (_reasonChip == 'Other')
+        if (_reasonChip == refundReasonOther)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: TextField(
@@ -393,9 +392,9 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
               controller: _otherReason,
               maxLength: 200,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Reason',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: _l.refundReason,
+                border: const OutlineInputBorder(),
               ),
             ),
           ),
@@ -411,19 +410,20 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
     );
     final cash = _cash(s, total);
     final info = theme.textTheme.bodyMedium;
-    final rateText = 'at ${formatLbpFull(s.rate)} LBP/USD';
+    final rateText = _l.refundRateAt(formatLbpFull(s.rate));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SegmentedButton<String>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: RefundMethod.cash,
-              label: Text('Cash'),
-              icon: Icon(Icons.payments_outlined, size: 18),
+              label: Text(_l.paymentCash),
+              icon: const Icon(Icons.payments_outlined, size: 18),
             ),
-            ButtonSegment(
+            // Whish is a payment app; its name stays as it is.
+            const ButtonSegment(
               value: RefundMethod.whish,
               label: Text('Whish'),
               icon: Icon(Icons.phone_iphone, size: 18),
@@ -435,17 +435,22 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
         ),
         const SizedBox(height: 12),
         if (_method == RefundMethod.whish)
-          Text(
-            'Send \$${total.toStringAsFixed(2)} by Whish. The app only '
-            'records it.',
-            style: info,
-          )
+          Text(_l.refundWhishInfo('\$${total.toStringAsFixed(2)}'), style: info)
         else ...[
           SegmentedButton<CashCurrency>(
-            segments: const [
-              ButtonSegment(value: CashCurrency.usd, label: Text('USD')),
-              ButtonSegment(value: CashCurrency.lbp, label: Text('LBP')),
-              ButtonSegment(value: CashCurrency.mixed, label: Text('Mixed')),
+            segments: [
+              ButtonSegment(
+                value: CashCurrency.usd,
+                label: Text(_l.currencyUsd),
+              ),
+              ButtonSegment(
+                value: CashCurrency.lbp,
+                label: Text(_l.currencyLbp),
+              ),
+              ButtonSegment(
+                value: CashCurrency.mixed,
+                label: Text(_l.checkoutMixed),
+              ),
             ],
             selected: {_currency},
             onSelectionChanged: (v) => setState(() => _currency = v.first),
@@ -453,10 +458,13 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
           ),
           const SizedBox(height: 12),
           if (_currency == CashCurrency.usd)
-            Text('Give \$${cash.usd.toStringAsFixed(2)}', style: info),
+            Text(
+              _l.refundGive('\$${cash.usd.toStringAsFixed(2)}'),
+              style: info,
+            ),
           if (_currency == CashCurrency.lbp)
             Text(
-              'Give LBP ${formatLbpFull(cash.lbp)} ($rateText)',
+              _l.refundGiveAtRate(lbpText(_l, cash.lbp), rateText),
               style: info,
             ),
           if (_currency == CashCurrency.mixed) ...[
@@ -471,16 +479,19 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
               ],
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: 'USD part',
+                labelText: _l.refundUsdPart,
                 prefixText: '\$ ',
                 border: const OutlineInputBorder(),
                 errorText: _mixedUsd.text.isEmpty
                     ? null
-                    : mixedUsdError(_mixedValue, total),
+                    : _mixedErrorText(total),
               ),
             ),
             const SizedBox(height: 8),
-            Text('+ LBP ${formatLbpFull(cash.lbp)} ($rateText)', style: info),
+            Text(
+              _l.refundPlusAtRate(lbpText(_l, cash.lbp), rateText),
+              style: info,
+            ),
           ],
         ],
       ],
@@ -506,7 +517,7 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
                 alignment: WrapAlignment.spaceBetween,
                 spacing: 12,
                 children: [
-                  Text('Refund total', style: theme.textTheme.titleMedium),
+                  Text(_l.refundTotal, style: theme.textTheme.titleMedium),
                   Text(
                     '\$${total.toStringAsFixed(2)}',
                     key: const Key('refund-total'),
@@ -523,7 +534,7 @@ class _RefundScreenState extends ConsumerState<RefundScreen> {
                   minimumSize: const Size.fromHeight(52),
                 ),
                 onPressed: _canReview(s, total) ? () => _review(s) : null,
-                child: const Text('Review refund'),
+                child: Text(_l.refundReview),
               ),
             ],
           ),

@@ -3,6 +3,7 @@ import '../models/cart_item.dart';
 import '../models/product.dart';
 import '../utils/cash_payment.dart';
 import 'auth_provider.dart';
+import '../utils/app_error.dart';
 
 /// Manages the shopping cart state.
 class CartNotifier extends StateNotifier<List<CartItem>> {
@@ -16,7 +17,7 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
     if (existingIndex >= 0) {
       final existing = state[existingIndex];
       if (existing.quantity >= product.quantity) {
-        throw Exception('Only ${product.quantity} left in stock');
+        throw AppError((l) => l.errorOnlyLeftInStock(product.quantity));
       }
       final updated = existing.copyWith(
         quantity: existing.quantity + 1,
@@ -29,7 +30,7 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
       ];
     } else {
       if (product.quantity <= 0) {
-        throw Exception('${product.name} is out of stock');
+        throw AppError((l) => l.errorOutOfStock(product.name));
       }
       state = [...state, CartItem.fromProduct(product)];
     }
@@ -45,7 +46,7 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
     state = state.map((c) {
       if (c.productId == productId) {
         if (c.quantity >= c.availableStock) {
-          throw Exception('Only ${c.availableStock} left in stock');
+          throw AppError((l) => l.errorOnlyLeftInStock(c.availableStock));
         }
         return c.copyWith(quantity: c.quantity + 1);
       }
@@ -155,8 +156,8 @@ class CartPayment {
   final String paymentType;
   final double cashDueUsd;
 
-  /// Error for the card part of a split sale; null otherwise.
-  final String? splitError;
+  /// What is wrong with the card part of a split sale; null otherwise.
+  final SplitCardError? splitError;
   final CashResult cash;
   final double rate;
 

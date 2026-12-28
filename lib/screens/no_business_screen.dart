@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/session_provider.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../utils/error_text.dart';
 import '../widgets/unsynced_sign_out_dialog.dart';
+import '../widgets/ltr_text.dart';
 
 /// Signs out with the same unsynced-data guard as Settings: if changes are
 /// still pending, explain instead of discarding them; if only failed changes
@@ -33,6 +35,7 @@ class NoBusinessScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -57,7 +60,7 @@ class NoBusinessScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'No Business Found',
+                    l.noBusinessTitle,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.onSurface,
@@ -66,7 +69,7 @@ class NoBusinessScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'No business is linked to this account. Please contact support or sign in with a different account.',
+                    l.noBusinessBody,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
@@ -75,8 +78,8 @@ class NoBusinessScreen extends ConsumerWidget {
                   const SizedBox(height: 40),
                   OutlinedButton.icon(
                     onPressed: () => _signOut(context, ref),
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Sign Out'),
+                    icon: const LogoutIcon(),
+                    label: Text(l.signOutTitle),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 /// Placeholder subscription screen shown after registration.
@@ -10,6 +11,7 @@ class SubscriptionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.baseWhite,
@@ -43,7 +45,7 @@ class SubscriptionScreen extends StatelessWidget {
 
                     // Title
                     Text(
-                      'Subscribe to ShopBase',
+                      l.subscribeTitle,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.accentDark,
@@ -54,8 +56,7 @@ class SubscriptionScreen extends StatelessWidget {
 
                     // Subtitle
                     Text(
-                      'Unlock the full experience with a subscription.\n'
-                      'Online payment will be available soon.',
+                      l.subscribeBody,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: AppColors.textGray,
                         height: 1.5,
@@ -73,7 +74,7 @@ class SubscriptionScreen extends StatelessWidget {
                         child: ElevatedButton.icon(
                           onPressed: null, // Disabled — no integration yet
                           icon: const Icon(Icons.payment_rounded),
-                          label: const Text('Pay with Whish'),
+                          label: Text(l.subscribePayWithWhish),
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size.fromHeight(52),
                             disabledBackgroundColor: AppColors.primaryPurple,
@@ -84,7 +85,7 @@ class SubscriptionScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Coming soon',
+                      l.subscribeComingSoon,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.inactiveGray,
                         fontStyle: FontStyle.italic,
@@ -107,12 +108,12 @@ class SubscriptionScreen extends StatelessWidget {
                             context,
                           ).popUntil((route) => route.isFirst);
                         },
-                        child: const Text('Skip for now'),
+                        child: Text(l.subscribeSkip),
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'You can subscribe later from Settings',
+                      l.subscribeLater,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.inactiveGray,
                         fontSize: 12,

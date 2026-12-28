@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/unsynced_sign_out_dialog.dart';
 
 /// Asks, then signs out. When there is unsynced data, offers to discard it.
 /// Returns true once signed out, so the caller can close what it opened.
 Future<bool> confirmAndSignOut(BuildContext context, WidgetRef ref) async {
+  final l = AppLocalizations.of(context);
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Sign Out'),
-      content: const Text('Are you sure you want to sign out?'),
+      title: Text(l.signOutTitle),
+      content: Text(l.signOutConfirm),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l.commonCancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(true),
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(ctx).colorScheme.error,
           ),
-          child: const Text('Sign Out'),
+          child: Text(l.signOutTitle),
         ),
       ],
     ),

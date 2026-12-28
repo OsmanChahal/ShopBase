@@ -17,6 +17,7 @@ import 'package:crm_pos/widgets/app_search_bar.dart';
 import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 final _business = Business(
   id: 'b1',
@@ -97,6 +98,8 @@ Future<void> _pumpCustomers(
         ),
       ],
       child: MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home: inMenu
             ? const SideMenuShell(menu: SizedBox(), child: CustomerListScreen())
             : const CustomerListScreen(),

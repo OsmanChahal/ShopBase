@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+
 class LocDesign {
   static const purple = Color(0xFF582C8A);
   static const purpleDark = Color(0xFF45206D);
@@ -22,16 +24,14 @@ class LocDesign {
 /// every placeholder.
 class ComingSoon extends StatelessWidget {
   final Widget child;
-  final String message;
-  const ComingSoon({
-    super.key,
-    required this.child,
-    this.message = 'Coming soon',
-  });
+
+  /// The tooltip; null shows the plain "Coming soon".
+  final String? message;
+  const ComingSoon({super.key, required this.child, this.message});
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: message,
+    message: message ?? AppLocalizations.of(context).inventoryComingSoon,
     child: Opacity(opacity: 0.45, child: IgnorePointer(child: child)),
   );
 }
@@ -80,7 +80,8 @@ class LocSection extends StatelessWidget {
                 ),
               ),
             ),
-            if (trailing != null) trailing!,
+            // Shrinks and wraps when a long label meets large text.
+            if (trailing != null) Flexible(child: trailing!),
           ],
         ),
         const SizedBox(height: 12),
@@ -248,7 +249,9 @@ class LocPrimaryButton extends StatelessWidget {
                   horizontal: 16,
                   vertical: 12,
                 ),
+                // heightFactor: as tall as the content, not the whole bar.
                 child: Center(
+                  heightFactor: 1,
                   child: loading
                       ? const SizedBox(
                           width: 20,

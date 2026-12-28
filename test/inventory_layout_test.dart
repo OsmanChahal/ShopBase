@@ -9,6 +9,7 @@ import 'package:crm_pos/providers/product_provider.dart';
 import 'package:crm_pos/screens/product_list_screen.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 LocalInventory _inventory(String id, String name) => LocalInventory(
   id: id,
@@ -60,7 +61,11 @@ Future<void> _pumpInventory(
         isAdminProvider.overrideWithValue(true),
         hasPermissionProvider.overrideWith((ref, key) => canEdit),
       ],
-      child: const MaterialApp(home: ProductListScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: ProductListScreen(),
+      ),
     ),
   );
   // Let the stubbed loads finish.

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/tag.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/tag_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/error_text.dart';
 
 /// Maximum number of tags allowed per customer.
 const int kMaxTagsPerCustomer = 4;
@@ -56,6 +58,8 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
   bool _isCreating = false;
   String? _errorText;
 
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   Set<String> get _attachedIds => widget.currentTags.map((t) => t.id).toSet();
 
   @override
@@ -76,7 +80,9 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Could not add tag: ${e.toString().replaceAll('Exception: ', '')}',
+              _l.tagPickerAddFailed(
+                errorText(e),
+              ),
             ),
           ),
         );
@@ -87,7 +93,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
   Future<void> _createAndAttach() async {
     final label = _newTagController.text.trim();
     if (label.isEmpty) {
-      setState(() => _errorText = 'Tag name cannot be empty');
+      setState(() => _errorText = _l.tagsNameEmpty);
       return;
     }
 
@@ -106,7 +112,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
       if (mounted) {
         setState(() {
           _isCreating = false;
-          _errorText = e.toString().replaceAll('Exception: ', '');
+          _errorText = errorText(e);
         });
       }
     }
@@ -155,7 +161,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Add Tag',
+                      _l.tagPickerTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -176,7 +182,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
                 ),
                 error: (err, _) => Center(
                   child: Text(
-                    'Failed to load tags: $err',
+                    _l.tagsLoadFailed('$err'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: AppColors.statusError),
                   ),
@@ -191,23 +197,23 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
                     return Container(
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       width: double.infinity,
-                      child: const Column(
+                      child: Column(
                         children: [
-                          Icon(Icons.label_off_outlined,
+                          const Icon(Icons.label_off_outlined,
                               size: 36, color: AppColors.inactiveGray),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
-                            'No tags yet',
+                            _l.tagPickerEmpty,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
-                            'Create your first tag below, or manage tags in Settings',
-                            style: TextStyle(
+                            _l.tagPickerEmptyHint,
+                            style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,
                             ),
@@ -222,9 +228,9 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
                     return Container(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       width: double.infinity,
-                      child: const Text(
-                        'All tags are already attached to this customer',
-                        style: TextStyle(
+                      child: Text(
+                        _l.tagPickerAllAttached,
+                        style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -270,7 +276,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
 
               // Quick-create new tag
               Text(
-                'Or create a new tag',
+                _l.tagPickerOrCreate,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w600,
@@ -293,7 +299,7 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
       textCapitalization: TextCapitalization.words,
       enabled: !_isCreating,
       decoration: InputDecoration(
-        hintText: 'e.g. VIP, Wholesale…',
+        hintText: _l.tagPickerHint,
         errorText: _errorText,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
@@ -321,10 +327,10 @@ class _TagPickerSheetState extends ConsumerState<TagPickerSheet> {
                 color: Colors.white,
               ),
             )
-          : const Text(
-              'Create & Add',
+          : Text(
+              _l.tagPickerCreate,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
               ),

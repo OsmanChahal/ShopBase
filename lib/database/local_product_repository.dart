@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'app_database.dart';
 import 'sync_queue_repository.dart';
+import '../utils/app_error.dart';
 
 const _uuid = Uuid();
 
@@ -355,9 +356,9 @@ class LocalProductRepository {
       if (inventoryId == null) {
         // ── legacy behavior, unchanged ──
         final product = await getProductById(id);
-        if (product == null) throw Exception('Product not found');
+        if (product == null) throw AppError((l) => l.errorProductNotFound);
         final newQty = product.quantity + delta;
-        if (newQty < 0) throw Exception('Stock cannot go below zero.');
+        if (newQty < 0) throw AppError((l) => l.errorStockBelowZero);
         await (_db.update(
           _db.localProducts,
         )..where((t) => t.id.equals(id))).write(
@@ -376,9 +377,9 @@ class LocalProductRepository {
 
       final row = await getStockRow(id, inventoryId);
       if (row == null)
-        throw Exception('Product is not stocked in this inventory');
+        throw AppError((l) => l.errorProductNotStockedHere);
       final newQty = row.quantity + delta;
-      if (newQty < 0) throw Exception('Stock cannot go below zero.');
+      if (newQty < 0) throw AppError((l) => l.errorStockBelowZero);
 
       await (_db.update(_db.localInventoryStock)..where(
             (t) => t.productId.equals(id) & t.inventoryId.equals(inventoryId),

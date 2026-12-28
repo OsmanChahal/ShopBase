@@ -2,6 +2,7 @@ import 'package:crm_pos/widgets/side_menu/side_menu_button.dart';
 import 'package:crm_pos/widgets/side_menu/side_menu_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../helpers/l10n.dart';
 
 /// A page whose app bar uses [sideMenuButton], as the Home tabs do.
 class _Page extends StatelessWidget {
@@ -15,7 +16,13 @@ class _Page extends StatelessWidget {
 
 void main() {
   testWidgets('outside a side menu there is no button', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: _Page()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
+        home: _Page(),
+      ),
+    );
 
     expect(find.byTooltip('Open menu'), findsNothing);
     expect(tester.widget<AppBar>(find.byType(AppBar)).leading, isNull);
@@ -24,6 +31,8 @@ void main() {
   testWidgets('inside a side menu the button opens it', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: l10nDelegates,
+        supportedLocales: l10nLocales,
         home: SideMenuShell(menu: Text('Menu'), child: _Page()),
       ),
     );

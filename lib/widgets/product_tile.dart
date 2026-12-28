@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/product.dart';
 
 /// A card widget displaying a product's key info in the list.
@@ -96,7 +97,7 @@ class ProductTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'USD',
+                      AppLocalizations.of(context).currencyUsd,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                       ),
@@ -123,7 +124,7 @@ class ProductTile extends StatelessWidget {
                       children: [
                         if (isLow)
                           Padding(
-                            padding: const EdgeInsets.only(right: 2),
+                            padding: const EdgeInsetsDirectional.only(end: 2),
                             child: Icon(
                               Icons.warning_amber_rounded,
                               size: 14,
@@ -142,7 +143,7 @@ class ProductTile extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      'in stock',
+                      AppLocalizations.of(context).inventoryInStock,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 10,
                         color: isLow
@@ -159,7 +160,7 @@ class ProductTile extends StatelessWidget {
               IconButton(
                 onPressed: onStockAdjust,
                 icon: const Icon(Icons.tune_rounded, size: 20),
-                tooltip: 'Adjust stock',
+                tooltip: AppLocalizations.of(context).inventoryAdjustStock,
                 style: IconButton.styleFrom(
                   foregroundColor: theme.colorScheme.primary,
                 ),

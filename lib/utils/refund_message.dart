@@ -1,12 +1,16 @@
+import '../l10n/app_localizations.dart';
 import '../models/refund.dart';
 import 'formatters.dart';
+import 'money_text.dart';
 import 'refund_money.dart';
+import 'refund_reasons.dart';
 
 /// Plain-text refund receipt sent over WhatsApp.
 ///
 /// Times are shown in the device's local time zone. [soldAt] is when the
-/// original sale was made.
+/// original sale was made. The words are in [l]'s language.
 String buildRefundMessage({
+  required AppLocalizations l,
   required SaleRefund refund,
   required DateTime soldAt,
   required String businessName,
@@ -15,11 +19,11 @@ String buildRefundMessage({
   final cash = CashSplit(usd: refund.cashUsd, lbp: refund.cashLbp);
 
   final buffer = StringBuffer();
-  buffer.writeln('↩️ *Refund from $businessName*');
+  buffer.writeln(l.whatsappRefundFrom(businessName));
   buffer.writeln();
-  buffer.writeln('📅 ${formatDateDayMonYear(at)} - ${formatTime12h(at)}');
+  buffer.writeln('📅 ${formatDateDayMonYear(l, at)} - ${formatTime12h(l, at)}');
   buffer.writeln(
-    'For your purchase on ${formatDateDayMonYear(soldAt.toLocal())}',
+    l.whatsappForPurchase(formatDateDayMonYear(l, soldAt.toLocal())),
   );
   buffer.writeln();
 
@@ -33,13 +37,22 @@ String buildRefundMessage({
   }
 
   buffer.writeln();
-  buffer.writeln('💵 *Refunded: \$${refund.totalUsd.toStringAsFixed(2)}*');
   buffer.writeln(
-    '💳 Money back: ${refundMoneyLabel(refund.refundMethod, refund.totalUsd, cash)}',
+    l.whatsappRefunded(
+      isolateAmount(l, '\$${refund.totalUsd.toStringAsFixed(2)}'),
+    ),
   );
-  if (refund.reason != null) buffer.writeln('📝 Reason: ${refund.reason}');
+  buffer.writeln(
+    l.whatsappMoneyBack(
+      refundMoneyLabel(l, refund.refundMethod, refund.totalUsd, cash),
+    ),
+  );
+  final reason = refund.reason;
+  if (reason != null) {
+    buffer.writeln(l.whatsappReason(refundReasonLabel(l, reason)));
+  }
   buffer.writeln();
-  buffer.write('We hope to see you again! 🙏');
+  buffer.write(l.whatsappSeeYou);
 
   return buffer.toString();
 }

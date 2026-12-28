@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
+import '../l10n/app_localizations.dart';
 import '../models/cart_item.dart';
 import '../models/customer.dart';
 import '../models/sale.dart';
@@ -19,6 +20,7 @@ import '../utils/cash_payment.dart';
 import '../utils/formatters.dart';
 import '../utils/error_text.dart';
 import '../utils/payment_labels.dart';
+import '../utils/money_text.dart';
 
 part 'cart_panel/cart_item_row.dart';
 part 'cart_panel/cash_payment_sheet.dart';
@@ -58,7 +60,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     if (paymentType == 'credit' && (customerId == null || customerId.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Please select a customer for credit sales'),
+          content: Text(AppLocalizations.of(context).cartCreditNeedsCustomer),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -167,6 +169,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final cart = ref.watch(cartProvider);
     final totalUsd = ref.watch(cartTotalUsdProvider);
     final totalLbp = ref.watch(cartTotalLbpProvider);
@@ -182,7 +185,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
       isLoading: _isCheckingOut,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Cart'),
+          title: Text(l.cartTitle),
           actions: [
             if (cart.isNotEmpty)
               TextButton.icon(
@@ -190,7 +193,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                   ref.read(cartProvider.notifier).clear();
                 },
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Clear'),
+                label: Text(l.cartClear),
               ),
           ],
         ),
@@ -218,7 +221,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Your cart is empty',
+                          l.cartEmpty,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w600,
@@ -228,7 +231,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Tap products on the POS screen to add them',
+                          l.cartEmptyHint,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurface
@@ -313,17 +316,18 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                                   children: [
                                     // Currency toggle
                                     SegmentedButton<String>(
-                                      segments: const [
+                                      segments: [
                                         ButtonSegment(
                                           value: 'USD',
-                                          label: Text('USD'),
-                                          icon: Icon(Icons.attach_money,
+                                          label: Text(l.currencyUsd),
+                                          icon: const Icon(Icons.attach_money,
                                               size: 18),
                                         ),
                                         ButtonSegment(
                                           value: 'LBP',
-                                          label: Text('LBP'),
-                                          icon: Icon(Icons.currency_exchange,
+                                          label: Text(l.currencyLbp),
+                                          icon: const Icon(
+                                              Icons.currency_exchange,
                                               size: 18),
                                         ),
                                       ],
@@ -346,7 +350,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
 
                                     // Totals
                                     _TotalRow(
-                                      label: 'Total (USD)',
+                                      label: l.cartTotalUsd,
                                       value:
                                           '\$${totalUsd.toStringAsFixed(2)}',
                                       isPrimary: currencyDisplay == 'USD',
@@ -354,8 +358,8 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                                     ),
                                     const SizedBox(height: 4),
                                     _TotalRow(
-                                      label: 'Total (LBP)',
-                                      value: 'LBP ${formatLbpFull(totalLbp)}',
+                                      label: l.cartTotalLbp,
+                                      value: lbpText(l, totalLbp),
                                       isPrimary: currencyDisplay == 'LBP',
                                       theme: theme,
                                     ),
@@ -364,7 +368,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                                       alignment:
                                           AlignmentDirectional.centerEnd,
                                       child: Text(
-                                        'Rate: ${rate.toStringAsFixed(0)} LBP/USD',
+                                        l.cartRate(rate.toStringAsFixed(0)),
                                         textAlign: TextAlign.end,
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
@@ -413,8 +417,8 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     _isCheckingOut
-                                        ? 'Processing...'
-                                        : 'Checkout',
+                                        ? l.cartProcessing
+                                        : l.posCheckout,
                                     maxLines: 1,
                                     style: const TextStyle(fontSize: 18),
                                   ),
@@ -442,28 +446,29 @@ class _CartPanelState extends ConsumerState<CartPanel> {
   /// "Payment:" beside the Cash/Card buttons when there is room, above them
   /// otherwise (small phone or large text).
   Widget _paymentRow(ThemeData theme, String paymentType) {
+    final l = AppLocalizations.of(context);
     final label = Text(
-      'Payment:',
+      l.cartPayment,
       style: theme.textTheme.titleSmall?.copyWith(
         fontWeight: FontWeight.w600,
       ),
     );
     final buttons = SegmentedButton<String>(
-      segments: const [
+      segments: [
         ButtonSegment(
           value: 'cash',
-          label: Text('Cash'),
-          icon: Icon(Icons.payments_outlined, size: 18),
+          label: Text(l.paymentCash),
+          icon: const Icon(Icons.payments_outlined, size: 18),
         ),
         ButtonSegment(
           value: 'card',
-          label: Text('Card'),
-          icon: Icon(Icons.credit_card, size: 18),
+          label: Text(l.paymentCard),
+          icon: const Icon(Icons.credit_card, size: 18),
         ),
         ButtonSegment(
           value: 'split',
-          label: Text('Split'),
-          icon: Icon(Icons.call_split, size: 18),
+          label: Text(l.paymentSplit),
+          icon: const Icon(Icons.call_split, size: 18),
         ),
       ],
       selected: {paymentType},
@@ -526,10 +531,11 @@ class _PriceOverrideDialogState extends ConsumerState<_PriceOverrideDialog> {
   @override
   Widget build(BuildContext ctx) {
     final item = widget.item;
+    final l = AppLocalizations.of(ctx);
     return AlertDialog(
       scrollable: true,
       title: Text(
-        'Edit Price — ${item.productName}',
+        l.cartEditPrice(item.productName),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
@@ -538,7 +544,7 @@ class _PriceOverrideDialogState extends ConsumerState<_PriceOverrideDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Original price: \$${item.unitPriceUsd.toStringAsFixed(2)}',
+            l.cartOriginalPrice('\$${item.unitPriceUsd.toStringAsFixed(2)}'),
             style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                   color: Theme.of(ctx)
                       .colorScheme
@@ -547,7 +553,7 @@ class _PriceOverrideDialogState extends ConsumerState<_PriceOverrideDialog> {
                 ),
           ),
           Text(
-            'Cost price: \$${item.costPriceUsd.toStringAsFixed(2)}',
+            l.cartCostPrice('\$${item.costPriceUsd.toStringAsFixed(2)}'),
             style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                   color: Theme.of(ctx)
                       .colorScheme
@@ -563,8 +569,8 @@ class _PriceOverrideDialogState extends ConsumerState<_PriceOverrideDialog> {
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
             ],
-            decoration: const InputDecoration(
-              labelText: 'New price (USD)',
+            decoration: InputDecoration(
+              labelText: l.cartNewPrice,
               prefixText: '\$ ',
             ),
             autofocus: true,
@@ -580,7 +586,7 @@ class _PriceOverrideDialogState extends ConsumerState<_PriceOverrideDialog> {
                 .setOverridePrice(item.productId, null);
             Navigator.of(ctx).pop();
           },
-          child: const Text('Reset'),
+          child: Text(l.cartReset),
         ),
         FilledButton(
           onPressed: () {
@@ -592,7 +598,7 @@ class _PriceOverrideDialogState extends ConsumerState<_PriceOverrideDialog> {
             }
             Navigator.of(ctx).pop();
           },
-          child: const Text('Apply'),
+          child: Text(l.cartApply),
         ),
       ],
     );

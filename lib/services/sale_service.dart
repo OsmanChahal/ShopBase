@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/sale.dart';
+import '../utils/app_error.dart';
 
 class SaleService {
   final SupabaseClient _client;
@@ -46,7 +47,7 @@ class SaleService {
 
       return sale;
     } catch (e) {
-      throw Exception('Failed to create sale. Please try again.');
+      throw AppError((l) => l.errorCreateSale);
     }
   }
 
@@ -63,7 +64,7 @@ class SaleService {
           .map((json) => Sale.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      throw Exception('Failed to load sales history. Please try again.');
+      throw AppError((l) => l.errorLoadSalesHistory);
     }
   }
 
@@ -79,7 +80,7 @@ class SaleService {
           .map((json) => SaleItem.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      throw Exception('Failed to load sale details. Please try again.');
+      throw AppError((l) => l.errorLoadSaleDetails);
     }
   }
 }

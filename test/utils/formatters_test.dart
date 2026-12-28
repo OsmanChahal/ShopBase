@@ -1,5 +1,10 @@
+import 'package:crm_pos/l10n/app_localizations.dart';
 import 'package:crm_pos/utils/formatters.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
+final _ar = lookupAppLocalizations(const Locale('ar'));
 
 // Verbatim copies of the screen-local helpers that formatters.dart replaced.
 // The parity tests prove the shared versions behave identically.
@@ -108,33 +113,65 @@ void main() {
       for (var h = 0; h < 24; h++) {
         for (final m in [0, 5, 30, 59]) {
           final dt = DateTime(2026, 1, 1, h, m);
-          expect(formatTime12h(dt), legacyTime(dt), reason: '$h:$m');
+          expect(formatTime12h(_en, dt), legacyTime(dt), reason: '$h:$m');
         }
       }
     });
 
     test('handles midnight and noon', () {
-      expect(formatTime12h(DateTime(2026, 1, 1, 0, 0)), '12:00 AM');
-      expect(formatTime12h(DateTime(2026, 1, 1, 12, 30)), '12:30 PM');
-      expect(formatTime12h(DateTime(2026, 1, 1, 9, 5)), '9:05 AM');
+      expect(formatTime12h(_en, DateTime(2026, 1, 1, 0, 0)), '12:00 AM');
+      expect(formatTime12h(_en, DateTime(2026, 1, 1, 12, 30)), '12:30 PM');
+      expect(formatTime12h(_en, DateTime(2026, 1, 1, 9, 5)), '9:05 AM');
     });
   });
 
   test('monthAbbr maps 1..12', () {
     expect(
-      [for (var m = 1; m <= 12; m++) monthAbbr(m)],
+      [for (var m = 1; m <= 12; m++) monthAbbr(_en, m)],
       ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     );
   });
 
   test('paymentTypeLabel', () {
-    expect(paymentTypeLabel('cash'), 'Cash');
-    expect(paymentTypeLabel('card'), 'Card');
+    expect(paymentTypeLabel(_en, 'cash'), 'Cash');
+    expect(paymentTypeLabel(_en, 'card'), 'Card');
     // Credit sales used to be shown as "Card".
-    expect(paymentTypeLabel('credit'), 'Credit');
+    expect(paymentTypeLabel(_en, 'credit'), 'Credit');
     // Unexpected values show as themselves rather than pretending to be Card.
-    expect(paymentTypeLabel('whish'), 'Whish');
-    expect(paymentTypeLabel(''), 'Unknown');
+    expect(paymentTypeLabel(_en, 'whish'), 'Whish');
+    expect(paymentTypeLabel(_en, ''), 'Unknown');
+  });
+
+  group('in Arabic', () {
+    test('month names', () {
+      expect(
+        [for (var m = 1; m <= 12; m++) monthAbbr(_ar, m)],
+        [
+          'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+          'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+        ],
+      );
+    });
+
+    test('time with ص / م and Western digits', () {
+      expect(formatTime12h(_ar, DateTime(2026, 1, 1, 0, 0)), '12:00 ص');
+      expect(formatTime12h(_ar, DateTime(2026, 1, 1, 12, 30)), '12:30 م');
+      expect(formatTime12h(_ar, DateTime(2026, 1, 1, 14, 7)), '2:07 م');
+    });
+
+    test('receipt date', () {
+      expect(formatDateDayMonYear(_ar, DateTime(2026, 3, 5)), '5 مارس 2026');
+      expect(formatDateDayMonYear(_en, DateTime(2026, 3, 5)), '5 Mar 2026');
+    });
+
+    test('payment types; unexpected values stay as they are', () {
+      expect(paymentTypeLabel(_ar, 'cash'), 'نقداً');
+      expect(paymentTypeLabel(_ar, 'card'), 'بطاقة');
+      expect(paymentTypeLabel(_ar, 'credit'), 'دين');
+      expect(paymentTypeLabel(_ar, 'split'), 'مقسّم');
+      expect(paymentTypeLabel(_ar, ''), 'غير معروف');
+      expect(paymentTypeLabel(_ar, 'whish'), 'Whish');
+    });
   });
 }

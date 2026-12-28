@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../sync/sync_provider.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 /// Wraps online-dependent content with an offline check.
@@ -24,6 +25,7 @@ class OfflineScopeBoundary extends ConsumerWidget {
     final isOnline = ref.watch(isOnlineProvider);
 
     if (!isOnline) {
+      final l = AppLocalizations.of(context);
       // Centred when there is room; scrolls when there isn't (small phones,
       // large text, keyboard still open).
       return LayoutBuilder(
@@ -48,7 +50,7 @@ class OfflineScopeBoundary extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      message ?? 'This needs an internet connection to load',
+                      message ?? l.offlineTitle,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -58,8 +60,7 @@ class OfflineScopeBoundary extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      subtitle ??
-                          'Connect to the internet to access this screen',
+                      subtitle ?? l.offlineSubtitle,
                       style: const TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,

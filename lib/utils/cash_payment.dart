@@ -5,6 +5,8 @@
 // add up floating-point drift. Change is always rounded DOWN: the shop never
 // hands back more than it owes.
 
+import '../l10n/app_localizations.dart';
+
 /// Currency the change is given in. [mixed] = whole dollars in USD, the rest
 /// in LBP.
 enum ChangeMode { usd, lbp, mixed }
@@ -78,13 +80,32 @@ double cashDueUsd({
   }
 }
 
-/// Error text for the card part of a split sale, or null when it's valid.
-/// The card must pay at least $0.01 and leave at least $0.01 in cash.
-String? splitCardError(double? cardUsd, double totalUsd) {
-  if (cardUsd == null || _cents(cardUsd) <= 0) return 'Enter the card amount';
-  if (_cents(cardUsd) >= _cents(totalUsd)) return 'Must be less than the total';
+/// What is wrong with the card part of a split sale.
+enum SplitCardError {
+  /// No card amount, or not even $0.01.
+  missing,
+
+  /// The card pays the whole total, leaving no cash part.
+  notLessThanTotal,
+}
+
+/// What is wrong with the card part of a split sale, or null when it's
+/// valid. The card must pay at least $0.01 and leave at least $0.01 in cash.
+/// Put it into words with [splitCardErrorText].
+SplitCardError? splitCardError(double? cardUsd, double totalUsd) {
+  if (cardUsd == null || _cents(cardUsd) <= 0) return SplitCardError.missing;
+  if (_cents(cardUsd) >= _cents(totalUsd)) {
+    return SplitCardError.notLessThanTotal;
+  }
   return null;
 }
+
+/// [error] in the user's language.
+String splitCardErrorText(AppLocalizations l, SplitCardError error) =>
+    switch (error) {
+      SplitCardError.missing => l.checkoutCardAmountMissing,
+      SplitCardError.notLessThanTotal => l.checkoutCardAmountTooHigh,
+    };
 
 /// Rounds an LBP amount down to a multiple of [step] (1 = the whole pound).
 double roundDownToStep(double lbp, int step) {

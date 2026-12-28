@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants/business_types.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/error_text.dart';
@@ -58,7 +59,9 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
   Future<void> _saveBusinessName() async {
     final name = _businessNameController.text.trim();
     if (name.isEmpty) {
-      setState(() => _nameErrorText = 'Business name cannot be empty');
+      setState(
+        () => _nameErrorText = AppLocalizations.of(context).profileNameEmpty,
+      );
       return;
     }
 
@@ -71,8 +74,8 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
       await ref.read(authProvider.notifier).updateBusinessName(name);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Business name updated successfully'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).profileNameSaved),
             backgroundColor: AppColors.statusSuccess,
           ),
         );
@@ -92,7 +95,11 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
 
   Future<void> _saveBusinessType() async {
     if (_selectedBusinessType == null || _selectedBusinessType!.isEmpty) {
-      setState(() => _businessTypeErrorText = 'Please select a business type');
+      setState(
+        () => _businessTypeErrorText = AppLocalizations.of(
+          context,
+        ).registerBusinessTypeRequired,
+      );
       return;
     }
 
@@ -101,7 +108,9 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
       final customText = _customBusinessTypeController.text.trim();
       if (customText.isEmpty) {
         setState(
-          () => _businessTypeErrorText = 'Please specify your business type',
+          () => _businessTypeErrorText = AppLocalizations.of(
+            context,
+          ).registerBusinessTypeOtherRequired,
         );
         return;
       }
@@ -119,8 +128,8 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
       await ref.read(authProvider.notifier).updateBusinessType(typeToSave);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Business type updated successfully'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).profileTypeSaved),
             backgroundColor: AppColors.statusSuccess,
           ),
         );
@@ -140,6 +149,7 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -154,7 +164,7 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
             controller: _businessNameController,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: 'Business Name',
+              labelText: l.profileName,
               prefixIcon: const Icon(Icons.storefront_outlined),
               errorText: _nameErrorText,
             ),
@@ -173,7 +183,7 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save Business Name'),
+                  : Text(l.profileSaveName),
             ),
           ),
           const SizedBox(height: 20),
@@ -183,7 +193,7 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
             initialValue: _selectedBusinessType,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: 'Business Type',
+              labelText: l.profileType,
               prefixIcon: const Icon(Icons.category_outlined),
               errorText: _businessTypeErrorText,
             ),
@@ -191,12 +201,15 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
               ...kBusinessTypes.map(
                 (type) => DropdownMenuItem(
                   value: type,
-                  child: Text(type, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    businessTypeLabel(l, type),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: kOtherBusinessType,
-                child: Text(kOtherBusinessType),
+                child: Text(businessTypeLabel(l, kOtherBusinessType)),
               ),
             ],
             onChanged: (value) {
@@ -211,10 +224,10 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
             TextField(
               controller: _customBusinessTypeController,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Specify Business Type',
+              decoration: InputDecoration(
+                labelText: l.registerBusinessTypeOther,
                 prefixIcon: Icon(Icons.edit_outlined),
-                hintText: 'e.g. Pet Salon, Antique Shop',
+                hintText: l.registerBusinessTypeOtherHint,
               ),
               onChanged: (_) {
                 if (_businessTypeErrorText != null) {
@@ -237,7 +250,7 @@ class _BusinessProfileFormState extends ConsumerState<BusinessProfileForm> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save Business Type'),
+                  : Text(l.profileSaveType),
             ),
           ),
         ],

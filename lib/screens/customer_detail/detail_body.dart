@@ -28,6 +28,7 @@ class _CustomerDetailBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final monthlyCountAsync =
         ref.watch(customerMonthlySalesProvider(customerId));
     final totalCountAsync = ref.watch(customerTotalSalesProvider(customerId));
@@ -94,7 +95,7 @@ class _CustomerDetailBody extends ConsumerWidget {
                           size: 15, color: AppColors.textSecondary),
                       const SizedBox(width: 4),
                       Flexible(
-                        child: Text(
+                        child: LtrText(
                           customer.phone!,
                           style: const TextStyle(
                             fontSize: 14,
@@ -128,7 +129,7 @@ class _CustomerDetailBody extends ConsumerWidget {
                           }
                         },
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Edit Profile'),
+                        label: Text(l.customerDetailEditProfile),
                       ),
                     ),
                     if (hasPhone) ...[
@@ -156,11 +157,11 @@ class _CustomerDetailBody extends ConsumerWidget {
             minChildWidth: 150,
             children: [
               MetricCard(
-                title: 'This Month',
+                title: l.periodThisMonth,
                 icon: Icons.calendar_today_rounded,
                 child: monthlyCountAsync.when(
                   data: (count) => Text(
-                    '$count orders',
+                    l.crmOrders(count),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -176,11 +177,11 @@ class _CustomerDetailBody extends ConsumerWidget {
                 ),
               ),
               MetricCard(
-                title: 'All-Time Orders',
+                title: l.customerDetailAllTimeOrders,
                 icon: Icons.shopping_bag_outlined,
                 child: totalCountAsync.when(
                   data: (count) => Text(
-                    '$count total',
+                    l.customerDetailTotal(count),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -202,7 +203,7 @@ class _CustomerDetailBody extends ConsumerWidget {
 
           // 3. Favorite Product Card
           MetricCard(
-            title: 'Favorite Product',
+            title: l.customerDetailFavorite,
             icon: Icons.star_rounded,
             child: favoriteProductAsync.when(
               loading: () => const Center(
@@ -212,18 +213,18 @@ class _CustomerDetailBody extends ConsumerWidget {
                 ),
               ),
               error: (_, _) =>
-                  const Text('Could not load favorite product'),
+                  Text(l.customerDetailFavoriteFailed),
               data: (favorite) {
                 if (favorite == null) {
-                  return const Row(
+                  return Row(
                     children: [
-                      Icon(Icons.star_outline_rounded,
+                      const Icon(Icons.star_outline_rounded,
                           color: AppColors.inactiveGray),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'No orders recorded yet',
-                          style: TextStyle(color: AppColors.textSecondary),
+                          l.customerDetailNoOrdersYet,
+                          style: const TextStyle(color: AppColors.textSecondary),
                         ),
                       ),
                     ],
@@ -259,7 +260,7 @@ class _CustomerDetailBody extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${favorite.totalQuantity} units bought in total',
+                            l.customerDetailUnitsBought(favorite.totalQuantity),
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
@@ -278,11 +279,11 @@ class _CustomerDetailBody extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // 4. Order History header + period filter
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 8),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
             child: Text(
-              'ORDER HISTORY',
-              style: TextStyle(
+              l.customerDetailHistory,
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textSecondary,
@@ -308,7 +309,7 @@ class _CustomerDetailBody extends ConsumerWidget {
               ),
             ),
             error: (err, _) => Center(
-              child: Text('Failed to load order history: $err'),
+              child: Text(l.customerDetailHistoryFailed('$err')),
             ),
             data: (sales) {
               if (sales.isEmpty) {
@@ -328,8 +329,8 @@ class _CustomerDetailBody extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Text(
                           isFiltered
-                              ? 'No orders in this period'
-                              : 'No past orders found',
+                              ? l.crmNoOrders
+                              : l.customerDetailNoPastOrders,
                           style: const TextStyle(
                               color: AppColors.textSecondary),
                         ),
@@ -390,7 +391,10 @@ class _CustomerDetailBody extends ConsumerWidget {
                                   ),
                                 ),
                                 Text(
-                                  monthAbbr(local.month),
+                                  monthAbbr(
+                                    AppLocalizations.of(context),
+                                    local.month,
+                                  ),
                                   style: const TextStyle(
                                     color: AppColors.primaryPurple,
                                     fontSize: 9,
@@ -409,7 +413,8 @@ class _CustomerDetailBody extends ConsumerWidget {
                           ),
                         ),
                         subtitle: Text(
-                          '${formatTime12h(local)} · ${paymentTypeLabel(sale.paymentType)}',
+                          '${formatTime12h(AppLocalizations.of(context), local)} · '
+                          '${paymentTypeLabel(AppLocalizations.of(context), sale.paymentType)}',
                           style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary),
@@ -426,7 +431,7 @@ class _CustomerDetailBody extends ConsumerWidget {
                                   fit: BoxFit.scaleDown,
                                   alignment: AlignmentDirectional.centerEnd,
                                   child: Text(
-                                    'LBP ${formatLbpFull(sale.totalLbp)}',
+                                    lbpText(l, sale.totalLbp),
                                     maxLines: 1,
                                     style: const TextStyle(
                                       fontSize: 12,

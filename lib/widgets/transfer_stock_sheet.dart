@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database/app_database.dart';
 import '../database/database_provider.dart';
 import '../database/local_product_repository.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/inventory_actions_provider.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/product_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/inventory_design.dart';
+import '../utils/error_text.dart';
+import 'ltr_text.dart';
 
 const _p50 = Color(0xFFFAF5FF);
 const _p100 = Color(0xFFF3E8FF);
@@ -77,6 +80,8 @@ class TransferStockSheet extends ConsumerStatefulWidget {
 }
 
 class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   /// Narrowest the "Transfer Quantity" label may get beside the stepper, at
   /// normal text size.
   static const _qtyLabelMinWidth = 100.0;
@@ -221,10 +226,10 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
             maxHeight: MediaQuery.of(ctx).size.height * 0.6,
           ),
           child: options.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(32),
+              ? Padding(
+                  padding: const EdgeInsets.all(32),
                   child: Text(
-                    'No more products with stock in this location',
+                    _l.transferNoMoreProducts,
                     textAlign: TextAlign.center,
                   ),
                 )
@@ -234,7 +239,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                     for (final r in options)
                       ListTile(
                         title: Text(r.product.name),
-                        subtitle: Text('${r.stock.quantity} units available'),
+                        subtitle: Text(
+                          _l.transferUnitsAvailable(r.stock.quantity),
+                        ),
                         onTap: () => Navigator.of(ctx).pop(r.product.id),
                       ),
                   ],
@@ -299,13 +306,13 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
       final units = _totalQty;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Transferred $units units')));
+      ).showSnackBar(SnackBar(content: Text(_l.transferDone(units))));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = e.toString().replaceAll('Exception: ', '');
+        _error = errorText(e);
       });
     }
   }
@@ -380,13 +387,12 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                       child: Center(child: CircularProgressIndicator()),
                     )
                   : notEnough
-                  ? const Padding(
-                      padding: EdgeInsets.all(32),
+                  ? Padding(
+                      padding: const EdgeInsets.all(32),
                       child: Text(
-                        'You need at least two locations you are allowed '
-                        'to edit before you can move stock.',
+                        _l.transferNotEnough,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: InvDesign.slate500),
+                        style: const TextStyle(color: InvDesign.slate500),
                       ),
                     )
                   : SingleChildScrollView(
@@ -423,12 +429,12 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
               children: [
                 Row(
                   children: [
-                    const Flexible(
+                    Flexible(
                       child: Text(
-                        'Transfer Stock',
+                        _l.transferTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                           color: InvDesign.slate900,
@@ -450,9 +456,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: _p100),
                         ),
-                        child: const Text(
-                          'Batch #—',
-                          style: TextStyle(
+                        child: Text(
+                          _l.transferBatch,
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: _p700,
@@ -463,9 +469,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                   ],
                 ),
                 const SizedBox(height: 2),
-                const Text(
-                  'Move inventory between active locations',
-                  style: TextStyle(
+                Text(
+                  _l.transferSubtitle,
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: InvDesign.slate500,
@@ -553,8 +559,8 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
 
     final showLow = !isFrom && low > 0;
     final badgeText = showLow
-        ? 'Low Stock Alert ($low ${low == 1 ? 'item' : 'items'})'
-        : '$units Units In Stock';
+        ? _l.transferLowBadge(low)
+        : _l.transferUnitsInStock(units);
     final badgeFg = showLow ? InvDesign.amber600 : const Color(0xFF059669);
     final badgeBg = showLow ? const Color(0xFFFFFBEB) : const Color(0xFFECFDF5);
 
@@ -566,7 +572,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
           children: [
             Expanded(
               child: Text(
-                isFrom ? 'SOURCE LOCATION (FROM)' : 'DESTINATION (TO)',
+                isFrom ? _l.transferFrom : _l.transferTo,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -653,7 +659,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        inv?.name ?? 'Select location',
+                        inv?.name ?? _l.transferSelectLocation,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 14,
@@ -662,8 +668,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                         ),
                       ),
                       Text(
-                        '${id == _primaryId ? 'Primary • ' : ''}'
-                        '${rows.length} products • $units units',
+                        '${id == _primaryId ? '${_l.transferPrimary} • ' : ''}'
+                        '${_l.transferProducts(rows.length)}'
+                        ' • ${_l.transferUnits(units)}',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -699,10 +706,10 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'SELECT PRODUCT TO MOVE',
-                style: TextStyle(
+                _l.transferSelectProduct,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
@@ -714,9 +721,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
             if (_lines.isNotEmpty && hasMore)
               InkWell(
                 onTap: _addItem,
-                child: const Text(
-                  '+ Add Multiple Items',
-                  style: TextStyle(
+                child: Text(
+                  _l.transferAddMore,
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: _p700,
@@ -738,13 +745,13 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                 border: Border.all(color: _p200, width: 1.5),
                 color: _p50,
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  Icon(Icons.add_circle_outline_rounded, color: _p700),
-                  SizedBox(height: 6),
+                  const Icon(Icons.add_circle_outline_rounded, color: _p700),
+                  const SizedBox(height: 6),
                   Text(
-                    'Tap to choose a product',
-                    style: TextStyle(
+                    _l.transferTapToChoose,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       color: _p700,
                       fontSize: 13,
@@ -836,7 +843,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                     const SizedBox(height: 2),
                     // TODO(backend): batch numbers (#IH-992) need a batch column.
                     Text(
-                      '\$${src.stock.sellPriceUsd.toStringAsFixed(2)} / unit'
+                      '${_l.transferPerUnit(ltrInline(context, '\$${src.stock.sellPriceUsd.toStringAsFixed(2)}'))}'
                       '${sku != null && sku.isNotEmpty ? ' • SKU $sku' : ''}',
                       style: const TextStyle(
                         fontSize: 12,
@@ -852,9 +859,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                           color: InvDesign.slate500,
                         ),
                         children: [
-                          TextSpan(text: 'At $fromName: '),
+                          TextSpan(text: _l.transferAt(fromName)),
                           TextSpan(
-                            text: '$max units',
+                            text: _l.transferUnits(max),
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               color: InvDesign.slate700,
@@ -862,7 +869,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                           ),
                           const TextSpan(text: '  •  '),
                           TextSpan(
-                            text: 'At $toName: ',
+                            text: _l.transferAt(toName),
                             style: TextStyle(
                               color: destLow
                                   ? InvDesign.amber600
@@ -871,8 +878,8 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                           ),
                           TextSpan(
                             text: destLow
-                                ? '$destQty units (Low)'
-                                : '$destQty units',
+                                ? _l.transferUnitsLow(destQty)
+                                : _l.transferUnits(destQty),
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: destLow
@@ -901,9 +908,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                         color: _p50,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text(
-                        'Change',
-                        style: TextStyle(
+                      child: Text(
+                        _l.transferChange,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: _p700,
@@ -919,7 +926,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                         size: 20,
                         color: InvDesign.slate400,
                       ),
-                      tooltip: 'Remove',
+                      tooltip: _l.transferRemove,
                       onPressed: () => setState(() => _lines.removeAt(index)),
                     ),
                 ],
@@ -932,9 +939,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
           // Label beside the stepper when there's room, above it otherwise.
           LayoutBuilder(
             builder: (context, constraints) {
-              const label = Text(
-                'Transfer Quantity',
-                style: TextStyle(
+              final label = Text(
+                _l.transferQuantity,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: InvDesign.slate700,
@@ -975,7 +982,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                   scaler.scale(_qtyLabelMinWidth) + _stepperWidth) {
                 return Row(
                   children: [
-                    const Expanded(child: label),
+                    Expanded(child: label),
                     stepper,
                   ],
                 );
@@ -1000,14 +1007,14 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Presets:',
-                style: TextStyle(fontSize: 11, color: InvDesign.slate400),
+              Text(
+                _l.transferPresets,
+                style: const TextStyle(fontSize: 11, color: InvDesign.slate400),
               ),
               _preset('+10', () => _setQty(l, l.qty + 10)),
               _preset('+25', () => _setQty(l, l.qty + 25)),
               _preset('+50', () => _setQty(l, l.qty + 50)),
-              _preset('Max ($max)', () => _setQty(l, max)),
+              _preset(_l.transferMax(max), () => _setQty(l, max)),
             ],
           ),
         ],
@@ -1081,16 +1088,20 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Flexible(
                 child: Row(
                   children: [
-                    Icon(Icons.trending_up_rounded, size: 15, color: _p700),
-                    SizedBox(width: 6),
+                    const Icon(
+                      Icons.trending_up_rounded,
+                      size: 15,
+                      color: _p700,
+                    ),
+                    const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Projected Stock After Transfer',
+                        _l.transferProjected,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: InvDesign.slate900,
@@ -1110,9 +1121,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                     color: const Color(0xB3D1FAE5),
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: const Text(
-                    'Low Stock Resolved',
-                    style: TextStyle(
+                  child: Text(
+                    _l.transferResolved,
+                    style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF047857),
@@ -1141,8 +1152,8 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
   ) {
     final healthy = p.lowAfter == 0;
     final status = healthy
-        ? (source ? 'Still Healthy' : 'Optimal (Healthy)')
-        : '${p.lowAfter} ${p.lowAfter == 1 ? 'item' : 'items'} low';
+        ? (source ? _l.transferStillHealthy : _l.transferOptimal)
+        : _l.transferItemsLow(p.lowAfter);
     final color = healthy ? const Color(0xFF059669) : InvDesign.amber600;
     final delta = _totalQty;
 
@@ -1175,7 +1186,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  '${p.after} units',
+                  _l.transferUnits(p.after),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -1184,7 +1195,7 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  source ? '(-$delta)' : '(+$delta)',
+                  ltrInline(context, source ? '(-$delta)' : '(+$delta)'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -1227,9 +1238,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'TRANSFER REASON & DISPATCH',
-          style: TextStyle(
+        Text(
+          _l.transferReason,
+          style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
@@ -1241,8 +1252,8 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
           children: [
             Expanded(
               child: _modeCard(
-                'Instant Transfer',
-                'Immediate stock update',
+                _l.transferInstant,
+                _l.transferInstantSub,
                 selected: true,
                 enabled: true,
               ),
@@ -1252,8 +1263,8 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
             // Product decision for now: instant transfers only.
             Expanded(
               child: _modeCard(
-                'In-Transit Dispatch',
-                'Requires arrival check',
+                _l.transferInTransit,
+                _l.transferInTransitSub,
                 selected: false,
                 enabled: false,
               ),
@@ -1265,12 +1276,12 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
         Opacity(
           opacity: 0.45,
           child: Tooltip(
-            message: 'Coming soon',
+            message: _l.inventoryComingSoon,
             child: TextField(
               enabled: false,
               style: const TextStyle(fontSize: 12),
               decoration: InputDecoration(
-                hintText: 'Add transfer note (e.g., Driver: Ahmad, Van #2)...',
+                hintText: _l.transferNoteHint,
                 hintStyle: const TextStyle(
                   fontSize: 12,
                   color: InvDesign.slate400,
@@ -1422,8 +1433,8 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
                               Flexible(
                                 child: Text(
                                   _totalQty > 0
-                                      ? 'Confirm Transfer ($_totalQty ${_totalQty == 1 ? 'Unit' : 'Units'})'
-                                      : 'Confirm Transfer',
+                                      ? _l.transferConfirmUnits(_totalQty)
+                                      : _l.transferConfirm,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -1445,9 +1456,9 @@ class _TransferStockSheetState extends ConsumerState<TransferStockSheet> {
             onPressed: _submitting
                 ? null
                 : () => Navigator.of(context).pop(false),
-            child: const Text(
-              'Cancel & Return to Inventory',
-              style: TextStyle(
+            child: Text(
+              _l.transferCancel,
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: InvDesign.slate500,

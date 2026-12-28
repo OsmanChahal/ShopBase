@@ -134,7 +134,9 @@ void main() {
       await engine.sync('b');
 
       expect((await refundEntries()).single.status, 'rejected');
-      expect(engine.takeRejections(), ['Refund is more than was sold']);
+      expect(engine.takeRejections().map((r) => r.toString()), [
+        'Refund is more than was sold',
+      ]);
       expect(await refunds.getRefundsForSale(saleId), isEmpty);
       expect(await refunds.getRefundItems(id), isEmpty);
       // A full stock re-read (no "changed since" filter) put the server
@@ -156,7 +158,7 @@ void main() {
 
       await engine.sync('b');
 
-      expect(engine.takeRejections(), [
+      expect(engine.takeRejections().map((r) => r.toString()), [
         "You don't have permission for this change",
       ]);
       expect(await refunds.getRefundsForSale(saleId), isEmpty);

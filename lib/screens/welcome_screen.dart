@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import '../widgets/language_sheet.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 import 'staff_register_screen.dart';
@@ -10,6 +12,9 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final languageName = currentLanguageName(context);
+    final l = AppLocalizations.of(context);
+    final changeLanguage = l.languageChange;
 
     return Scaffold(
       backgroundColor: AppColors.baseWhite,
@@ -24,6 +29,25 @@ class WelcomeScreen extends StatelessWidget {
               child: IntrinsicHeight(
                 child: Column(
                   children: [
+                    // Lets people read the app before they sign in.
+                    Align(
+                      alignment: AlignmentDirectional.topEnd,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: TextButton.icon(
+                          key: const Key('welcome-language'),
+                          onPressed: () => showLanguageSheet(context),
+                          icon: const Icon(Icons.language_rounded, size: 20),
+                          label: Text(
+                            languageName,
+                            semanticsLabel: '$changeLanguage, $languageName',
+                          ),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                          ),
+                        ),
+                      ),
+                    ),
                     const Spacer(flex: 2),
 
                     // App icon
@@ -54,7 +78,7 @@ class WelcomeScreen extends StatelessWidget {
 
                     // Tagline
                     Text(
-                      'Inventory & customer management\nfor your business',
+                      l.welcomeTagline,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: AppColors.textGray,
                         height: 1.4,
@@ -77,7 +101,7 @@ class WelcomeScreen extends StatelessWidget {
                                 builder: (_) => const RegisterScreen()),
                           );
                         },
-                        child: const Text('Create Account'),
+                        child: Text(l.authCreateAccount),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -95,7 +119,7 @@ class WelcomeScreen extends StatelessWidget {
                                 builder: (_) => const LoginScreen()),
                           );
                         },
-                        child: const Text('Sign In'),
+                        child: Text(l.authSignIn),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -108,7 +132,7 @@ class WelcomeScreen extends StatelessWidget {
                               builder: (_) => const StaffRegisterScreen()),
                         );
                       },
-                      child: const Text('Join as Staff'),
+                      child: Text(l.authJoinAsStaff),
                     ),
 
                     const Spacer(flex: 1),

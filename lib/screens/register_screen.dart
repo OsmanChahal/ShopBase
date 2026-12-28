@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../constants/business_types.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 import 'subscription_screen.dart';
@@ -83,10 +84,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Account'),
+        title: Text(l.authCreateAccount),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -98,7 +100,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: [
                 // Header
                 Text(
-                  'Set up your business',
+                  l.registerHeading,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.accentDark,
@@ -106,7 +108,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Create your account to start managing inventory and sales.',
+                  l.registerIntro,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.textGray,
                   ),
@@ -118,13 +120,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   controller: _businessNameController,
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Business Name *',
-                    prefixIcon: Icon(Icons.storefront_outlined),
+                  decoration: InputDecoration(
+                    labelText: l.authRequiredField(l.registerBusinessName),
+                    prefixIcon: const Icon(Icons.storefront_outlined),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your business name';
+                      return l.registerBusinessNameRequired;
                     }
                     return null;
                   },
@@ -135,20 +137,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: _selectedBusinessType,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Business Type *',
-                    prefixIcon: Icon(Icons.category_outlined),
+                  decoration: InputDecoration(
+                    labelText: l.authRequiredField(l.registerBusinessType),
+                    prefixIcon: const Icon(Icons.category_outlined),
                   ),
                   items: [
                     ...kBusinessTypes.map(
                       (type) => DropdownMenuItem(
                         value: type,
-                        child: Text(type, overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          businessTypeLabel(l, type),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: kOtherBusinessType,
-                      child: Text(kOtherBusinessType),
+                      child: Text(businessTypeLabel(l, kOtherBusinessType)),
                     ),
                   ],
                   onChanged: (value) {
@@ -158,7 +163,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   },
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please select a business type';
+                      return l.registerBusinessTypeRequired;
                     }
                     return null;
                   },
@@ -169,15 +174,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     controller: _customBusinessTypeController,
                     textInputAction: TextInputAction.next,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Specify Business Type *',
-                      prefixIcon: Icon(Icons.edit_outlined),
-                      hintText: 'e.g. Pet Salon, Antique Shop',
+                    decoration: InputDecoration(
+                      labelText:
+                          l.authRequiredField(l.registerBusinessTypeOther),
+                      prefixIcon: const Icon(Icons.edit_outlined),
+                      hintText: l.registerBusinessTypeOtherHint,
                     ),
                     validator: (value) {
                       if (_selectedBusinessType == kOtherBusinessType) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Please specify your business type';
+                          return l.registerBusinessTypeOtherRequired;
                         }
                       }
                       return null;
@@ -190,17 +196,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  // Emails read left-to-right, also in Arabic.
+                  textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Email *',
-                    prefixIcon: Icon(Icons.email_outlined),
+                  decoration: InputDecoration(
+                    labelText: l.authRequiredField(l.authEmail),
+                    prefixIcon: const Icon(Icons.email_outlined),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
+                      return l.validationEmailRequired;
                     }
                     if (!value.contains('@') || !value.contains('.')) {
-                      return 'Please enter a valid email';
+                      return l.validationEmailInvalid;
                     }
                     return null;
                   },
@@ -213,7 +221,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   obscureText: _obscurePassword,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Password *',
+                    labelText: l.authRequiredField(l.authPassword),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -226,7 +234,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       },
                     ),
                   ),
-                  validator: validateNewPassword,
+                  validator: (value) => validateNewPassword(l, value),
                 ),
                 const SizedBox(height: 16),
 
@@ -237,7 +245,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _handleRegister(),
                   decoration: InputDecoration(
-                    labelText: 'Confirm Password *',
+                    labelText: l.authRequiredField(l.authConfirmPassword),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -251,6 +259,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ),
                   validator: (value) => validatePasswordConfirmation(
+                    l,
                     value,
                     _passwordController.text,
                   ),
@@ -271,7 +280,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Create Account'),
+                        : Text(l.authCreateAccount),
                   ),
                 ),
               ],

@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/layout_harness.dart';
+import 'helpers/l10n.dart';
 
 const rate = 89500.0;
 const longName = 'Extra large family pack of sparkling orange soda, 24 cans';
@@ -135,7 +136,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: overrides(),
-          child: MaterialApp(home: RefundScreen(sale: sale)),
+          child: MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
+            home: RefundScreen(sale: sale),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -200,6 +205,8 @@ void main() {
         ProviderScope(
           overrides: overrides(),
           child: MaterialApp(
+            localizationsDelegates: l10nDelegates,
+            supportedLocales: l10nLocales,
             home: Scaffold(
               body: Align(
                 alignment: Alignment.bottomCenter,
@@ -237,7 +244,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: overrides(),
-        child: MaterialApp(home: home),
+        child: MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
+          home: home,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -253,7 +264,7 @@ void main() {
         RefundReceiptScreen(sale: sale, refundId: id, justRecorded: true),
       ),
     );
-    expect(find.text('Share via WhatsApp'), findsOneWidget);
+    expect(find.text(l10nOf(tester).whatsappShare), findsOneWidget);
   });
 
   testWidgets('sale receipt with refunds', (tester) async {
@@ -263,7 +274,7 @@ void main() {
       tester,
       () => pumpHome(tester, ReceiptScreen(sale: sale)),
     );
-    expect(find.text('REFUNDS'), findsOneWidget);
+    expect(find.text(l10nOf(tester).receiptRefundsHeader), findsOneWidget);
   });
 
   testWidgets('sales history with refunded rows', (tester) async {
@@ -275,6 +286,6 @@ void main() {
       tester,
       () => pumpHome(tester, const SalesHistoryScreen()),
     );
-    expect(find.text('Part refunded'), findsOneWidget);
+    expect(find.text(l10nOf(tester).salesHistoryPartRefunded), findsOneWidget);
   });
 }

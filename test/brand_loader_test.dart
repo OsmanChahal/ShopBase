@@ -11,6 +11,8 @@ import 'package:crm_pos/theme/app_colors.dart';
 import 'package:crm_pos/widgets/brand_loader.dart';
 import 'package:crm_pos/widgets/startup_loader.dart';
 
+import 'helpers/l10n.dart';
+
 /// First-download check that never finishes, so HomeScreen stays on its
 /// startup loader and never reaches the database or Supabase.
 class _NeverFinishingSession extends SessionActions {
@@ -283,7 +285,11 @@ void main() {
           hasPermissionProvider.overrideWith((ref, key) => false),
           sessionActionsProvider.overrideWith(_NeverFinishingSession.new),
         ],
-        child: const MaterialApp(home: HomeScreen()),
+        child: const MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
+          home: HomeScreen(),
+        ),
       ),
     );
     await tester.pump();

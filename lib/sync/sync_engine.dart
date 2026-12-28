@@ -10,6 +10,7 @@ import '../database/local_sale_repository.dart';
 import '../database/sync_queue_repository.dart';
 import 'remote_merge.dart';
 import 'supabase_paging.dart';
+import '../utils/app_error.dart';
 
 class SyncEngine {
   final SyncQueueRepository _queueRepo;
@@ -17,7 +18,7 @@ class SyncEngine {
   final AppDatabase _db;
 
   bool _needsStockReconcile = true;
-  final List<String> _rejections = [];
+  final List<AppError> _rejections = [];
 
   /// How often to run the full ID comparisons below (they fetch every id, so
   /// they're throttled rather than run on every 45 s sync).
@@ -47,8 +48,8 @@ class SyncEngine {
     _queueRepo,
   );
 
-  List<String> takeRejections() {
-    final out = List<String>.from(_rejections);
+  List<AppError> takeRejections() {
+    final out = List<AppError>.from(_rejections);
     _rejections.clear();
     return out;
   }
@@ -143,9 +144,9 @@ class SyncEngine {
           await _queueRepo.noteTransientError(entry.id, e.toString());
           break;
         } else if (_isPermanent(e)) {
-          final msg = _friendly(e);
-          await _queueRepo.markRejected(entry.id, msg);
-          _rejections.add(msg);
+          final reason = _friendly(e);
+          await _queueRepo.markRejected(entry.id, reason.toString());
+          _rejections.add(reason);
           await _compensate(entry.operationType, payload);
         } else {
           await _queueRepo.markFailed(entry.id, e.toString());
@@ -178,13 +179,16 @@ class SyncEngine {
         '23503',
       }.contains(e.code);
 
-  String _friendly(Object e) {
+  /// Why the server refused a change, in the app's language when shown.
+  AppError _friendly(Object e) {
     if (e is PostgrestException) {
-      if (e.code == '42501') return "You don't have permission for this change";
-      if (e.code == '23505') return 'That already exists';
-      return e.message;
+      if (e.code == '42501') return AppError((l) => l.errorNoPermission);
+      if (e.code == '23505') return AppError((l) => l.errorAlreadyExists);
+      final message = e.message;
+      return AppError((l) => serverMessageText(l, message));
     }
-    return e.toString();
+    final message = e.toString();
+    return AppError((_) => message);
   }
 
   /// Undo the local optimistic effect of an operation the server refused.

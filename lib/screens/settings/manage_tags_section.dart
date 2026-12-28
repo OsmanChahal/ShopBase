@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/tag.dart';
 import '../../providers/tag_provider.dart';
 import '../../theme/app_colors.dart';
@@ -35,7 +36,7 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
   Future<void> _addTag() async {
     final label = _tagController.text.trim();
     if (label.isEmpty) {
-      setState(() => _tagError = 'Tag name cannot be empty');
+      setState(() => _tagError = AppLocalizations.of(context).tagsNameEmpty);
       return;
     }
 
@@ -59,23 +60,22 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
   }
 
   Future<void> _confirmDeleteTag(Tag tag) async {
+    final l = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Tag'),
-        content: Text(
-          'Delete "${tag.label}"? It will be removed from all customers who have it.',
-        ),
+        title: Text(l.tagsDeleteTitle),
+        content: Text(l.tagsDeleteBody(tag.label)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.statusError),
-            child: const Text('Delete'),
+            child: Text(l.commonDelete),
           ),
         ],
       ),
@@ -87,7 +87,7 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('"${tag.label}" tag deleted'),
+              content: Text(l.tagsDeleted(tag.label)),
               backgroundColor: AppColors.statusSuccess,
             ),
           );
@@ -96,9 +96,7 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                'Failed to delete: ${errorText(e)}',
-              ),
+              content: Text(l.tagsDeleteFailed(errorText(e))),
             ),
           );
         }
@@ -110,6 +108,7 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tagsAsync = ref.watch(tagListProvider);
+    final l = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -131,7 +130,7 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Tag Library',
+                  l.tagsLibrary,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -150,7 +149,7 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
               ),
             ),
             error: (err, _) => Text(
-              'Failed to load tags: $err',
+              l.tagsLoadFailed('$err'),
               style: const TextStyle(
                 color: AppColors.statusError,
                 fontSize: 13,
@@ -158,20 +157,20 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
             ),
             data: (tags) {
               if (tags.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.label_off_outlined,
                         size: 18,
                         color: AppColors.inactiveGray,
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'No tags yet — add your first one',
-                          style: TextStyle(
+                          l.tagsEmpty,
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 13,
                           ),
@@ -229,7 +228,7 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
                 textCapitalization: TextCapitalization.words,
                 enabled: !_isAdding,
                 decoration: InputDecoration(
-                  hintText: 'New tag name…',
+                  hintText: l.tagsNewHint,
                   errorText: _tagError,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
@@ -251,9 +250,9 @@ class _ManageTagsSectionState extends ConsumerState<ManageTagsSection> {
                         ),
                       )
                     : const Icon(Icons.add, size: 18),
-                label: const Text(
-                  'Add',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                label: Text(
+                  l.commonAdd,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(0, 44),

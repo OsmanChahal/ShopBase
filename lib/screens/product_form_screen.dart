@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
 import '../models/product.dart';
 import '../providers/auth_provider.dart';
 import '../providers/product_provider.dart';
@@ -21,6 +22,8 @@ class ProductFormScreen extends ConsumerStatefulWidget {
 }
 
 class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
+  AppLocalizations get _l => AppLocalizations.of(context);
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _skuController;
@@ -81,29 +84,29 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   String? _validateRequired(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'This field is required';
+      return _l.productRequired;
     }
     return null;
   }
 
   String? _validateNonNegativeNumber(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'This field is required';
+      return _l.productRequired;
     }
     final parsed = double.tryParse(value.trim());
     if (parsed == null || parsed < 0) {
-      return 'Enter a valid non-negative number';
+      return _l.productInvalidNumber;
     }
     return null;
   }
 
   String? _validateNonNegativeInteger(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'This field is required';
+      return _l.productRequired;
     }
     final parsed = int.tryParse(value.trim());
     if (parsed == null || parsed < 0) {
-      return 'Enter a valid non-negative whole number';
+      return _l.productInvalidWholeNumber;
     }
     return null;
   }
@@ -114,7 +117,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     if (text.isEmpty) return null;
     final days = int.tryParse(text);
     if (days == null || days < 0 || days > 3650) {
-      return 'Enter 0 to 3650 days';
+      return _l.productInvalidReturnDays;
     }
     return null;
   }
@@ -144,7 +147,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
     final business = ref.read(currentBusinessProvider);
     if (business == null) {
-      _showError('No business found. Please re-login.');
+      _showError(_l.productNoBusiness);
       return;
     }
 
@@ -195,7 +198,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEditing ? 'Product updated' : 'Product added'),
+            content: Text(_isEditing ? _l.productUpdated : _l.productAdded),
           ),
         );
         Navigator.of(context).pop();
@@ -213,19 +216,19 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Product'),
-        content: const Text('Delete this product? This can\'t be undone.'),
+        title: Text(_l.productDeleteTitle),
+        content: Text(_l.productDeleteBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(_l.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('Delete'),
+            child: Text(_l.commonDelete),
           ),
         ],
       ),
@@ -241,7 +244,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Product deleted')));
+        ).showSnackBar(SnackBar(content: Text(_l.productDeleted)));
         Navigator.of(context).pop();
       }
     } catch (e) {
@@ -319,9 +322,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       return TextFormField(
         controller: _categoryController,
         textInputAction: TextInputAction.next,
-        decoration: const InputDecoration(
-          labelText: 'Category',
-          prefixIcon: Icon(Icons.category_outlined),
+        decoration: InputDecoration(
+          labelText: _l.productCategory,
+          prefixIcon: const Icon(Icons.category_outlined),
         ),
       );
     }
@@ -337,9 +340,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     return DropdownButtonFormField<String>(
       initialValue: dropdownValue,
       isExpanded: true,
-      decoration: const InputDecoration(
-        labelText: 'Category',
-        prefixIcon: Icon(Icons.category_outlined),
+      decoration: InputDecoration(
+        labelText: _l.productCategory,
+        prefixIcon: const Icon(Icons.category_outlined),
       ),
       items: [
         ...categories.map(
@@ -348,9 +351,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             child: Text(c, overflow: TextOverflow.ellipsis),
           ),
         ),
-        const DropdownMenuItem(
+        DropdownMenuItem(
           value: _createNewCategorySentinel,
-          child: Text('+ Create new category'),
+          child: Text(_l.productCreateCategory),
         ),
       ],
       onChanged: (value) {
@@ -369,17 +372,17 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Product' : 'Add Product'),
+        title: Text(_isEditing ? _l.productTitle : _l.productAddTitle),
         actions: [
           if (_isEditing) ...[
             IconButton(
               icon: const Icon(Icons.tune_rounded),
-              tooltip: 'Adjust stock',
+              tooltip: _l.inventoryAdjustStock,
               onPressed: _showStockAdjustDialog,
             ),
             IconButton(
               icon: const Icon(Icons.swap_horiz_rounded),
-              tooltip: 'Move to another location',
+              tooltip: _l.productMoveLocation,
               onPressed: () async {
                 final ok = await showTransferStockSheet(
                   context,
@@ -392,7 +395,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Delete product',
+              tooltip: _l.productDeleteTooltip,
               onPressed: _handleDelete,
             ),
           ],
@@ -411,9 +414,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 TextFormField(
                   controller: _nameController,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Product Name *',
-                    prefixIcon: Icon(Icons.label_outline),
+                  decoration: InputDecoration(
+                    labelText: _l.productName,
+                    prefixIcon: const Icon(Icons.label_outline),
                   ),
                   validator: _validateRequired,
                 ),
@@ -424,9 +427,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   TextFormField(
                     controller: _skuController,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'SKU',
-                      prefixIcon: Icon(Icons.qr_code_outlined),
+                    decoration: InputDecoration(
+                      labelText: _l.productSku,
+                      prefixIcon: const Icon(Icons.qr_code_outlined),
                     ),
                   ),
                   _buildCategoryField(categories),
@@ -438,10 +441,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   TextFormField(
                     controller: _categoryController,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'New category name',
-                      hintText: 'e.g. Snacks, Beverages',
-                      prefixIcon: Icon(Icons.add_circle_outline),
+                    decoration: InputDecoration(
+                      labelText: _l.productNewCategory,
+                      hintText: _l.productNewCategoryHint,
+                      prefixIcon: const Icon(Icons.add_circle_outline),
                     ),
                   ),
                 ],
@@ -450,7 +453,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
                 // Pricing section
                 Text(
-                  'PRICING (USD)',
+                  _l.productPricingHeader,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w600,
@@ -468,8 +471,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
                     ],
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Cost Price *',
+                    decoration: InputDecoration(
+                      labelText: _l.productCostPrice,
                       prefixText: '\$ ',
                     ),
                     validator: _validateNonNegativeNumber,
@@ -483,8 +486,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
                     ],
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Sell Price *',
+                    decoration: InputDecoration(
+                      labelText: _l.productSellPrice,
                       prefixText: '\$ ',
                     ),
                     validator: _validateNonNegativeNumber,
@@ -494,7 +497,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
                 // Stock section
                 Text(
-                  'STOCK',
+                  _l.productStockHeader,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w600,
@@ -512,11 +515,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: 'Quantity *',
+                      labelText: _l.productQuantity,
                       prefixIcon: const Icon(Icons.inventory_outlined),
-                      helperText: _isEditing
-                          ? 'Use Adjust stock (top bar) to change'
-                          : null,
+                      helperText: _isEditing ? _l.productQuantityHelper : null,
                     ),
                     validator: _validateNonNegativeInteger,
                   ),
@@ -525,9 +526,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Low Stock Threshold',
-                      prefixIcon: Icon(Icons.warning_amber_outlined),
+                    decoration: InputDecoration(
+                      labelText: _l.productLowStockThreshold,
+                      prefixIcon: const Icon(Icons.warning_amber_outlined),
                     ),
                     validator: _validateNonNegativeInteger,
                   ),
@@ -536,7 +537,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
                 // Returns section
                 Text(
-                  'RETURNS',
+                  _l.productReturnsHeader,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w600,
@@ -549,12 +550,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'Return period (days)',
+                  decoration: InputDecoration(
+                    labelText: _l.productReturnDays,
                     hintText: '14',
-                    prefixIcon: Icon(Icons.assignment_return_outlined),
-                    helperText:
-                        "Leave empty for 14 days. 0 = can't be returned.",
+                    prefixIcon: const Icon(Icons.assignment_return_outlined),
+                    helperText: _l.productReturnDaysHelper,
                     helperMaxLines: 2,
                   ),
                   validator: _validateReturnDays,
@@ -567,7 +567,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   child: ElevatedButton.icon(
                     onPressed: _isLoading ? null : _handleSave,
                     icon: Icon(_isEditing ? Icons.save : Icons.add),
-                    label: Text(_isEditing ? 'Update Product' : 'Add Product'),
+                    label: Text(
+                      _isEditing ? _l.productUpdate : _l.productAddTitle,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),

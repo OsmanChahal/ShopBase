@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/l10n.dart';
+
 const rate = 89500.0;
 
 void main() {
@@ -124,7 +126,11 @@ void main() {
           hasPermissionProvider.overrideWith((ref, key) => true),
           isAdminProvider.overrideWithValue(true),
         ],
-        child: MaterialApp(home: home),
+        child: MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
+          home: home,
+        ),
       ),
     );
     await tester.pumpAndSettle();

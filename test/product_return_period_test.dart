@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/l10n.dart';
+
 final _business = Business(
   id: 'b1',
   ownerId: 'o1',
@@ -58,6 +60,8 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          localizationsDelegates: l10nDelegates,
+          supportedLocales: l10nLocales,
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
