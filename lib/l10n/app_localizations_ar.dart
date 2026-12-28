@@ -3150,4 +3150,191 @@ class AppLocalizationsAr extends AppLocalizations {
   String errorNotEnoughStock(String name, int requested, int available) {
     return 'المخزون غير كافٍ لـ\"$name\". المطلوب: $requested، المتوفر: $available';
   }
+
+  @override
+  String get errorSignIn => 'تعذّر تسجيل الدخول. تحقّق من اتصالك بالإنترنت.';
+
+  @override
+  String get errorSignOut => 'تعذّر تسجيل الخروج.';
+
+  @override
+  String get errorCreateAccount =>
+      'تعذّر إنشاء الحساب. تحقّق من اتصالك بالإنترنت.';
+
+  @override
+  String get errorAccountNoUserId =>
+      'تم إنشاء الحساب لكن لم يُستلم رقم المستخدم. حاول تسجيل الدخول.';
+
+  @override
+  String get errorCreateBusiness => 'تعذّر إنشاء متجرك. حاول مرة أخرى.';
+
+  @override
+  String get errorSetupLoadBusiness =>
+      'اكتمل الإعداد لكن تعذّر تحميل متجرك. حاول تسجيل الدخول.';
+
+  @override
+  String get errorLoadBusiness => 'تعذّر تحميل بيانات المتجر. حاول مرة أخرى.';
+
+  @override
+  String get errorUpdateBusinessName =>
+      'تعذّر تحديث اسم المتجر. حاول مرة أخرى.';
+
+  @override
+  String get errorUpdateBusinessType =>
+      'تعذّر تحديث نوع النشاط. حاول مرة أخرى.';
+
+  @override
+  String get errorUpdateExchangeRate => 'تعذّر تحديث سعر الصرف. حاول مرة أخرى.';
+
+  @override
+  String get errorInvalidRoundingStep => 'خطوة تقريب غير صالحة.';
+
+  @override
+  String get errorUpdateRounding => 'تعذّر تحديث تقريب الباقي. حاول مرة أخرى.';
+
+  @override
+  String get errorLoadRevenue => 'تعذّر تحميل بيانات الإيرادات.';
+
+  @override
+  String get errorLoadTopProducts => 'تعذّر تحميل المنتجات الأكثر مبيعاً.';
+
+  @override
+  String get errorLoadAverageOrder => 'تعذّر تحميل متوسط قيمة الطلب.';
+
+  @override
+  String get errorLoadOrders => 'تعذّر تحميل بيانات الطلبات.';
+
+  @override
+  String get errorLoadNewCustomers => 'تعذّر تحميل بيانات الزبائن الجدد.';
+
+  @override
+  String get errorLoadCustomers => 'تعذّر تحميل الزبائن. حاول مرة أخرى.';
+
+  @override
+  String get errorLoadCustomer => 'تعذّر تحميل بيانات الزبون. حاول مرة أخرى.';
+
+  @override
+  String get errorAddCustomer => 'تعذّرت إضافة الزبون. حاول مرة أخرى.';
+
+  @override
+  String get errorUpdateCustomer => 'تعذّر تحديث الزبون. حاول مرة أخرى.';
+
+  @override
+  String get errorDeleteCustomer => 'تعذّر حذف الزبون. حاول مرة أخرى.';
+
+  @override
+  String get errorLoadCustomerSales =>
+      'تعذّر تحميل مشتريات الزبون. حاول مرة أخرى.';
+
+  @override
+  String get errorLoadMonthlySalesCount => 'تعذّر تحميل عدد مبيعات الشهر.';
+
+  @override
+  String get errorLoadTotalSalesCount => 'تعذّر تحميل إجمالي عدد المبيعات.';
+
+  @override
+  String get errorLoadFavoriteProduct => 'تعذّر تحميل المنتج المفضّل.';
+
+  @override
+  String get errorLoadTodaySales => 'تعذّر تحميل مبيعات اليوم.';
+
+  @override
+  String get errorLoadMonthRevenue => 'تعذّر تحميل إيرادات الشهر.';
+
+  @override
+  String get errorLoadRecurringExpenses =>
+      'تعذّر تحميل المصاريف الشهرية الدورية.';
+
+  @override
+  String get errorLoadOneOffExpenses => 'تعذّر تحميل المصاريف لمرة واحدة.';
+
+  @override
+  String get errorLoadBestSeller => 'تعذّر تحميل المنتج الأكثر مبيعاً.';
+
+  @override
+  String get errorLoadRangeData => 'تعذّر تحميل بيانات الفترة المحددة.';
+
+  @override
+  String get errorLoadExpenses => 'تعذّر تحميل المصاريف. حاول مرة أخرى.';
+
+  @override
+  String get errorAddExpense => 'تعذّرت إضافة المصروف. حاول مرة أخرى.';
+
+  @override
+  String get errorUpdateExpense => 'تعذّر تحديث المصروف. حاول مرة أخرى.';
+
+  @override
+  String get errorDeleteExpense => 'تعذّر حذف المصروف. حاول مرة أخرى.';
+
+  @override
+  String get errorCreateSale => 'تعذّر تسجيل البيع. حاول مرة أخرى.';
+
+  @override
+  String get errorLoadSalesHistory =>
+      'تعذّر تحميل سجل المبيعات. حاول مرة أخرى.';
+
+  @override
+  String get errorLoadSaleDetails => 'تعذّر تحميل تفاصيل البيع. حاول مرة أخرى.';
+
+  @override
+  String get errorLoadInvitations =>
+      'تعذّر تحميل دعوات الموظفين. حاول مرة أخرى.';
+
+  @override
+  String get errorCheckInvitations => 'تعذّر التحقق من الدعوات الحالية.';
+
+  @override
+  String get errorLoadStaff => 'تعذّر تحميل الموظفين.';
+
+  @override
+  String get errorUpdateStaffPermissions => 'تعذّر تحديث صلاحيات الموظف.';
+
+  @override
+  String get errorUpdateStaffStatus => 'تعذّر تحديث حالة الموظف.';
+
+  @override
+  String get errorCancelInvitation => 'تعذّر إلغاء الدعوة.';
+
+  @override
+  String get errorCreateInvitation => 'تعذّر إنشاء الدعوة. حاول مرة أخرى.';
+
+  @override
+  String get errorLookUpInvitation => 'تعذّر العثور على الدعوة. حاول مرة أخرى.';
+
+  @override
+  String get errorSubmitDetails => 'تعذّر إرسال بياناتك. حاول مرة أخرى.';
+
+  @override
+  String get errorCheckInvitationStatus => 'تعذّر التحقق من حالة الدعوة.';
+
+  @override
+  String get errorActivateAccount => 'تعذّر تفعيل حسابك. حاول مرة أخرى.';
+
+  @override
+  String errorSetupIncomplete(String name) {
+    return 'تم إنشاء حسابك ومتجرك لكن تعذّر إكمال الإعداد. تواصل مع الدعم واذكر اسم المتجر هذا: $name';
+  }
+
+  @override
+  String errorTagExists(String label) {
+    return 'يوجد وسم باسم \"$label\" مسبقاً';
+  }
+
+  @override
+  String get errorAuthInvalidCredentials =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+
+  @override
+  String get errorAuthEmailNotConfirmed => 'لم يتم تأكيد البريد الإلكتروني';
+
+  @override
+  String get errorAuthUserExists => 'هذا البريد الإلكتروني مسجّل مسبقاً';
+
+  @override
+  String get errorAuthWeakPassword =>
+      'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل';
+
+  @override
+  String get errorAuthRateLimit =>
+      'تم تجاوز عدد الرسائل المسموح به. حاول لاحقاً.';
 }

@@ -33,6 +33,22 @@ AppLocalizations currentAppLocalizations() {
   return l ?? englishLocalizations;
 }
 
+/// A sign-in or sign-up refusal from Supabase Auth, in [l]'s language. A
+/// message it does not know is returned unchanged.
+String authMessageText(AppLocalizations l, String message) {
+  final text = message.trim();
+  if (text.startsWith('Password should be at least 6 characters')) {
+    return l.errorAuthWeakPassword;
+  }
+  return switch (text) {
+    'Invalid login credentials' => l.errorAuthInvalidCredentials,
+    'Email not confirmed' => l.errorAuthEmailNotConfirmed,
+    'User already registered' => l.errorAuthUserExists,
+    'Email rate limit exceeded' => l.errorAuthRateLimit,
+    _ => message,
+  };
+}
+
 /// A refusal message raised by one of the server's own database functions,
 /// in [l]'s language. A message it does not know is returned unchanged.
 String serverMessageText(AppLocalizations l, String message) {

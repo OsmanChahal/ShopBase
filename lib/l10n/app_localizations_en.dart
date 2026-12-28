@@ -2974,4 +2974,205 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorNotEnoughStock(String name, int requested, int available) {
     return 'Not enough stock for \"$name\". Requested: $requested, Available: $available';
   }
+
+  @override
+  String get errorSignIn => 'Failed to sign in. Please check your connection.';
+
+  @override
+  String get errorSignOut => 'Failed to sign out.';
+
+  @override
+  String get errorCreateAccount =>
+      'Failed to create account. Please check your connection.';
+
+  @override
+  String get errorAccountNoUserId =>
+      'Account created but user ID not returned. Please try logging in.';
+
+  @override
+  String get errorCreateBusiness =>
+      'Failed to create your business. Please try again.';
+
+  @override
+  String get errorSetupLoadBusiness =>
+      'Setup completed, but failed to load your business. Please try logging in.';
+
+  @override
+  String get errorLoadBusiness =>
+      'Failed to load business data. Please try again.';
+
+  @override
+  String get errorUpdateBusinessName =>
+      'Failed to update business name. Please try again.';
+
+  @override
+  String get errorUpdateBusinessType =>
+      'Failed to update business type. Please try again.';
+
+  @override
+  String get errorUpdateExchangeRate =>
+      'Failed to update exchange rate. Please try again.';
+
+  @override
+  String get errorInvalidRoundingStep => 'Invalid rounding step.';
+
+  @override
+  String get errorUpdateRounding =>
+      'Failed to update change rounding. Please try again.';
+
+  @override
+  String get errorLoadRevenue => 'Failed to load revenue data.';
+
+  @override
+  String get errorLoadTopProducts => 'Failed to load top-selling products.';
+
+  @override
+  String get errorLoadAverageOrder => 'Failed to load average order value.';
+
+  @override
+  String get errorLoadOrders => 'Failed to load orders data.';
+
+  @override
+  String get errorLoadNewCustomers => 'Failed to load new customers data.';
+
+  @override
+  String get errorLoadCustomers =>
+      'Failed to load customers. Please try again.';
+
+  @override
+  String get errorLoadCustomer => 'Failed to load customer. Please try again.';
+
+  @override
+  String get errorAddCustomer => 'Failed to add customer. Please try again.';
+
+  @override
+  String get errorUpdateCustomer =>
+      'Failed to update customer. Please try again.';
+
+  @override
+  String get errorDeleteCustomer =>
+      'Failed to delete customer. Please try again.';
+
+  @override
+  String get errorLoadCustomerSales =>
+      'Failed to load customer sales. Please try again.';
+
+  @override
+  String get errorLoadMonthlySalesCount =>
+      'Failed to load monthly sales count.';
+
+  @override
+  String get errorLoadTotalSalesCount => 'Failed to load total sales count.';
+
+  @override
+  String get errorLoadFavoriteProduct => 'Failed to load favorite product.';
+
+  @override
+  String get errorLoadTodaySales => 'Failed to load today\'s sales.';
+
+  @override
+  String get errorLoadMonthRevenue => 'Failed to load month revenue.';
+
+  @override
+  String get errorLoadRecurringExpenses => 'Failed to load recurring expenses.';
+
+  @override
+  String get errorLoadOneOffExpenses => 'Failed to load one-off expenses.';
+
+  @override
+  String get errorLoadBestSeller => 'Failed to load best seller.';
+
+  @override
+  String get errorLoadRangeData => 'Failed to load data for selected range.';
+
+  @override
+  String get errorLoadExpenses => 'Failed to load expenses. Please try again.';
+
+  @override
+  String get errorAddExpense => 'Failed to add expense. Please try again.';
+
+  @override
+  String get errorUpdateExpense =>
+      'Failed to update expense. Please try again.';
+
+  @override
+  String get errorDeleteExpense =>
+      'Failed to delete expense. Please try again.';
+
+  @override
+  String get errorCreateSale => 'Failed to create sale. Please try again.';
+
+  @override
+  String get errorLoadSalesHistory =>
+      'Failed to load sales history. Please try again.';
+
+  @override
+  String get errorLoadSaleDetails =>
+      'Failed to load sale details. Please try again.';
+
+  @override
+  String get errorLoadInvitations =>
+      'Failed to load staff invitations. Please try again.';
+
+  @override
+  String get errorCheckInvitations =>
+      'Failed to check for existing invitations.';
+
+  @override
+  String get errorLoadStaff => 'Failed to load staff members.';
+
+  @override
+  String get errorUpdateStaffPermissions =>
+      'Failed to update staff permissions.';
+
+  @override
+  String get errorUpdateStaffStatus => 'Failed to update staff status.';
+
+  @override
+  String get errorCancelInvitation => 'Failed to cancel invitation.';
+
+  @override
+  String get errorCreateInvitation =>
+      'Failed to create invitation. Please try again.';
+
+  @override
+  String get errorLookUpInvitation =>
+      'Failed to look up invitation. Please try again.';
+
+  @override
+  String get errorSubmitDetails =>
+      'Failed to submit your details. Please try again.';
+
+  @override
+  String get errorCheckInvitationStatus => 'Failed to check invitation status.';
+
+  @override
+  String get errorActivateAccount =>
+      'Failed to activate your account. Please try again.';
+
+  @override
+  String errorSetupIncomplete(String name) {
+    return 'Your account and business were created, but we couldn\'t finish setup. Please contact support with this business name: $name';
+  }
+
+  @override
+  String errorTagExists(String label) {
+    return 'A tag named \"$label\" already exists';
+  }
+
+  @override
+  String get errorAuthInvalidCredentials => 'Invalid login credentials';
+
+  @override
+  String get errorAuthEmailNotConfirmed => 'Email not confirmed';
+
+  @override
+  String get errorAuthUserExists => 'User already registered';
+
+  @override
+  String get errorAuthWeakPassword =>
+      'Password should be at least 6 characters';
+
+  @override
+  String get errorAuthRateLimit => 'Email rate limit exceeded';
 }

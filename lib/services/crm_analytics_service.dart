@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/net_revenue.dart';
+import '../utils/app_error.dart';
 
 /// A single date-value pair used for time-series charts.
 class DateValue {
@@ -72,7 +73,7 @@ class CrmAnalyticsService {
       final rows = response as List;
       return netByDay(rows, await _refunds(businessId, bounds));
     } catch (e) {
-      throw Exception('Failed to load revenue data.');
+      throw AppError((l) => l.errorLoadRevenue);
     }
   }
 
@@ -124,7 +125,7 @@ class CrmAnalyticsService {
       // 4. Net by product name, top 5
       return netUnitsByName(items, returned).take(5).toList();
     } catch (e) {
-      throw Exception('Failed to load top-selling products.');
+      throw AppError((l) => l.errorLoadTopProducts);
     }
   }
 
@@ -156,7 +157,7 @@ class CrmAnalyticsService {
 
       return netUsd / rows.length;
     } catch (e) {
-      throw Exception('Failed to load average order value.');
+      throw AppError((l) => l.errorLoadAverageOrder);
     }
   }
 
@@ -195,7 +196,7 @@ class CrmAnalyticsService {
 
       return result;
     } catch (e) {
-      throw Exception('Failed to load orders data.');
+      throw AppError((l) => l.errorLoadOrders);
     }
   }
 
@@ -234,7 +235,7 @@ class CrmAnalyticsService {
 
       return result;
     } catch (e) {
-      throw Exception('Failed to load new customers data.');
+      throw AppError((l) => l.errorLoadNewCustomers);
     }
   }
 }

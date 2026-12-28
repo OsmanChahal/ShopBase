@@ -429,7 +429,9 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).staffAcceptFailed('$e')),
+            content: Text(
+              AppLocalizations.of(context).staffAcceptFailed(errorText(e)),
+            ),
             backgroundColor: AppColors.statusError,
           ),
         );
@@ -471,7 +473,7 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).staffDeclineFailed('$e'),
+              AppLocalizations.of(context).staffDeclineFailed(errorText(e)),
             ),
             backgroundColor: AppColors.statusError,
           ),
@@ -521,7 +523,9 @@ class _ManageStaffScreenState extends ConsumerState<ManageStaffScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).staffCancelFailed('$e')),
+            content: Text(
+              AppLocalizations.of(context).staffCancelFailed(errorText(e)),
+            ),
             backgroundColor: AppColors.statusError,
           ),
         );

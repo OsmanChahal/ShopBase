@@ -47,7 +47,7 @@ class _EditStaffMemberSheetState extends ConsumerState<_EditStaffMemberSheet> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l.staffEditSaveFailed('$e')),
+            content: Text(l.staffEditSaveFailed(errorText(e))),
             backgroundColor: AppColors.statusError,
           ),
         );
@@ -111,7 +111,7 @@ class _EditStaffMemberSheetState extends ConsumerState<_EditStaffMemberSheet> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l.staffEditStatusFailed('$e')),
+            content: Text(l.staffEditStatusFailed(errorText(e))),
             backgroundColor: AppColors.statusError,
           ),
         );

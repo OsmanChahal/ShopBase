@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/tag.dart';
+import '../utils/app_error.dart';
 
 /// Service for managing the business tag library and customer–tag links.
 class TagService {
@@ -29,7 +30,7 @@ class TagService {
     final existing = await getTagsForBusiness(businessId);
     final normalised = label.trim().toLowerCase();
     if (existing.any((t) => t.label.toLowerCase() == normalised)) {
-      throw Exception('A tag named "$label" already exists');
+      throw AppError((l) => l.errorTagExists(label));
     }
 
     final data = await _client

@@ -5083,6 +5083,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not enough stock for \"{name}\". Requested: {requested}, Available: {available}'**
   String errorNotEnoughStock(String name, int requested, int available);
+
+  /// No description provided for @errorSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to sign in. Please check your connection.'**
+  String get errorSignIn;
+
+  /// No description provided for @errorSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to sign out.'**
+  String get errorSignOut;
+
+  /// No description provided for @errorCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create account. Please check your connection.'**
+  String get errorCreateAccount;
+
+  /// No description provided for @errorAccountNoUserId.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created but user ID not returned. Please try logging in.'**
+  String get errorAccountNoUserId;
+
+  /// No description provided for @errorCreateBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create your business. Please try again.'**
+  String get errorCreateBusiness;
+
+  /// No description provided for @errorSetupLoadBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup completed, but failed to load your business. Please try logging in.'**
+  String get errorSetupLoadBusiness;
+
+  /// No description provided for @errorLoadBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load business data. Please try again.'**
+  String get errorLoadBusiness;
+
+  /// No description provided for @errorUpdateBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update business name. Please try again.'**
+  String get errorUpdateBusinessName;
+
+  /// No description provided for @errorUpdateBusinessType.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update business type. Please try again.'**
+  String get errorUpdateBusinessType;
+
+  /// No description provided for @errorUpdateExchangeRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update exchange rate. Please try again.'**
+  String get errorUpdateExchangeRate;
+
+  /// No description provided for @errorInvalidRoundingStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid rounding step.'**
+  String get errorInvalidRoundingStep;
+
+  /// No description provided for @errorUpdateRounding.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update change rounding. Please try again.'**
+  String get errorUpdateRounding;
+
+  /// No description provided for @errorLoadRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load revenue data.'**
+  String get errorLoadRevenue;
+
+  /// No description provided for @errorLoadTopProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load top-selling products.'**
+  String get errorLoadTopProducts;
+
+  /// No description provided for @errorLoadAverageOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load average order value.'**
+  String get errorLoadAverageOrder;
+
+  /// No description provided for @errorLoadOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load orders data.'**
+  String get errorLoadOrders;
+
+  /// No description provided for @errorLoadNewCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load new customers data.'**
+  String get errorLoadNewCustomers;
+
+  /// No description provided for @errorLoadCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load customers. Please try again.'**
+  String get errorLoadCustomers;
+
+  /// No description provided for @errorLoadCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load customer. Please try again.'**
+  String get errorLoadCustomer;
+
+  /// No description provided for @errorAddCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add customer. Please try again.'**
+  String get errorAddCustomer;
+
+  /// No description provided for @errorUpdateCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update customer. Please try again.'**
+  String get errorUpdateCustomer;
+
+  /// No description provided for @errorDeleteCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete customer. Please try again.'**
+  String get errorDeleteCustomer;
+
+  /// No description provided for @errorLoadCustomerSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load customer sales. Please try again.'**
+  String get errorLoadCustomerSales;
+
+  /// No description provided for @errorLoadMonthlySalesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load monthly sales count.'**
+  String get errorLoadMonthlySalesCount;
+
+  /// No description provided for @errorLoadTotalSalesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load total sales count.'**
+  String get errorLoadTotalSalesCount;
+
+  /// No description provided for @errorLoadFavoriteProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load favorite product.'**
+  String get errorLoadFavoriteProduct;
+
+  /// No description provided for @errorLoadTodaySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load today\'s sales.'**
+  String get errorLoadTodaySales;
+
+  /// No description provided for @errorLoadMonthRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load month revenue.'**
+  String get errorLoadMonthRevenue;
+
+  /// No description provided for @errorLoadRecurringExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load recurring expenses.'**
+  String get errorLoadRecurringExpenses;
+
+  /// No description provided for @errorLoadOneOffExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load one-off expenses.'**
+  String get errorLoadOneOffExpenses;
+
+  /// No description provided for @errorLoadBestSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load best seller.'**
+  String get errorLoadBestSeller;
+
+  /// No description provided for @errorLoadRangeData.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load data for selected range.'**
+  String get errorLoadRangeData;
+
+  /// No description provided for @errorLoadExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load expenses. Please try again.'**
+  String get errorLoadExpenses;
+
+  /// No description provided for @errorAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add expense. Please try again.'**
+  String get errorAddExpense;
+
+  /// No description provided for @errorUpdateExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update expense. Please try again.'**
+  String get errorUpdateExpense;
+
+  /// No description provided for @errorDeleteExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete expense. Please try again.'**
+  String get errorDeleteExpense;
+
+  /// No description provided for @errorCreateSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create sale. Please try again.'**
+  String get errorCreateSale;
+
+  /// No description provided for @errorLoadSalesHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load sales history. Please try again.'**
+  String get errorLoadSalesHistory;
+
+  /// No description provided for @errorLoadSaleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load sale details. Please try again.'**
+  String get errorLoadSaleDetails;
+
+  /// No description provided for @errorLoadInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load staff invitations. Please try again.'**
+  String get errorLoadInvitations;
+
+  /// No description provided for @errorCheckInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to check for existing invitations.'**
+  String get errorCheckInvitations;
+
+  /// No description provided for @errorLoadStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load staff members.'**
+  String get errorLoadStaff;
+
+  /// No description provided for @errorUpdateStaffPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update staff permissions.'**
+  String get errorUpdateStaffPermissions;
+
+  /// No description provided for @errorUpdateStaffStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update staff status.'**
+  String get errorUpdateStaffStatus;
+
+  /// No description provided for @errorCancelInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to cancel invitation.'**
+  String get errorCancelInvitation;
+
+  /// No description provided for @errorCreateInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create invitation. Please try again.'**
+  String get errorCreateInvitation;
+
+  /// No description provided for @errorLookUpInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to look up invitation. Please try again.'**
+  String get errorLookUpInvitation;
+
+  /// No description provided for @errorSubmitDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit your details. Please try again.'**
+  String get errorSubmitDetails;
+
+  /// No description provided for @errorCheckInvitationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to check invitation status.'**
+  String get errorCheckInvitationStatus;
+
+  /// No description provided for @errorActivateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to activate your account. Please try again.'**
+  String get errorActivateAccount;
+
+  /// No description provided for @errorSetupIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and business were created, but we couldn\'t finish setup. Please contact support with this business name: {name}'**
+  String errorSetupIncomplete(String name);
+
+  /// No description provided for @errorTagExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A tag named \"{label}\" already exists'**
+  String errorTagExists(String label);
+
+  /// Supabase sign-in refusal
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid login credentials'**
+  String get errorAuthInvalidCredentials;
+
+  /// No description provided for @errorAuthEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not confirmed'**
+  String get errorAuthEmailNotConfirmed;
+
+  /// No description provided for @errorAuthUserExists.
+  ///
+  /// In en, this message translates to:
+  /// **'User already registered'**
+  String get errorAuthUserExists;
+
+  /// No description provided for @errorAuthWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password should be at least 6 characters'**
+  String get errorAuthWeakPassword;
+
+  /// No description provided for @errorAuthRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Email rate limit exceeded'**
+  String get errorAuthRateLimit;
 }
 
 class _AppLocalizationsDelegate

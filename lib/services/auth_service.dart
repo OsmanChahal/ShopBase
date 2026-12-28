@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/business.dart';
 import '../models/business_member.dart';
 import 'package:uuid/uuid.dart';
+import '../utils/app_error.dart';
 
 /// Allowed LBP change rounding steps (1 = no rounding). Must match the
 /// `businesses_lbp_change_rounding_check` constraint in
@@ -26,9 +27,10 @@ class AuthService {
       );
       return response;
     } on AuthException catch (e) {
-      throw Exception(e.message);
+      final message = e.message;
+      throw AppError((l) => authMessageText(l, message));
     } catch (e) {
-      throw Exception('Failed to sign in. Please check your connection.');
+      throw AppError((l) => l.errorSignIn);
     }
   }
 
@@ -37,7 +39,7 @@ class AuthService {
     try {
       await _client.auth.signOut();
     } catch (e) {
-      throw Exception('Failed to sign out.');
+      throw AppError((l) => l.errorSignOut);
     }
   }
 
@@ -53,11 +55,10 @@ class AuthService {
     try {
       return await _client.auth.signUp(email: email, password: password);
     } on AuthException catch (e) {
-      throw Exception(e.message);
+      final message = e.message;
+      throw AppError((l) => authMessageText(l, message));
     } catch (e) {
-      throw Exception(
-        'Failed to create account. Please check your connection.',
-      );
+      throw AppError((l) => l.errorCreateAccount);
     }
   }
 
@@ -77,9 +78,7 @@ class AuthService {
 
     final userId = authResponse.user?.id;
     if (userId == null) {
-      throw Exception(
-        'Account created but user ID not returned. Please try logging in.',
-      );
+      throw AppError((l) => l.errorAccountNoUserId);
     }
 
     // Generate the business ID on the client so we never need to rely on
@@ -99,7 +98,7 @@ class AuthService {
         'currency_rate_updated_at': DateTime.now().toUtc().toIso8601String(),
       });
     } catch (e) {
-      throw Exception('Failed to create your business. Please try again.');
+      throw AppError((l) => l.errorCreateBusiness);
     }
 
     // 3. Create the business_members row
@@ -112,11 +111,7 @@ class AuthService {
         'status': 'active',
       });
     } catch (e) {
-      throw Exception(
-        'Your account and business were created, but we couldn\'t finish '
-        'setup. Please contact support with this business name: '
-        '$businessName',
-      );
+      throw AppError((l) => l.errorSetupIncomplete(businessName));
     }
 
     // 4. Now fetch the business — membership exists, so the SELECT policy
@@ -129,10 +124,7 @@ class AuthService {
           .single();
       return Business.fromJson(response);
     } catch (e) {
-      throw Exception(
-        'Setup completed, but failed to load your business. '
-        'Please try logging in.',
-      );
+      throw AppError((l) => l.errorSetupLoadBusiness);
     }
   }
 
@@ -209,7 +201,7 @@ class AuthService {
 
       return (business: business, member: member);
     } catch (e) {
-      throw Exception('Failed to load business data. Please try again.');
+      throw AppError((l) => l.errorLoadBusiness);
     }
   }
 
@@ -231,7 +223,7 @@ class AuthService {
 
       return Business.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to update business name. Please try again.');
+      throw AppError((l) => l.errorUpdateBusinessName);
     }
   }
 
@@ -250,7 +242,7 @@ class AuthService {
 
       return Business.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to update business type. Please try again.');
+      throw AppError((l) => l.errorUpdateBusinessType);
     }
   }
 
@@ -272,14 +264,14 @@ class AuthService {
 
       return Business.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to update exchange rate. Please try again.');
+      throw AppError((l) => l.errorUpdateExchangeRate);
     }
   }
 
   /// Update the step LBP change is rounded down to (see [kLbpRoundingSteps]).
   Future<Business> updateLbpRounding(String businessId, int step) async {
     if (!kLbpRoundingSteps.contains(step)) {
-      throw Exception('Invalid rounding step.');
+      throw AppError((l) => l.errorInvalidRoundingStep);
     }
     try {
       final response = await _client
@@ -291,7 +283,7 @@ class AuthService {
 
       return Business.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to update change rounding. Please try again.');
+      throw AppError((l) => l.errorUpdateRounding);
     }
   }
 }

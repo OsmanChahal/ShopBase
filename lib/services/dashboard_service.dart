@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/sale.dart';
 import '../utils/net_revenue.dart';
+import '../utils/app_error.dart';
 
 /// Dashboard aggregate data classes.
 class TodaySnapshot {
@@ -110,7 +111,7 @@ class DashboardService {
         refundCount: refunds.length,
       );
     } catch (e) {
-      throw Exception('Failed to load today\'s sales.');
+      throw AppError((l) => l.errorLoadTodaySales);
     }
   }
 
@@ -131,7 +132,7 @@ class DashboardService {
           await _refunds(businessId, monthStart.toIso8601String());
       return sumUsd(rows, 'total_usd') - sumUsd(refunds, 'total_usd');
     } catch (e) {
-      throw Exception('Failed to load month revenue.');
+      throw AppError((l) => l.errorLoadMonthRevenue);
     }
   }
 
@@ -148,7 +149,7 @@ class DashboardService {
       return rows.fold<double>(
           0.0, (sum, row) => sum + (row['amount_usd'] as num).toDouble());
     } catch (e) {
-      throw Exception('Failed to load recurring expenses.');
+      throw AppError((l) => l.errorLoadRecurringExpenses);
     }
   }
 
@@ -169,7 +170,7 @@ class DashboardService {
       return rows.fold<double>(
           0.0, (sum, row) => sum + (row['amount_usd'] as num).toDouble());
     } catch (e) {
-      throw Exception('Failed to load one-off expenses.');
+      throw AppError((l) => l.errorLoadOneOffExpenses);
     }
   }
 
@@ -209,7 +210,7 @@ class DashboardService {
       return BestSellerSnapshot(
           productName: net.first.name, totalQuantity: net.first.quantity);
     } catch (e) {
-      throw Exception('Failed to load best seller.');
+      throw AppError((l) => l.errorLoadBestSeller);
     }
   }
 
@@ -269,7 +270,7 @@ class DashboardService {
         refundCount: refunds.length,
       );
     } catch (e) {
-      throw Exception('Failed to load data for selected range.');
+      throw AppError((l) => l.errorLoadRangeData);
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/expense.dart';
+import '../utils/app_error.dart';
 
 class ExpenseService {
   final SupabaseClient _client;
@@ -19,7 +20,7 @@ class ExpenseService {
           .map((json) => Expense.fromJson(json as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      throw Exception('Failed to load expenses. Please try again.');
+      throw AppError((l) => l.errorLoadExpenses);
     }
   }
 
@@ -34,7 +35,7 @@ class ExpenseService {
 
       return Expense.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to add expense. Please try again.');
+      throw AppError((l) => l.errorAddExpense);
     }
   }
 
@@ -50,7 +51,7 @@ class ExpenseService {
 
       return Expense.fromJson(response);
     } catch (e) {
-      throw Exception('Failed to update expense. Please try again.');
+      throw AppError((l) => l.errorUpdateExpense);
     }
   }
 
@@ -59,7 +60,7 @@ class ExpenseService {
     try {
       await _client.from('expenses').delete().eq('id', expenseId);
     } catch (e) {
-      throw Exception('Failed to delete expense. Please try again.');
+      throw AppError((l) => l.errorDeleteExpense);
     }
   }
 }
